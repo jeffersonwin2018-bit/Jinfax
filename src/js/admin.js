@@ -181,10 +181,10 @@ function renderPosts() {
         <p class="ad-post__text" data-text>${esc(p.body) || '<i>Sin texto</i>'}</p>
         <div class="ad-post__actions">
           <label class="ad-switch ad-switch--sm"><input type="checkbox" data-act="vis" ${p.visibility === 'public' ? 'checked' : ''}><span class="ad-switch__ui"></span><span class="ad-switch__txt"><b>${p.visibility === 'public' ? 'Público' : 'Solo yo'}</b></span></label>
-          <button type="button" class="ad-ibtn" data-act="pin" aria-label="${p.pinned ? 'Desfijar' : 'Fijar arriba'}" title="${p.pinned ? 'Desfijar' : 'Fijar arriba'}" aria-pressed="${p.pinned}"><svg><use href="#i-arrow"/></svg></button>
-          <button type="button" class="ad-ibtn" data-act="edit" aria-label="Editar texto" title="Editar texto"><svg><use href="#i-copy"/></svg></button>
+          <button type="button" class="ad-pill" data-act="pin" aria-pressed="${p.pinned}">${p.pinned ? 'Fijado ✓' : 'Fijar'}</button>
+          <button type="button" class="ad-pill" data-act="edit">Editar</button>
           <select class="ad-move" data-act="move" aria-label="Mover a otra sección">${Object.entries(SEC).map(([k, v]) => `<option value="${k}" ${k === p.section ? 'selected' : ''}>${v}</option>`).join('')}</select>
-          <button type="button" class="ad-ibtn ad-ibtn--danger" data-act="del" aria-label="Borrar" title="Borrar"><svg><use href="#i-close"/></svg></button>
+          <button type="button" class="ad-pill ad-pill--danger" data-act="del">Borrar</button>
         </div>
       </div>
     </li>`).join('');
