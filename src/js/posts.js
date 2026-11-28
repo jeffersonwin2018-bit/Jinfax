@@ -5,7 +5,7 @@ const cache = new Map();
 export function getPosts(section, limit = 24) {
   const key = `${section}:${limit}`;
   if (!cache.has(key)) {
-    cache.set(key, fetch(`/api/posts?section=${section}&limit=${limit}`)
+    cache.set(key, fetch(`/api/posts/?section=${section}&limit=${limit}`)
       .then((r) => (r.ok ? r.json() : { posts: [] }))
       .then((d) => d.posts || [])
       .catch(() => { cache.delete(key); return []; }));

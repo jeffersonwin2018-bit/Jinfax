@@ -21,7 +21,7 @@ async function api(path, { method = 'GET', body } = {}) {
 /* ---------------- Sesión ---------------- */
 async function boot() {
   try {
-    const s = await api('/api/session');
+    const s = await api('/api/session/');
     if (!s.configured) { showLogin('El panel todavía no está configurado en Vercel.'); return; }
     if (s.admin) showApp(); else showLogin();
   } catch { showLogin('No se pudo conectar. Revisa tu internet y recarga.'); }
@@ -33,11 +33,11 @@ $('#showPass').addEventListener('click', () => { const i = $('#loginPass'); cons
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Entrando…'; $('#loginError').textContent = '';
-  try { await api('/api/session', { method: 'POST', body: { password: $('#loginPass').value } }); $('#loginPass').value = ''; showApp(); toast('Bienvenido de vuelta ✦'); }
+  try { await api('/api/session/', { method: 'POST', body: { password: $('#loginPass').value } }); $('#loginPass').value = ''; showApp(); toast('Bienvenido de vuelta ✦'); }
   catch (err) { $('#loginError').textContent = err.message; $('#loginPass').select(); }
   finally { btn.disabled = false; btn.textContent = 'Entrar'; }
 });
-$('#logout').addEventListener('click', async () => { await api('/api/session', { method: 'DELETE' }).catch(() => {}); showLogin(); });
+$('#logout').addEventListener('click', async () => { await api('/api/session/', { method: 'DELETE' }).catch(() => {}); showLogin(); });
 
 /* ---------------- Crear publicación ---------------- */
 let section = 'feed';
@@ -131,22 +131,22 @@ $('#composer').addEventListener('submit', async (e) => {
       const stamp = Date.now();
       if (it.kind === 'image') {
         const p = await prepareImage(it.file);
-        const r = await upload(`jinfax/${section}/${stamp}.${p.ext}`, p.blob, { access: 'public', handleUploadUrl: '/api/upload', contentType: p.ext === 'gif' ? 'image/gif' : 'image/jpeg',
+        const r = await upload(`jinfax/${section}/${stamp}.${p.ext}`, p.blob, { access: 'public', handleUploadUrl: '/api/upload/', contentType: p.ext === 'gif' ? 'image/gif' : 'image/jpeg',
           onUploadProgress: (ev) => setProgress((done + ev.loaded * (it.file.size / (p.blob.size || 1))) / total, `Subiendo ${n + 1} de ${items.length}…`) });
         media.push({ url: r.url, type: 'image', w: p.w, h: p.h });
       } else {
         const meta = await videoMeta(it.url);
         let poster = null;
-        if (meta.poster) poster = (await upload(`jinfax/${section}/${stamp}-poster.jpg`, meta.poster, { access: 'public', handleUploadUrl: '/api/upload', contentType: 'image/jpeg' })).url;
+        if (meta.poster) poster = (await upload(`jinfax/${section}/${stamp}-poster.jpg`, meta.poster, { access: 'public', handleUploadUrl: '/api/upload/', contentType: 'image/jpeg' })).url;
         const ext = (it.file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
-        const r = await upload(`jinfax/${section}/${stamp}.${ext}`, it.file, { access: 'public', handleUploadUrl: '/api/upload', contentType: it.file.type || 'video/mp4', multipart: it.file.size > 8 * 1024 * 1024,
+        const r = await upload(`jinfax/${section}/${stamp}.${ext}`, it.file, { access: 'public', handleUploadUrl: '/api/upload/', contentType: it.file.type || 'video/mp4', multipart: it.file.size > 8 * 1024 * 1024,
           onUploadProgress: (ev) => setProgress((done + ev.loaded) / total, `Subiendo video ${n + 1} de ${items.length}…`) });
         media.push({ url: r.url, type: 'video', w: meta.w, h: meta.h, poster });
       }
       done += it.file.size;
     }
     setProgress(1, 'Publicando…');
-    const { post } = await api('/api/posts', { method: 'POST', body: { section, body: text, media, visibility: $('#isPublic').checked ? 'public' : 'private' } });
+    const { post } = await api('/api/posts/', { method: 'POST', body: { section, body: text, media, visibility: $('#isPublic').checked ? 'public' : 'private' } });
     posts.unshift(post); renderPosts();
     items.forEach((it) => URL.revokeObjectURL(it.url)); items = []; renderMedia();
     body.value = ''; body.style.height = '';
@@ -165,7 +165,7 @@ const ago = (d) => {
   return new Date(d).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 async function loadPosts() {
-  try { ({ posts } = await api('/api/posts?all=1&limit=60')); renderPosts(); }
+  try { ({ posts } = await api('/api/posts/?all=1&limit=60')); renderPosts(); }
   catch (err) { if (err.status === 401) showLogin(); else toast('No se pudieron cargar tus publicaciones'); }
 }
 function renderPosts() {
@@ -194,7 +194,7 @@ $('#filters').addEventListener('click', (e) => {
   filter = b.dataset.f; $$('#filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderPosts();
 });
 const patch = async (id, data) => {
-  const { post } = await api('/api/posts', { method: 'PATCH', body: { id, ...data } });
+  const { post } = await api('/api/posts/', { method: 'PATCH', body: { id, ...data } });
   posts = posts.map((p) => (p.id === id ? post : p)); renderPosts(); return post;
 };
 function confirmDel(text) {
@@ -219,7 +219,7 @@ $('#posts').addEventListener('click', async (e) => {
     if (b.dataset.act === 'pin') { await patch(id, { pinned: !p.pinned }); toast(p.pinned ? 'Desfijado' : 'Fijado arriba'); }
     if (b.dataset.act === 'del') {
       if (!(await confirmDel('¿Borrar esta publicación? También se borran sus fotos y videos. No se puede deshacer.'))) return;
-      await api(`/api/posts?id=${id}`, { method: 'DELETE' }); posts = posts.filter((x) => x.id !== id); renderPosts(); toast('Borrado');
+      await api(`/api/posts/?id=${id}`, { method: 'DELETE' }); posts = posts.filter((x) => x.id !== id); renderPosts(); toast('Borrado');
     }
     if (b.dataset.act === 'edit') {
       const t = li.querySelector('[data-text]');
