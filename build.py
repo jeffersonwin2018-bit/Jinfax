@@ -16,11 +16,13 @@ PAGES = [
     ('musica/', 'musica.html', 'Música — JinfaX', 'La biblioteca de JinfaX al estilo Spotify: 20 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.', 'musica'),
     ('inspiracion/', 'inspiracion.html', 'Inspiración — JinfaX', 'Grades, ideas y referencias para la próxima foto.', 'inspiracion'),
     ('baje-de-pepa/', 'baje.html', 'Baje de pepa — JinfaX', 'Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer.', 'baje'),
+    ('universo/', 'universo.html', 'Universo — JinfaX', 'El moodboard de JinfaX: cuadros, personajes, looks y escenarios que dejaron marca, cada uno con la idea que me llevo.', 'universo'),
     ('filosofia/', 'filosofia.html', 'Filosofía — JinfaX', 'Frases de Nietzsche, Marco Aurelio, Séneca y más para no rendirse. Léelas a pantalla completa y compártelas en tu estado.', 'filosofia'),
 ]
 NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', '20 playlists'),
        ('/inspiracion/', '02', 'Inspiración', 'Grades e ideas'), ('/baje-de-pepa/', '03', 'Baje de pepa', 'Juegos y memes'),
-       ('/filosofia/', '04', 'Filosofía', 'Frases que sostienen')]
+       ('/filosofia/', '04', 'Filosofía', 'Frases que sostienen'),
+       ('/universo/', '05', 'Universo', 'Arte, personajes y estilo')]
 SOCIAL = [('https://www.instagram.com/jinfaxzz/', 'instagram', 'Instagram'), ('https://open.spotify.com/user/31gklt2b5hemwskot6hznydvma3q', 'spotify', 'Spotify'),
           ('https://www.tiktok.com/@jinfaxzz', 'tiktok', 'TikTok'), ('https://www.youtube.com/@JeffDaloi-H2O', 'youtube', 'YouTube'),
           ('https://x.com/JeffersonluneIC', 'x', 'X'), ('https://www.facebook.com/profile.php?id=61574070666802', 'facebook', 'Facebook')]
@@ -151,7 +153,8 @@ def layout(slug, body, title, desc, page):
 </div>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
-  <img id="lightboxImg" alt="">
+  <div class="lightbox__stage"><img id="lightboxImg" alt=""></div>
+  <div class="lightbox__info" id="lightboxInfo" hidden></div>
   <button class="icon-btn lightbox__close" id="lightboxClose" type="button" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button>
   <div class="lightbox__nav"><button class="icon-btn" id="lightboxPrev" type="button" aria-label="Anterior"><svg><use href="#i-prev"/></svg></button><span id="lightboxCap"></span><button class="icon-btn" id="lightboxNext" type="button" aria-label="Siguiente"><svg><use href="#i-next"/></svg></button></div>
 </div>

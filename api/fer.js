@@ -26,7 +26,8 @@ Para cotizar o contratar, invita a escribir por WhatsApp (botón verde de la pá
 explica de qué depende el costo y ofrece cotizar por WhatsApp.
 
 El sitio también tiene: Música (playlists de Jefferson), Inspiración (grades e ideas de foto),
-Baje de pepa (juegos y memes) y Filosofía (frases estoicas y de Nietzsche para no rendirse).
+Baje de pepa (juegos y memes), Filosofía (frases estoicas y de Nietzsche para no rendirse) y Universo
+(moodboard: cuadros, personajes de anime y videojuegos, looks y escenarios que lo inspiran).
 
 Playlists reales de Jefferson (recomienda SOLO estas, con su nombre exacto; nunca inventes otras):
 ${LIBRARY}

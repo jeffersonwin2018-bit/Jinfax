@@ -9,8 +9,9 @@ const PAGES = {
   inspiracion: () => import('./pages/inspiracion.js'),
   baje: () => import('./pages/baje.js'),
   filosofia: () => import('./pages/filosofia.js'),
+  universo: () => import('./pages/universo.js'),
 };
-const LABELS = { '/': 'Inicio', '/musica/': 'Música', '/inspiracion/': 'Inspiración', '/baje-de-pepa/': 'Baje de pepa', '/filosofia/': 'Filosofía' };
+const LABELS = { '/': 'Inicio', '/musica/': 'Música', '/inspiracion/': 'Inspiración', '/baje-de-pepa/': 'Baje de pepa', '/filosofia/': 'Filosofía', '/universo/': 'Universo' };
 const cache = new Map();
 let destroyCurrent = null, busy = false, currentPath = location.pathname;
 

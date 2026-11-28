@@ -40,12 +40,20 @@ python tools/agregar_fotos.py memes "ruta/a/tu/carpeta-de-memes"
 El script optimiza cada imagen (WebP, máx. 1400 px), la copia a `sitio/assets/…` y la registra sola.
 Luego `git add -A`, `git commit` y `git push`. Los memes aparecen en cuanto haya al menos uno.
 
+## Universo (moodboard)
+Las imágenes viven en `sitio/assets/universo/` (WebP) y se describen en `sitio/assets/data/universo.json`:
+categoría (`arte`, `personajes`, `estilo`, `escenario`, `pensamiento`), título, autor y una nota corta.
+`arquetipos` arma el carrusel de personajes. Las mismas imágenes aparecen también en Inicio (franja y escritorio),
+Filosofía (cuadros), Música (banner en vivo) e Inspiración (referencias de look).
+Enlace directo a una imagen: `TU-DOMINIO/universo/#<id>` (por ejemplo `#escenario`).
+
 ## Editar textos sin programar (archivos JSON en `sitio/assets/data/`)
 | Archivo | Qué controla |
 |---|---|
 | `filosofia.json` | Las frases. Agrega las tuyas con `"autor": "JinfaX"`. |
 | `inspiracion.json` | Grades, ideas de foto y la galería. |
 | `memes.json` | El muro de memes (lo llena el script). |
+| `universo.json` | Imágenes, notas y arquetipos de la sección Universo (`/universo/`). |
 
 Respeta comas y comillas. Si te equivocas, la sección no carga: pega el archivo en https://jsonlint.com para revisarlo.
 

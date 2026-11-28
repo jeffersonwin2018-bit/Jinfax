@@ -1,0 +1,40 @@
+{
+  "_LEEME": "Moodboard de la sección Universo. Cada imagen: src, w, h, cat (arte | personajes | estilo | escenario | pensamiento), titulo, autor (opcional) y nota. 'arquetipos' arma el carrusel de personajes (usa el id = nombre del archivo sin .webp).",
+  "categorias": [
+    { "id": "arte", "label": "Arte" },
+    { "id": "personajes", "label": "Personajes" },
+    { "id": "estilo", "label": "Estilo" },
+    { "id": "escenario", "label": "Escenario" },
+    { "id": "pensamiento", "label": "Pensamiento" }
+  ],
+  "imagenes": [
+    { "id": "caminante-niebla", "src": "/assets/universo/caminante-niebla.webp", "w": 735, "h": 946, "cat": "arte", "titulo": "El caminante sobre el mar de nubes", "autor": "Caspar David Friedrich, 1818", "nota": "Subir no borra la niebla: te pone por encima de ella. La vista no es un premio, es la consecuencia de haber trepado." },
+    { "id": "eren", "src": "/assets/universo/eren.webp", "w": 736, "h": 758, "cat": "personajes", "titulo": "Eren Jaeger", "autor": "Shingeki no Kyojin", "nota": "Libertad a cualquier precio. Una idea que empuja y advierte a la vez." },
+    { "id": "espejo-penumbra", "src": "/assets/universo/espejo-penumbra.webp", "w": 736, "h": 1240, "cat": "estilo", "titulo": "Espejo en penumbra", "nota": "Una sola luz y el resto en negro. La silueta y la tinta cuentan la historia." },
+    { "id": "retrato-bn", "src": "/assets/universo/retrato-bn.webp", "w": 531, "h": 720, "cat": "pensamiento", "titulo": "Retrato en blanco y negro", "nota": "Pensar es desmontar lo cómodo para ver qué sigue en pie." },
+    { "id": "levi", "src": "/assets/universo/levi.webp", "w": 735, "h": 1040, "cat": "personajes", "titulo": "Levi Ackerman", "autor": "Shingeki no Kyojin · fan art", "nota": "Disciplina sin discursos. Hace el trabajo aunque cueste." },
+    { "id": "escenario", "src": "/assets/universo/escenario.webp", "w": 736, "h": 1150, "cat": "escenario", "titulo": "En el escenario", "nota": "Años de ensayo para tres minutos que parecen fáciles." },
+    { "id": "fondo-gris", "src": "/assets/universo/fondo-gris.webp", "w": 736, "h": 920, "cat": "estilo", "titulo": "Fondo gris", "nota": "Fondo neutro, luz suave lateral y mirada fuera de cámara. Retrato limpio, cero distracción." },
+    { "id": "nabucodonosor-blake", "src": "/assets/universo/nabucodonosor-blake.webp", "w": 735, "h": 526, "cat": "arte", "titulo": "Nabucodonosor", "autor": "William Blake, 1795", "nota": "El rey que se creyó intocable y terminó a cuatro patas. Lo que pasa cuando el ego decide solo." },
+    { "id": "el-estratega", "src": "/assets/universo/el-estratega.webp", "w": 736, "h": 1136, "cat": "personajes", "titulo": "El estratega", "autor": "Ilustración", "nota": "Calma por fuera, tres jugadas adelante por dentro." },
+    { "id": "gafas-denim", "src": "/assets/universo/gafas-denim.webp", "w": 735, "h": 913, "cat": "estilo", "titulo": "Gafas y denim", "nota": "Calle, reja de fondo y color desaturado. Actitud de fotograma de película." },
+    { "id": "figura-de-luz", "src": "/assets/universo/figura-de-luz.webp", "w": 736, "h": 1308, "cat": "arte", "titulo": "Figura de luz", "nota": "En un bosque oscuro, la única luz disponible es la que uno trae." },
+    { "id": "vega-boceto", "src": "/assets/universo/vega-boceto.webp", "w": 736, "h": 1175, "cat": "personajes", "titulo": "Vega", "autor": "Street Fighter · boceto", "nota": "La estética también es disciplina: cuidar la forma es otra manera de entrenar." },
+    { "id": "cuaderno-ide", "src": "/assets/universo/cuaderno-ide.webp", "w": 736, "h": 1003, "cat": "pensamiento", "titulo": "Cuaderno + IDE", "nota": "Primero a mano, después en código. Entender antes de copiar." },
+    { "id": "hora-dorada", "src": "/assets/universo/hora-dorada.webp", "w": 736, "h": 919, "cat": "estilo", "titulo": "Hora dorada", "nota": "Sol bajo detrás, cara en sombra suave y denim oversized para dar volumen." },
+    { "id": "rompe-el-molde", "src": "/assets/universo/rompe-el-molde.webp", "w": 736, "h": 736, "cat": "personajes", "titulo": "El que rompe el molde", "autor": "Ilustración", "nota": "Lo que posees termina poseyéndote. Menos cosas, más criterio." },
+    { "id": "traje-gris", "src": "/assets/universo/traje-gris.webp", "w": 674, "h": 1200, "cat": "estilo", "titulo": "Traje gris", "nota": "Perfil a tres cuartos, traje y corbata con textura. Sobrio, pero con flow." },
+    { "id": "vega-combate", "src": "/assets/universo/vega-combate.webp", "w": 550, "h": 711, "cat": "personajes", "titulo": "Vega en combate", "autor": "Street Fighter", "nota": "Elegancia y ataque en el mismo movimiento." },
+    { "id": "flequillo-espejo", "src": "/assets/universo/flequillo-espejo.webp", "w": 640, "h": 800, "cat": "estilo", "titulo": "Flequillo largo", "nota": "Espejo cercano y luz cálida. El pelo enmarca la cara." },
+    { "id": "luz-calida", "src": "/assets/universo/luz-calida.webp", "w": 720, "h": 464, "cat": "estilo", "titulo": "Luz entre maderas", "nota": "La luz que se filtra dibuja la piel. Pelo largo, mirada baja." },
+    { "id": "total-black", "src": "/assets/universo/total-black.webp", "w": 735, "h": 850, "cat": "estilo", "titulo": "Total black", "nota": "Camisa, corbata y traje negros sobre fondo claro. El contraste hace el retrato." }
+  ],
+  "arquetipos": [
+    { "id": "eren", "virtud": "Libertad" },
+    { "id": "levi", "virtud": "Disciplina" },
+    { "id": "el-estratega", "virtud": "Estrategia" },
+    { "id": "rompe-el-molde", "virtud": "Desapego" },
+    { "id": "vega-boceto", "virtud": "Estética" },
+    { "id": "vega-combate", "virtud": "Precisión" }
+  ]
+}

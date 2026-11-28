@@ -72,14 +72,14 @@
   transition: transform .4s var(--ease), border-color .3s;
 }
 .index__row:active { transform: scale(.98); }
-.index__row:first-child, .index__row:last-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
-.index__row:last-child { aspect-ratio: 16 / 8; }
-.index__row:last-child .index__thumb img { object-position: 50% 30%; }
+.index__row:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+.index__row:nth-child(4) .index__thumb img { object-position: 50% 30%; }
+.index__row:nth-child(5) .index__thumb img { object-position: 50% 18%; }
 .index__row::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(8,9,11,.92) 8%, rgba(8,9,11,.35) 52%, rgba(8,9,11,.05)); }
 .index__num { position: absolute; top: 12px; left: 14px; padding: 4px 8px; border-radius: 999px; font: 500 10.5px var(--mono); color: var(--paper); background: rgba(8,9,11,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .index__row > span:nth-child(2) { display: grid; gap: 4px; }
 .index__title { font: 700 clamp(22px, 6.4vw, 44px)/1 var(--display); letter-spacing: -.035em; transition: transform .6s var(--ease), color .3s; }
-.index__row:first-child .index__title, .index__row:last-child .index__title { font-size: clamp(34px, 10vw, 64px); }
+.index__row:first-child .index__title { font-size: clamp(34px, 10vw, 64px); }
 .index__desc { display: block; font-size: 11px; line-height: 1.4; color: var(--paper-dim); }
 .index__thumb { position: absolute; inset: 0; z-index: -2; background: var(--ink-3); }
 .index__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
@@ -163,7 +163,7 @@
   .rail .card { width: 180px; }
   .code__grid { grid-template-columns: 1fr 1fr; }
   .index__row { aspect-ratio: 4 / 3; }
-  .index__row:first-child, .index__row:last-child { aspect-ratio: 21 / 9; }
+  .index__row:first-child { aspect-ratio: 21 / 9; }
 }
 @media (min-width: 900px) {
   .hero__media { left: auto; width: min(64vw, 100vh); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%); mask-image: linear-gradient(90deg, transparent 0%, #000 32%); }

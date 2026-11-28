@@ -21,6 +21,14 @@
     { "src": "/assets/inspiracion/neon.webp", "w": 667, "h": 900, "titulo": "Vertical — neón" },
     { "src": "/assets/inspiracion/escenario.webp", "w": 750, "h": 500, "titulo": "Escenario — cobre noir" },
     { "src": "/assets/inspiracion/noir.webp", "w": 899, "h": 900, "titulo": "Plano completo — noir" },
-    { "src": "/assets/inspiracion/cine-35mm.webp", "w": 900, "h": 683, "titulo": "Panorámica — cine 35mm" }
+    { "src": "/assets/inspiracion/cine-35mm.webp", "w": 900, "h": 683, "titulo": "Panorámica — cine 35mm" },
+    {"src": "/assets/universo/espejo-penumbra.webp", "w": 736, "h": 1240, "titulo": "Espejo en penumbra", "kicker": "Look", "nota": "Una sola luz y el resto en negro. La silueta y la tinta cuentan la historia."},
+    {"src": "/assets/universo/fondo-gris.webp", "w": 736, "h": 920, "titulo": "Fondo gris", "kicker": "Look", "nota": "Fondo neutro, luz suave lateral y mirada fuera de cámara. Retrato limpio, cero distracción."},
+    {"src": "/assets/universo/gafas-denim.webp", "w": 735, "h": 913, "titulo": "Gafas y denim", "kicker": "Look", "nota": "Calle, reja de fondo y color desaturado. Actitud de fotograma de película."},
+    {"src": "/assets/universo/hora-dorada.webp", "w": 736, "h": 919, "titulo": "Hora dorada", "kicker": "Look", "nota": "Sol bajo detrás, cara en sombra suave y denim oversized para dar volumen."},
+    {"src": "/assets/universo/traje-gris.webp", "w": 674, "h": 1200, "titulo": "Traje gris", "kicker": "Look", "nota": "Perfil a tres cuartos, traje y corbata con textura. Sobrio, pero con flow."},
+    {"src": "/assets/universo/total-black.webp", "w": 735, "h": 850, "titulo": "Total black", "kicker": "Look", "nota": "Camisa, corbata y traje negros sobre fondo claro. El contraste hace el retrato."},
+    {"src": "/assets/universo/flequillo-espejo.webp", "w": 640, "h": 800, "titulo": "Flequillo largo", "kicker": "Look", "nota": "Espejo cercano y luz cálida. El pelo enmarca la cara."},
+    {"src": "/assets/universo/luz-calida.webp", "w": 720, "h": 464, "titulo": "Luz entre maderas", "kicker": "Look", "nota": "La luz que se filtra dibuja la piel. Pelo largo, mirada baja."}
   ]
 }
