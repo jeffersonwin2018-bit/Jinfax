@@ -7,7 +7,7 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const hueOf = (s) => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7);
 export const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const buzz = (p = 10) => { try { navigator.vibrate?.(p); } catch { /* sin vibración */ } };
+export const buzz = (p = 10) => { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate?.(p); } catch { /* sin vibración */ } };
 
 // Almacenamiento tolerante a modo privado / WebViews
 const safe = (s) => ({

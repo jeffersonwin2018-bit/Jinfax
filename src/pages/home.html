@@ -112,6 +112,35 @@
   </div>
 </section>
 
+<!-- FEED (se muestra cuando hay publicaciones) -->
+<section class="section home-feed" id="homeFeed" aria-labelledby="hf-title" hidden>
+  <div class="section__head">
+    <span class="eyebrow eyebrow--signal reveal">// lo último</span>
+    <h2 id="hf-title">Lo que estoy viviendo.<br><em>Sin filtro.</em></h2>
+  </div>
+  <ul class="rail hf-rail" id="hfRail"></ul>
+  <a class="link-arrow" href="/feed/" style="margin-top:18px">Ver todo el feed <svg><use href="#i-arrow"/></svg></a>
+</section>
+
+<!-- AJEDREZ -->
+<section class="section" aria-labelledby="ch-title">
+  <a class="chess-teaser reveal" href="/baje-de-pepa/#ajedrez" data-cursor="JUGAR">
+    <div class="chess-teaser__txt">
+      <span class="eyebrow">// baje de pepa</span>
+      <h2 id="ch-title">¿Cuánto vale<br><em>tu ajedrez?</em></h2>
+      <p>Cinco rivales, del Peón (400) a la Reina (1700). Juega, gana y mira cómo sube tu Elo.</p>
+      <span class="btn btn--solid btn--sm"><svg><use href="#i-game"/></svg>Medir mi Elo</span>
+    </div>
+    <div class="chess-teaser__board" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <span class="ct-pc ct-pc--k">♚</span><span class="ct-pc ct-pc--q">♛</span><span class="ct-pc ct-pc--n">♘</span><span class="ct-pc ct-pc--r">♖</span>
+    </div>
+  </a>
+</section>
+
 <!-- SERVICIOS -->
 <section class="section" id="servicios" aria-labelledby="srv-title">
   <div class="section__head">

@@ -1,4 +1,5 @@
 // INSPIRACIÓN: cabecera tipo playlist, comparador antes/después con grades, carrusel de ideas y galería.
+import { getPosts, tilesHTML, autoplayVideos } from '../posts.js';
 import { $, $$, getJSON, buzz, escapeHTML } from '../util.js';
 import { renderMasonry, openLightbox } from '../lightbox.js';
 
@@ -90,6 +91,15 @@ export function init(root) {
     }).catch(() => {});
     on($('#inspPlay', root), 'click', () => shown.length && openLightbox(shown, 0));
   }).catch(() => { $('#ideas', root).textContent = 'No se pudieron cargar las ideas.'; });
+
+  /* Belleza: lo que publicas desde tu panel */
+  getPosts('belleza', 60).then((posts) => {
+    if (!root.isConnected || !posts.some((p) => p.media.length)) return;
+    const grid = $('#bellezaGrid', root);
+    grid.innerHTML = tilesHTML(posts, 'Belleza');
+    $('#belleza', root).hidden = false;
+    off.push(autoplayVideos(grid));
+  });
 
   return () => off.forEach((f) => f());
 }

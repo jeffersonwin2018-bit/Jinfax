@@ -1,4 +1,6 @@
 // BAJE DE PEPA: app con pestañas — Reflejos, Memoria de portadas, Ruleta, memes y récords.
+import { mountChess } from '../chess.js';
+import { getPosts, tilesHTML, autoplayVideos } from '../posts.js';
 import { $, $$, buzz, toast, local, getJSON, escapeHTML } from '../util.js';
 import { PLAYLISTS, coverHTML, openSheet, play } from '../player.js';
 import { renderMasonry } from '../lightbox.js';
@@ -28,7 +30,7 @@ export function init(root) {
   };
   on(tabs, 'click', (e) => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
   on($('#bajePlay', root), 'click', () => {
-    const ids = ['reflex', 'memory', 'wheel'], id = ids[Math.floor(Math.random() * ids.length)];
+    const ids = ['chess', 'reflex', 'memory', 'wheel'], id = ids[Math.floor(Math.random() * ids.length)];
     show(id); tabs.closest('.section').scrollIntoView({ behavior: 'smooth' });
   });
   const paintRecords = () => {
@@ -162,12 +164,22 @@ export function init(root) {
     });
   }
 
-  /* ---------- Memes ---------- */
-  getJSON('/assets/data/memes.json').then((d) => {
-    if (!root.isConnected || !d.memes?.length) return;
+  /* ---------- Ajedrez ---------- */
+  off.push(mountChess(root));
+  if (/^#(ajedrez|chess)$/.test(location.hash)) setTimeout(() => { show('chess'); $('#ajedrez', root).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+
+  /* ---------- Memes: los del archivo + los que publicas desde tu panel ---------- */
+  Promise.all([getJSON('/assets/data/memes.json').catch(() => ({ memes: [] })), getPosts('memes', 60)]).then(([d, posts]) => {
+    if (!root.isConnected) return;
+    const fixed = d.memes || [];
+    if (!fixed.length && !posts.length) return;
     $('#memesTab', root).hidden = false;
-    renderMasonry($('#memes', root), d.memes);
-  }).catch(() => {});
+    const box = $('#memes', root);
+    renderMasonry(box, fixed);
+    box.insertAdjacentHTML('afterbegin', tilesHTML(posts, 'Memes'));
+    off.push(autoplayVideos(box));
+    if (location.hash === '#memes') show('memes');
+  });
 
   return () => off.forEach((f) => f());
 }

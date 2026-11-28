@@ -6,7 +6,7 @@
       <span class="eyebrow">// 03 — modo relajo</span>
       <h1 class="pl-hero__title">Baje de <em>pepa.</em></h1>
       <p class="pl-hero__lead">Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer. Cero estrés, puro relajo.</p>
-      <p class="pl-hero__stats"><span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>3 juegos · 1 ruleta · récords guardados en tu celular</span></p>
+      <p class="pl-hero__stats"><span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>Ajedrez con Elo · 3 juegos · ruleta · memes</span></p>
     </div>
   </div>
   <div class="pl-actions">
@@ -17,7 +17,8 @@
 
 <section class="section music" aria-label="Juegos">
   <div class="lib-bar"><div class="chips" role="tablist" aria-label="Elegir juego" id="gameTabs">
-    <button class="chip" role="tab" type="button" data-tab="reflex" aria-selected="true">Reflejos</button>
+    <button class="chip" role="tab" type="button" data-tab="chess" aria-selected="true">♞ Ajedrez</button>
+    <button class="chip" role="tab" type="button" data-tab="reflex" aria-selected="false">Reflejos</button>
     <button class="chip" role="tab" type="button" data-tab="memory" aria-selected="false">Memoria</button>
     <button class="chip" role="tab" type="button" data-tab="wheel" aria-selected="false">¿Qué hago hoy?</button>
     <button class="chip" role="tab" type="button" data-tab="memes" aria-selected="false" id="memesTab" hidden>Memes</button>
@@ -25,7 +26,39 @@
 
   <div class="arcade">
     <div class="arcade__stage">
-      <article class="game" data-panel="reflex" role="tabpanel" aria-label="Reflejos">
+      <article class="game game--chess" data-panel="chess" role="tabpanel" aria-label="Ajedrez" id="ajedrez">
+        <div class="game__head"><div><h3>Ajedrez</h3><p>Juega contra la máquina y mide tu Elo</p></div><span class="game__pill" id="chessElo">Tu Elo: 1000</span></div>
+        <div class="game__body">
+          <div class="chess__setup" id="chessSetup">
+            <div class="chess__me"><div><span class="kicker">Tu historial</span><p id="chessRec"></p></div><svg class="chess__spark" id="chessSpark" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+            <p class="chess__lbl">1 · Elige rival</p>
+            <div class="chess__bots" id="chessBots"></div>
+            <p class="chess__lbl">2 · Elige color y empieza</p>
+            <div class="chess__color" id="chessColor">
+              <button type="button" class="btn btn--solid btn--sm" data-color="w">Blancas</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-color="b">Negras</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-color="r">Al azar</button>
+            </div>
+            <p class="chess__note">Elo estimado por JinfaX según tus resultados contra cada nivel. No es Elo FIDE ni de Lichess. Se guarda en este dispositivo.</p>
+          </div>
+          <div class="chess__play" id="chessPlay" hidden>
+            <div class="chess__bar"><span class="chess__who"><svg class="pc pc--b"><use href="#pc-k"/></svg><b id="chessBotName"></b><small id="chessBotElo"></small><span class="chess__think" id="chessThink" hidden><i></i><i></i><i></i></span></span><span class="chess__caps" id="chessCapTop"></span></div>
+            <div class="chess__wrap"><div class="chess__board" id="board" role="grid" aria-label="Tablero de ajedrez"></div><div class="chess__promo" id="chessPromo" hidden></div>
+              <div class="chess__over" id="chessOver" hidden><strong id="chessOverTitle"></strong><p id="chessOverText"></p><span id="chessOverDelta"></span>
+                <div><button type="button" class="btn btn--solid btn--sm" data-chess="again">Revancha</button><button type="button" class="btn btn--ghost btn--sm" data-chess="levels">Cambiar rival</button></div></div></div>
+            <div class="chess__bar"><span class="chess__who"><svg class="pc pc--w"><use href="#pc-k"/></svg><b id="chessYou">Tú</b></span><span class="chess__caps" id="chessCapBot"></span></div>
+            <p class="chess__status" id="chessStatus" aria-live="polite"></p>
+            <div class="chess__ctrl">
+              <button type="button" class="btn btn--ghost btn--sm" data-chess="undo"><svg><use href="#i-refresh"/></svg>Deshacer</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-chess="resign">Rendirse</button>
+              <button type="button" class="btn btn--ghost btn--sm" data-chess="new">Nueva partida</button>
+            </div>
+            <ol class="chess__moves" id="chessMoves" aria-label="Jugadas"></ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="game" data-panel="reflex" role="tabpanel" aria-label="Reflejos" hidden>
         <div class="game__head"><div><h3>Reflejos</h3><p>5 rondas · toca cuando se ponga cobre</p></div><span class="game__pill" id="reflexBest">Récord: —</span></div>
         <div class="game__body">
           <div class="reflex" id="reflex" role="button" tabindex="0" aria-live="polite">

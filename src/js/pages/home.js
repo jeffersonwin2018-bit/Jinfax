@@ -1,4 +1,5 @@
 // HOME: hero con lente de tinta, partículas, índice, teaser de música, mapa y reloj.
+import { getPosts, postHTML, bindCarousels } from '../posts.js';
 import { $, $$, reduced, finePointer, lerp, buzz, session } from '../util.js';
 import { onFrame } from '../loop.js';
 import { PLAYLISTS, cardHTML, renderFeatured, syncUI } from '../player.js';
@@ -158,6 +159,12 @@ export function init(root) {
   const picks = PLAYLISTS.map((p, i) => [p, i]).filter(([p]) => !p.featured && p.cover).slice(0, 10);
   $('#teaserRail', root).innerHTML = picks.map(([p, i]) => cardHTML(p, i)).join('');
   $('#favRail', root).innerHTML = FAVORITES.slice(0, 14).map((f, i) => favCardHTML(f, i)).join('');
+  getPosts('feed', 8).then((posts) => {
+    if (!root.isConnected || !posts.length) return;
+    const sec = $('#homeFeed', root), rail = $('#hfRail', root);
+    rail.innerHTML = posts.map((p) => `<li class="hf-item">${postHTML(p)}</li>`).join('');
+    bindCarousels(rail); sec.hidden = false;
+  });
   syncFavUI(root);
   syncUI();
 

@@ -40,6 +40,25 @@ python tools/agregar_fotos.py memes "ruta/a/tu/carpeta-de-memes"
 El script optimiza cada imagen (WebP, máx. 1400 px), la copia a `sitio/assets/…` y la registra sola.
 Luego `git add -A`, `git commit` y `git push`. Los memes aparecen en cuanto haya al menos uno.
 
+## Tu panel: publicar fotos, videos y textos (solo tú)
+Entra a `TU-DOMINIO/admin/` con tu contraseña. Desde ahí publicas en:
+- **Feed**: aparece en el inicio y en la página `/feed/`.
+- **Belleza**: aparece al final de Inspiración.
+- **Memes**: aparece en Baje de pepa, pestaña Memes.
+Cada publicación puede ser **Pública** o **Solo yo**, y puedes fijarla arriba, moverla de sección, editar el texto o borrarla
+(al borrarla también se borran sus archivos). Las fotos se optimizan solas; los videos hasta 200 MB.
+
+Dónde vive cada cosa:
+- Contraseña: Vercel → proyecto jinfax → Settings → Environment Variables → `ADMIN_PASSWORD` (puedes verla o cambiarla;
+  después de cambiarla, haz Redeploy). Cambiarla cierra todas las sesiones abiertas.
+- Publicaciones: base de datos Neon, proyecto `jinfax` (tabla `posts`).
+- Fotos y videos: Vercel Blob, almacén `jinfax-media`.
+- Código: `api/session.js`, `api/posts.js`, `api/upload.js`, `src/admin.html`, `src/js/admin.js`.
+
+## Ajedrez con Elo
+En Baje de pepa (`/baje-de-pepa/#ajedrez`). Cinco rivales (400 a 1700 de Elo aproximado). El Elo de cada visitante
+se calcula con la fórmula Elo clásica contra el nivel del rival y se guarda en su dispositivo. Motor: `src/js/chess-worker.js`.
+
 ## Música: favoritas, playlists, artistas y álbumes
 Todo vive en `src/js/library.js` con portadas reales de Spotify:
 - `FAVORITES`: canciones que te gustan (♥). En Spotify son privadas, por eso se copian aquí. Suenan en la barra fija

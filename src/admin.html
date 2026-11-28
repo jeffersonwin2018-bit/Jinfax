@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi panel — JinfaX</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0C0F">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/admin.css?v={VERSION}">
+<script type="module" src="/assets/js/admin.js?v={VERSION}"></script>
+</head>
+<body>
+<!--SPRITE-->
+
+<!-- Inicio de sesión -->
+<section class="ad-login" id="login" hidden>
+  <div class="ad-login__card">
+    <img class="ad-login__logo" src="/assets/img/logo.webp" alt="" width="120" height="158">
+    <span class="ad-k">// solo para jinfax</span>
+    <h1>Mi <em>panel.</em></h1>
+    <p>Publica fotos, videos y textos en tu página. Tú decides qué es público y qué queda solo para ti.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="ad-field"><span>Contraseña</span>
+        <span class="ad-pass"><input id="loginPass" type="password" name="password" autocomplete="current-password" required minlength="4" enterkeyhint="go">
+          <button type="button" id="showPass" aria-label="Mostrar contraseña">ver</button></span></label>
+      <button class="ad-btn ad-btn--solid" type="submit" id="loginBtn">Entrar</button>
+      <p class="ad-error" id="loginError" role="alert"></p>
+    </form>
+    <a class="ad-back" href="/">← Volver a la página</a>
+  </div>
+</section>
+
+<!-- Panel -->
+<div class="ad-app" id="app" hidden>
+  <header class="ad-top">
+    <a class="ad-top__mark" href="/" title="Ver mi página"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><span>JinfaX</span></a>
+    <span class="ad-top__title">Mi panel</span>
+    <div class="ad-top__actions">
+      <a class="ad-ibtn" href="/" target="_blank" rel="noopener" aria-label="Ver mi página"><svg><use href="#i-external"/></svg></a>
+      <button class="ad-ibtn" id="logout" type="button" aria-label="Cerrar sesión"><svg><use href="#i-close"/></svg></button>
+    </div>
+  </header>
+
+  <main class="ad-main">
+    <section class="ad-hello">
+      <span class="ad-k">// hola, jefferson</span>
+      <h2>¿Qué vas a <em>compartir</em> hoy?</h2>
+      <p class="ad-stats" id="stats"></p>
+    </section>
+
+    <!-- Crear publicación -->
+    <form class="ad-composer" id="composer">
+      <div class="ad-seg" role="radiogroup" aria-label="Dónde se publica" id="secSeg">
+        <button type="button" role="radio" data-sec="feed" aria-checked="true"><svg><use href="#i-grid"/></svg>Feed</button>
+        <button type="button" role="radio" data-sec="belleza" aria-checked="false"><svg><use href="#i-heart"/></svg>Belleza</button>
+        <button type="button" role="radio" data-sec="memes" aria-checked="false"><svg><use href="#i-game"/></svg>Memes</button>
+      </div>
+      <p class="ad-hint" id="secHint">Aparece en el inicio y en la página Feed.</p>
+
+      <textarea id="body" rows="3" maxlength="5000" placeholder="Escribe algo…"></textarea>
+
+      <div class="ad-media" id="mediaGrid"></div>
+      <label class="ad-drop" id="drop">
+        <input id="files" type="file" accept="image/*,video/*" multiple>
+        <svg><use href="#i-camera"/></svg>
+        <strong>Agregar fotos o videos</strong>
+        <small>Hasta 10 · las fotos se optimizan solas · videos hasta 200 MB</small>
+      </label>
+
+      <div class="ad-row">
+        <label class="ad-switch"><input type="checkbox" id="isPublic" checked><span class="ad-switch__ui"></span>
+          <span class="ad-switch__txt"><b id="visLabel">Público</b><small id="visHint">Lo verá todo el que entre a tu página</small></span></label>
+        <button class="ad-btn ad-btn--solid" type="submit" id="publish"><svg><use href="#i-send"/></svg>Publicar</button>
+      </div>
+      <div class="ad-progress" id="progress" hidden><i id="progressBar"></i><span id="progressTxt"></span></div>
+    </form>
+
+    <!-- Mis publicaciones -->
+    <section class="ad-list">
+      <div class="ad-list__head">
+        <h3>Mis publicaciones</h3>
+        <div class="ad-chips" id="filters">
+          <button type="button" data-f="all" aria-pressed="true">Todo</button>
+          <button type="button" data-f="feed" aria-pressed="false">Feed</button>
+          <button type="button" data-f="belleza" aria-pressed="false">Belleza</button>
+          <button type="button" data-f="memes" aria-pressed="false">Memes</button>
+          <button type="button" data-f="private" aria-pressed="false">Solo yo</button>
+        </div>
+      </div>
+      <ul class="ad-posts" id="posts"></ul>
+      <p class="ad-empty" id="empty" hidden>Todavía no hay publicaciones aquí. La primera siempre cuesta menos de lo que parece.</p>
+    </section>
+  </main>
+</div>
+
+<div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="ad-dialog" id="confirm"><p id="confirmTxt"></p><div><button class="ad-btn" value="no" type="button" id="confirmNo">Cancelar</button><button class="ad-btn ad-btn--danger" type="button" id="confirmYes">Borrar</button></div></dialog>
+</body>
+</html>

@@ -17,12 +17,13 @@ PAGES = [
     ('inspiracion/', 'inspiracion.html', 'Inspiración — JinfaX', 'Grades, ideas y referencias para la próxima foto.', 'inspiracion'),
     ('baje-de-pepa/', 'baje.html', 'Baje de pepa — JinfaX', 'Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer.', 'baje'),
     ('universo/', 'universo.html', 'Universo — JinfaX', 'El moodboard de JinfaX: cuadros, personajes, looks y escenarios que dejaron marca, cada uno con la idea que me llevo.', 'universo'),
+    ('feed/', 'feed.html', 'Feed — JinfaX', 'Fotos, videos y lo último de JinfaX, en el orden en que pasa.', 'feed'),
     ('filosofia/', 'filosofia.html', 'Filosofía — JinfaX', 'Frases de Nietzsche, Marco Aurelio, Séneca y más para no rendirse. Léelas a pantalla completa y compártelas en tu estado.', 'filosofia'),
 ]
 NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', 'Favoritas y 26 playlists'),
-       ('/inspiracion/', '02', 'Inspiración', 'Grades e ideas'), ('/baje-de-pepa/', '03', 'Baje de pepa', 'Juegos y memes'),
+       ('/inspiracion/', '02', 'Inspiración', 'Grades e ideas'), ('/baje-de-pepa/', '03', 'Baje de pepa', 'Ajedrez, juegos y memes'),
        ('/filosofia/', '04', 'Filosofía', 'Frases que sostienen'),
-       ('/universo/', '05', 'Universo', 'Arte, personajes y estilo')]
+       ('/universo/', '05', 'Universo', 'Arte, personajes y estilo'), ('/feed/', '06', 'Feed', 'Lo último que publiqué')]
 SOCIAL = [('https://www.instagram.com/jinfaxzz/', 'instagram', 'Instagram'), ('https://open.spotify.com/user/31gklt2b5hemwskot6hznydvma3q', 'spotify', 'Spotify'),
           ('https://www.tiktok.com/@jinfaxzz', 'tiktok', 'TikTok'), ('https://www.youtube.com/@JeffDaloi-H2O', 'youtube', 'YouTube'),
           ('https://x.com/JeffersonluneIC', 'x', 'X'), ('https://www.facebook.com/profile.php?id=61574070666802', 'facebook', 'Facebook')]
@@ -219,6 +220,10 @@ if __name__ == '__main__':
     esbuild(['src/js/core.js', '--bundle', '--splitting', '--format=esm', '--minify', '--target=es2020',
              '--outdir=sitio/assets/js', '--entry-names=[name]', '--chunk-names=c/[name]-[hash]', '--legal-comments=none'])
     esbuild(['src/css/main.css', '--bundle', '--minify', '--outfile=sitio/assets/css/app.css', '--external:/assets/*'])
+    # Panel privado /admin (bundle aparte: no carga nada del sitio público)
+    esbuild(['src/js/chess-worker.js', '--bundle', '--format=iife', '--minify', '--target=es2020', '--outfile=sitio/assets/js/chess-worker.js', '--legal-comments=none'])
+    esbuild(['src/js/admin.js', '--bundle', '--format=esm', '--minify', '--target=es2020', '--outfile=sitio/assets/js/admin.js', '--legal-comments=none'])
+    esbuild(['src/css/admin.css', '--bundle', '--minify', '--outfile=sitio/assets/css/admin.css', '--external:/assets/*'])
     h = hashlib.sha1()
     for p in ('sitio/assets/css/app.css', 'sitio/assets/js/core.js'):
         h.update(open(os.path.join(ROOT, p), 'rb').read())
@@ -235,5 +240,8 @@ if __name__ == '__main__':
   <p class="lead">Esta página no existe, pero la música sigue. Vuelve al inicio o elige un mundo.</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"><a class="btn btn--solid" href="/">Volver al inicio</a><a class="btn btn--ghost" href="/musica/">Ir a Música</a></div>
 </header>'''
+    ah = hashlib.sha1(open(os.path.join(ROOT, 'sitio/assets/js/admin.js'), 'rb').read() + open(os.path.join(ROOT, 'sitio/assets/css/admin.css'), 'rb').read()).hexdigest()[:8]
+    os.makedirs(os.path.join(OUT, 'admin'), exist_ok=True)
+    open(os.path.join(OUT, 'admin', 'index.html'), 'w', encoding='utf-8').write(read('admin.html').replace('{VERSION}', ah).replace('<!--SPRITE-->', read('partials/sprite.svg')))
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(layout('404', nf, 'Página no encontrada — JinfaX', 'Esta página no existe.', 'notfound'))
     print('OK · versión', VERSION)
