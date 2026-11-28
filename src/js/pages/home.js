@@ -3,6 +3,7 @@ import { $, $$, reduced, finePointer, lerp, buzz, session } from '../util.js';
 import { onFrame } from '../loop.js';
 import { PLAYLISTS, cardHTML, renderFeatured, syncUI } from '../player.js';
 import { bindMarquee } from '../fx.js';
+import { FAVORITES, favCardHTML, syncFavUI } from '../favs.js';
 
 let typedOnce = false;
 
@@ -156,6 +157,8 @@ export function init(root) {
   renderFeatured($('#featured', root));
   const picks = PLAYLISTS.map((p, i) => [p, i]).filter(([p]) => !p.featured && p.cover).slice(0, 10);
   $('#teaserRail', root).innerHTML = picks.map(([p, i]) => cardHTML(p, i)).join('');
+  $('#favRail', root).innerHTML = FAVORITES.slice(0, 14).map((f, i) => favCardHTML(f, i)).join('');
+  syncFavUI(root);
   syncUI();
 
   /* ---------- Servicios: brillo que sigue al cursor ---------- */

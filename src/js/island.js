@@ -2,6 +2,7 @@
 // Se carga de forma diferida (no afecta la velocidad inicial) y sigue sonando al cambiar de página.
 import { $, buzz, toast } from './util.js';
 import { addBeatSource } from './loop.js';
+import { getSpotifyApi } from './spotify-api.js';
 
 const TRACK = '1PCFkWkIq8IYxvF70RlA0E';
 const island = $('#island'), pill = $('#islandPill'), playBtn = $('#islandPlay'), orb = $('#islandOrb');
@@ -11,7 +12,7 @@ let collapseT, fallbackT, lastPos = 0, lastDur = 0;
 function loadApi() {
   if (apiLoading) return;
   apiLoading = true;
-  window.onSpotifyIframeApiReady = (API) => {
+  getSpotifyApi().then((API) => {
     API.createController($('#islandEmbed'), { uri: `spotify:track:${TRACK}`, width: '100%', height: 80 }, (c) => {
       ctrl = c;
       c.addListener('ready', () => {
@@ -31,12 +32,7 @@ function loadApi() {
         if (lastDur) $('#islandBar').style.setProperty('--p', String(Math.min(1, lastPos / lastDur)));
       });
     });
-  };
-  const s = document.createElement('script');
-  s.src = 'https://open.spotify.com/embed/iframe-api/v1';
-  s.async = true;
-  s.onerror = () => { apiLoading = false; if (pending) { pending = false; toast('No se pudo cargar Spotify. Ábrelo en la app ↗'); } };
-  document.head.append(s);
+  }).catch(() => { apiLoading = false; if (pending) { pending = false; toast('No se pudo cargar Spotify. Ábrelo en la app ↗'); } });
 }
 
 // Portada vía oEmbed de Spotify (si falla, queda el degradado cobre)

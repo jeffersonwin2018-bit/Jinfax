@@ -1,19 +1,119 @@
 {
-  "_LEEME": "Frases de la página Filosofía. Puedes agregar las tuyas con autor \"JinfaX\". Traducciones propias de obras de dominio público.",
+  "_LEEME": "Frases de la página Filosofía. Puedes agregar las tuyas con autor \"JinfaX\". Traducciones propias de obras de dominio público. En \"autores\": retrato (img), línea biográfica (bio), encuadre (pos) y enlace al crédito de la imagen.",
   "frases": [
-    { "texto": "Lo que no me mata me hace más fuerte.", "autor": "Friedrich Nietzsche", "obra": "Crepúsculo de los ídolos, 1888" },
-    { "texto": "Lo que impide la acción hace avanzar la acción. Lo que se interpone en el camino se convierte en el camino.", "autor": "Marco Aurelio", "obra": "Meditaciones, V.20" },
-    { "texto": "No son las cosas las que nos perturban, sino lo que pensamos de ellas.", "autor": "Epicteto", "obra": "Enquiridión, 5" },
-    { "texto": "No es que tengamos poco tiempo, sino que perdemos mucho.", "autor": "Séneca", "obra": "Sobre la brevedad de la vida" },
-    { "texto": "Quien tiene un porqué para vivir soporta casi cualquier cómo.", "autor": "Friedrich Nietzsche", "obra": "Crepúsculo de los ídolos, 1888" },
-    { "texto": "Nadie se baña dos veces en el mismo río.", "autor": "Heráclito", "obra": "Fragmentos" },
-    { "texto": "Sufrimos más en la imaginación que en la realidad.", "autor": "Séneca", "obra": "Cartas a Lucilio, 13" },
-    { "texto": "Primero di quién quieres ser. Después haz lo que tengas que hacer.", "autor": "Epicteto", "obra": "Discursos, III.23" },
-    { "texto": "La mejor venganza es no parecerte a quien te hizo daño.", "autor": "Marco Aurelio", "obra": "Meditaciones, VI.6" },
-    { "texto": "Un viaje de mil li empieza bajo tus pies.", "autor": "Lao Tse", "obra": "Tao Te Ching, 64" },
-    { "texto": "Conoce al otro y conócete a ti mismo: en cien batallas no correrás peligro.", "autor": "Sun Tzu", "obra": "El arte de la guerra, III" },
-    { "texto": "Llega a ser el que eres.", "autor": "Friedrich Nietzsche", "obra": "La gaya ciencia, 270" },
-    { "texto": "Mientras esperamos vivir, la vida se nos pasa.", "autor": "Séneca", "obra": "Cartas a Lucilio, 1" },
-    { "texto": "El alma se tiñe del color de sus pensamientos.", "autor": "Marco Aurelio", "obra": "Meditaciones, V.16" }
-  ]
+    {
+      "texto": "Lo que no me mata me hace más fuerte.",
+      "autor": "Friedrich Nietzsche",
+      "obra": "Crepúsculo de los ídolos, 1888"
+    },
+    {
+      "texto": "Lo que impide la acción hace avanzar la acción. Lo que se interpone en el camino se convierte en el camino.",
+      "autor": "Marco Aurelio",
+      "obra": "Meditaciones, V.20"
+    },
+    {
+      "texto": "No son las cosas las que nos perturban, sino lo que pensamos de ellas.",
+      "autor": "Epicteto",
+      "obra": "Enquiridión, 5"
+    },
+    {
+      "texto": "No es que tengamos poco tiempo, sino que perdemos mucho.",
+      "autor": "Séneca",
+      "obra": "Sobre la brevedad de la vida"
+    },
+    {
+      "texto": "Quien tiene un porqué para vivir soporta casi cualquier cómo.",
+      "autor": "Friedrich Nietzsche",
+      "obra": "Crepúsculo de los ídolos, 1888"
+    },
+    {
+      "texto": "Nadie se baña dos veces en el mismo río.",
+      "autor": "Heráclito",
+      "obra": "Fragmentos"
+    },
+    {
+      "texto": "Sufrimos más en la imaginación que en la realidad.",
+      "autor": "Séneca",
+      "obra": "Cartas a Lucilio, 13"
+    },
+    {
+      "texto": "Primero di quién quieres ser. Después haz lo que tengas que hacer.",
+      "autor": "Epicteto",
+      "obra": "Discursos, III.23"
+    },
+    {
+      "texto": "La mejor venganza es no parecerte a quien te hizo daño.",
+      "autor": "Marco Aurelio",
+      "obra": "Meditaciones, VI.6"
+    },
+    {
+      "texto": "Un viaje de mil li empieza bajo tus pies.",
+      "autor": "Lao Tse",
+      "obra": "Tao Te Ching, 64"
+    },
+    {
+      "texto": "Conoce al otro y conócete a ti mismo: en cien batallas no correrás peligro.",
+      "autor": "Sun Tzu",
+      "obra": "El arte de la guerra, III"
+    },
+    {
+      "texto": "Llega a ser el que eres.",
+      "autor": "Friedrich Nietzsche",
+      "obra": "La gaya ciencia, 270"
+    },
+    {
+      "texto": "Mientras esperamos vivir, la vida se nos pasa.",
+      "autor": "Séneca",
+      "obra": "Cartas a Lucilio, 1"
+    },
+    {
+      "texto": "El alma se tiñe del color de sus pensamientos.",
+      "autor": "Marco Aurelio",
+      "obra": "Meditaciones, V.16"
+    }
+  ],
+  "autores": {
+    "Friedrich Nietzsche": {
+      "img": "/assets/filosofia/nietzsche.webp",
+      "bio": "1844–1900 · filósofo alemán",
+      "pos": "50% 22%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Nietzsche1882.jpg"
+    },
+    "Marco Aurelio": {
+      "img": "/assets/filosofia/marco-aurelio.webp",
+      "bio": "121–180 · emperador romano y estoico",
+      "pos": "50% 30%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Head_Marcus_Aurelius_archmus_Heraklion.jpg"
+    },
+    "Séneca": {
+      "img": "/assets/filosofia/seneca.webp",
+      "bio": "4 a. C.–65 · filósofo estoico romano",
+      "pos": "40% 35%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
+    },
+    "Epicteto": {
+      "img": "/assets/filosofia/epicteto.webp",
+      "bio": "c. 50–135 · estoico; nació esclavo",
+      "pos": "50% 25%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Epictetus.jpg"
+    },
+    "Heráclito": {
+      "img": "/assets/filosofia/heraclito.webp",
+      "bio": "c. 535–475 a. C. · filósofo griego",
+      "pos": "55% 30%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Heraclitus,_Johannes_Moreelse.jpg"
+    },
+    "Lao Tse": {
+      "img": "/assets/filosofia/lao-tse.webp",
+      "bio": "siglo VI a. C. · autor del Tao Te Ching",
+      "pos": "50% 25%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Lao_Tzu_-_Project_Gutenberg_eText_15250.jpg"
+    },
+    "Sun Tzu": {
+      "img": "/assets/filosofia/sun-tzu.webp",
+      "bio": "siglo V a. C. · estratega, El arte de la guerra",
+      "pos": "50% 20%",
+      "credito": "https://commons.wikimedia.org/wiki/File:Enchoen27n3200.jpg"
+    }
+  }
 }

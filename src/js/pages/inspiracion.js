@@ -27,7 +27,7 @@ export function init(root) {
 
   getJSON('/assets/data/inspiracion.json').then((data) => {
     if (!root.isConnected) return;
-    $('#inspStats', root).insertAdjacentHTML('beforeend', `<span>${data.grades.length} grades · ${data.ideas.length} ideas · ${data.galeria.length} referencias</span>`);
+    $('#inspStats', root).insertAdjacentHTML('beforeend', `<span>${data.grades.length} grades · ${data.ideas.length} ideas · <b data-gal-count>${data.galeria.length}</b> referencias</span>`);
 
     /* Grades: miniaturas con la foto real de cada grade */
     const after = $('#compareAfter', root), tag = $('#compareTag', root), note = $('#gradeNote', root), wrap = $('#grades', root);
@@ -47,7 +47,7 @@ export function init(root) {
     const ideas = $('#ideas', root);
     ideas.innerHTML = data.ideas.map((it, i) => `
       <li class="idea" data-i="${i}">
-        <div class="idea__art" style="--c1:${it.paleta[0]};--c2:${it.paleta[1]};--c3:${it.paleta[2]};--c4:${it.paleta[3] || it.paleta[2]}">
+        <div class="idea__art" style="--c1:${it.paleta[0]};--c2:${it.paleta[1]};--c3:${it.paleta[2]};--c4:${it.paleta[3] || it.paleta[2]}">${it.ref ? `<img class="idea__ref" src="${it.ref}" alt="" loading="lazy" decoding="async">` : ''}
           <span class="idea__num">${String(i + 1).padStart(2, '0')}</span>
           <div class="idea__palette">${it.paleta.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
         </div>
@@ -64,9 +64,31 @@ export function init(root) {
       buzz([8, 30, 8]);
     });
 
-    /* Galería */
-    renderMasonry($('#gallery', root), data.galeria);
-    on($('#inspPlay', root), 'click', () => data.galeria.length && openLightbox(data.galeria, 0));
+    /* Galería: mis fotos + looks + todo el Universo, con filtros */
+    let gal = data.galeria.map((g) => ({ ...g, kicker: g.kicker || 'Mis fotos' }));
+    let shown = gal;
+    const chips = $('#galChips', root), grid = $('#gallery', root);
+    const renderGal = () => {
+      const labels = ['Todo', ...new Set(gal.map((g) => g.kicker))];
+      chips.innerHTML = labels.map((l, i) => `<button class="chip" type="button" role="tab" data-k="${escapeHTML(l)}" aria-selected="${i === 0}">${escapeHTML(l)}<small>${l === 'Todo' ? gal.length : gal.filter((g) => g.kicker === l).length}</small></button>`).join('');
+      shown = gal; renderMasonry(grid, shown);
+      const cnt = $('[data-gal-count]', root); if (cnt) cnt.textContent = String(gal.length);
+    };
+    on(chips, 'click', (e) => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      $$('.chip', chips).forEach((x) => x.setAttribute('aria-selected', String(x === c)));
+      shown = c.dataset.k === 'Todo' ? gal : gal.filter((g) => g.kicker === c.dataset.k);
+      renderMasonry(grid, shown); buzz(5);
+    });
+    renderGal();
+    getJSON('/assets/data/universo.json').then((u) => {
+      if (!root.isConnected) return;
+      const cats = Object.fromEntries(u.categorias.map((c) => [c.id, c.label]));
+      const seen = new Set(gal.map((g) => g.src));
+      gal = gal.concat(u.imagenes.filter((im) => !seen.has(im.src)).map((im) => ({ src: im.src, w: im.w, h: im.h, titulo: im.titulo, autor: im.autor, nota: im.nota, kicker: im.cat === 'estilo' ? 'Look' : cats[im.cat] })));
+      renderGal();
+    }).catch(() => {});
+    on($('#inspPlay', root), 'click', () => shown.length && openLightbox(shown, 0));
   }).catch(() => { $('#ideas', root).textContent = 'No se pudieron cargar las ideas.'; });
 
   return () => off.forEach((f) => f());

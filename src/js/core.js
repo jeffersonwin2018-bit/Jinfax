@@ -4,6 +4,7 @@ import { openFromHash, syncUI } from './player.js';
 import './island.js';
 import './chat.js';
 import './lightbox.js';
+import './favs.js';
 import { scan } from './fx.js';
 import { initPage, warmup } from './router.js';
 import { $ } from './util.js';

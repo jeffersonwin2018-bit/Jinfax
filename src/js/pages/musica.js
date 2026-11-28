@@ -3,6 +3,7 @@ import { $, $$, reduced, finePointer, buzz, escapeHTML, local } from '../util.js
 import { PLAYLISTS, cardHTML, rowHTML, tileHTML, coverHTML, getTint, syncUI, play, openSheet, FEATURED, moodLabel, hydrateCovers } from '../player.js';
 import { MOODS, ARTISTS, ALBUMS, PROFILE_URL } from '../library.js';
 import { hueOf } from '../util.js';
+import { FAVORITES, playFav, toggleFav, favState, syncFavUI } from '../favs.js';
 
 const idx = PLAYLISTS.map((p, i) => [p, i]);
 const inMood = (m) => idx.filter(([p]) => m === 'all' || p.mood === m);
@@ -14,13 +15,46 @@ export function init(root) {
 
   /* ---------- Cabecera tipo playlist ---------- */
   const feat = PLAYLISTS[FEATURED];
-  $('#libCover', root).innerHTML = `<div class="mosaic">${idx.filter(([p]) => p.cover).slice(0, 4).map(([p]) => coverHTML(p, 'l', true)).join('')}</div>`;
-  $('#libStats', root).innerHTML = `<span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>${PLAYLISTS.length} playlists · ${ARTISTS.length} artistas · ${withPrev} con adelanto</span>`;
+  $('#favCoverGrid', root).innerHTML = FAVORITES.slice(0, 9).map((f) => `<img src="${f.cover.s}" alt="" decoding="async">`).join('');
+  $('#libStats', root).innerHTML = `<span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>${FAVORITES.length} favoritas · ${PLAYLISTS.length} playlists · ${ARTISTS.length} artistas · ${ALBUMS.length} álbumes</span>`;
   $('#profileLink', root).href = PROFILE_URL; $('#profileLink2', root).href = PROFILE_URL;
   getTint(feat).then((t) => root.isConnected && $('#libHero', root).style.setProperty('--h-tint', t));
-  const randomWithPreview = () => { const c = idx.filter(([p]) => p.preview); return c[Math.floor(Math.random() * c.length)][1]; };
-  on($('#libPlay', root), 'click', () => { play(randomWithPreview()); buzz([8, 30, 8]); });
-  on($('#libShuffle', root), 'click', () => openSheet(Math.floor(Math.random() * PLAYLISTS.length)));
+  on($('#libPlay', root), 'click', () => { const s = favState(); toggleFav(s.index >= 0 ? s.index : 0); });
+  on($('#libShuffle', root), 'click', () => playFav(Math.floor(Math.random() * FAVORITES.length)));
+
+  /* ---------- Favoritas (principal) ---------- */
+  const favNow = $('#favNow', root), favList = $('#favList', root), favMore = $('#favMore', root);
+  const SHOW = 8;
+  let expanded = false;
+  const renderNow = () => {
+    const s = favState(), f = FAVORITES[s.index >= 0 ? s.index : 0], i = s.index >= 0 ? s.index : 0;
+    favNow.dataset.favI = i;
+    favNow.classList.toggle('is-playing', s.index === i && s.playing);
+    favNow.innerHTML = `
+      <div class="favs__bg" style="background-image:url('${f.cover.s}')" aria-hidden="true"></div>
+      <div class="vinyl"><img class="vinyl__cover" src="${f.cover.l}" alt="" decoding="async"><span class="vinyl__disc" aria-hidden="true"></span></div>
+      <div class="favs__meta"><span class="eyebrow eyebrow--signal">${s.index >= 0 ? (s.playing ? '// sonando ahora' : '// en pausa') : '// empieza por aquí'}</span>
+        <strong>${escapeHTML(f.name)}</strong><span>${escapeHTML(f.artist)}</span></div>
+      <div class="favs__ctrl">
+        <button class="icon-btn" type="button" data-fav="${(i - 1 + FAVORITES.length) % FAVORITES.length}" aria-label="Anterior"><svg><use href="#i-prev"/></svg></button>
+        <button class="play-big play-big--lg" type="button" data-fav="${i}" aria-label="${s.index === i && s.playing ? 'Pausar' : 'Reproducir'} ${escapeHTML(f.name)}"><svg><use href="#i-${s.index === i && s.playing ? 'pause' : 'play'}"/></svg></button>
+        <button class="icon-btn" type="button" data-fav="${(i + 1) % FAVORITES.length}" aria-label="Siguiente"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" href="https://open.spotify.com/track/${f.id}" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+      </div>`;
+  };
+  favList.innerHTML = FAVORITES.map((f, i) => `
+    <li class="frow${i >= SHOW ? ' is-extra' : ''}" data-fav-i="${i}" style="--i:${i}"><button type="button" class="frow__btn" data-fav="${i}" aria-label="${escapeHTML(`Reproducir ${f.name}, de ${f.artist}`)}">
+      <span class="frow__n"><b>${i + 1}</b><span class="frow__ic"><svg><use href="#i-play"/></svg></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
+      <img class="frow__img" src="${f.cover.s}" alt="" loading="lazy" decoding="async">
+      <span class="frow__t"><strong>${escapeHTML(f.name)}</strong><small>${escapeHTML(f.artist)}</small></span>
+      <svg class="frow__heart" aria-hidden="true"><use href="#i-heart"/></svg>
+    </button></li>`).join('');
+  $('#favMeta', root).textContent = `${FAVORITES.length} canciones guardadas con ♥ en Spotify`;
+  const setExpanded = (v) => { expanded = v; favList.classList.toggle('is-open', v); favMore.textContent = v ? 'Ver menos' : `Ver las ${FAVORITES.length}`; };
+  setExpanded(false);
+  on(favMore, 'click', () => { setExpanded(!expanded); if (!expanded) favList.closest('.section').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
+  renderNow(); syncFavUI(root);
+  on(window, 'jx:fav', (e) => { if (e.detail.index >= SHOW && !expanded) setExpanded(true); renderNow(); syncFavUI(root); });
 
   /* ---------- Inicio: accesos rápidos + estantes ---------- */
   $('#quick', root).innerHTML = idx.filter(([p]) => p.cover && !p.featured).slice(0, 6).map(([p, i]) => tileHTML(p, i)).join('');
@@ -94,7 +128,7 @@ export function init(root) {
       <div class="artist__name">${escapeHTML(a.name)}</div><div class="artist__role">Artista</div></a></li>`).join('');
   $('#albums', root).innerHTML = ALBUMS.map((a) => `
     <li class="alb"><a href="https://open.spotify.com/album/${a.id}" target="_blank" rel="noopener" data-cursor="OPEN" aria-label="${escapeHTML(`${a.name}, de ${a.artist}: abrir en Spotify`)}">
-      <div class="alb__art"><span class="gen-cover" style="--h:${hueOf(a.name)}" data-sp="album/${a.id}">${escapeHTML(a.name)}</span></div>
+      <div class="alb__art">${a.cover ? `<img src="${a.cover.l}" alt="" loading="lazy" decoding="async">` : `<span class="gen-cover" style="--h:${hueOf(a.name)}" data-sp="album/${a.id}">${escapeHTML(a.name)}</span>`}</div>
       <div class="alb__name">${escapeHTML(a.name)}</div><div class="alb__meta">Álbum · ${escapeHTML(a.artist)}</div></a></li>`).join('');
   hydrateCovers(root);
   syncUI();

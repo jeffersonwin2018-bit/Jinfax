@@ -163,7 +163,8 @@ function makeAudio(cors) {
     }
     const p = PLAYLISTS[current]; if (!p) return;
     failed.add(p.id);
-    if (sheetIndex === current) { $('#sheetHint').textContent = 'Adelanto no disponible'; $('#sheetPlay').disabled = true; }
+    if (sheet.hidden) openSheet(current);
+    if (sheetIndex === current) { $('#sheetHint').textContent = 'Escúchala completa en el reproductor de Spotify'; $('#sheetPlay').disabled = true; loadEmbed(p); }
     syncUI();
   });
   return a;
@@ -172,7 +173,7 @@ audio = makeAudio(true);
 
 function play(i) {
   const p = PLAYLISTS[i];
-  if (!p.preview || failed.has(p.id)) return;
+  if (!p.preview || failed.has(p.id)) { openSheet(i); if (failed.has(p.id)) loadEmbed(p); return; }
   if (current !== i) { current = i; audio.src = p.preview; }
   ensureCtx();
   wantPlay = true;
@@ -339,12 +340,14 @@ document.addEventListener('keydown', (e) => {
     else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.4 && inner.scrollTop <= 0) closeSheet();
   }, { passive: true });
 }
-$('#sheetEmbedWrap').addEventListener('click', (e) => {
-  if (!e.target.closest('#sheetEmbedBtn')) return;
-  const p = PLAYLISTS[sheetIndex];
+function loadEmbed(p) {
   pause();
   dispatchEvent(new CustomEvent('jx:audio', { detail: 'embed' }));
   $('#sheetEmbedWrap').innerHTML = `<iframe title="${escapeHTML(p.name)} en Spotify" src="https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+}
+$('#sheetEmbedWrap').addEventListener('click', (e) => {
+  if (!e.target.closest('#sheetEmbedBtn')) return;
+  loadEmbed(PLAYLISTS[sheetIndex]);
 });
 resetEmbed();
 $('#miniOpen').addEventListener('click', () => current >= 0 && openSheet(current));

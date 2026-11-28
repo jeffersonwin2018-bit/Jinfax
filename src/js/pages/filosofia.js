@@ -54,7 +54,8 @@ export function init(root) {
   const off = [];
   const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
   const bg = $('#philoBg', root), list = $('#quotes', root), chips = $('#authorChips', root), reader = $('#reader', root);
-  let quotes = [], view = [], author = 'all', cur = 0, auto = false, autoStart = 0;
+  let quotes = [], view = [], author = 'all', cur = 0, auto = false, autoStart = 0, A = {};
+  const face = (a, cls = '') => (A[a]?.img ? `<img class="${cls}" src="${A[a].img}" alt="" loading="lazy" decoding="async" style="object-position:${A[a].pos || '50% 25%'}">` : '');
   const initials = (n) => n.split(' ').filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
   const AUTO_MS = 9000;
 
@@ -64,7 +65,7 @@ export function init(root) {
       <li class="qrow" data-n="${n}" style="--i:${n};--h:${hueOf(q.autor)}">
         <button class="qrow__btn" type="button" data-open="${n}" aria-label="Leer: ${escapeHTML(q.texto)}">
           <span class="qrow__n"><b>${n + 1}</b><svg><use href="#i-play"/></svg></span>
-          <span class="qrow__avatar" aria-hidden="true">${initials(q.autor)}</span>
+          <span class="qrow__avatar${A[q.autor]?.img ? ' has-img' : ''}" aria-hidden="true">${face(q.autor) || initials(q.autor)}</span>
           <span class="qrow__text"><span class="qrow__q">«${escapeHTML(q.texto)}»</span><span class="qrow__a">${escapeHTML(q.autor)}</span></span>
           <span class="qrow__obra">${escapeHTML(q.obra || '')}</span>
         </button>
@@ -83,14 +84,16 @@ export function init(root) {
 
   getJSON('/assets/data/filosofia.json').then((d) => {
     if (!root.isConnected) return;
-    quotes = d.frases;
+    quotes = d.frases; A = d.autores || {};
     const authors = [...new Set(quotes.map((q) => q.autor))].map((a) => [a, quotes.filter((q) => q.autor === a).length]).sort((x, y) => y[1] - x[1]);
     $('#philoStats', root).innerHTML = `<span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>${quotes.length} frases · ${authors.length} autores · ${Math.ceil((quotes.length * 9) / 60)} min de lectura</span>`;
     chips.innerHTML = [['all', quotes.length], ...authors].map(([a, n]) => `<button class="chip" role="tab" type="button" data-author="${escapeHTML(a)}" aria-selected="${a === 'all'}">${a === 'all' ? 'Todas' : escapeHTML(a)}<small>${n}</small></button>`).join('');
     $('#authors', root).innerHTML = authors.map(([a, n]) => `
       <li class="artist" data-author="${escapeHTML(a)}"><button type="button" data-author="${escapeHTML(a)}">
-        <div class="artist__img avatar-gen" style="--h:${hueOf(a)}"><span>${initials(a)}</span></div>
-        <div class="artist__name">${escapeHTML(a)}</div><div class="artist__role">${n} frase${n === 1 ? '' : 's'}</div></button></li>`).join('');
+        <div class="artist__img avatar-gen" style="--h:${hueOf(a)}">${face(a) || `<span>${initials(a)}</span>`}</div>
+        <div class="artist__name">${escapeHTML(a)}</div><div class="artist__role">${A[a]?.bio ? escapeHTML(A[a].bio) : `${n} frase${n === 1 ? '' : 's'}`}</div></button></li>`).join('');
+    // Portada: mosaico con los retratos de todas las voces
+    $('#philoFaces', root).innerHTML = [...authors, ...authors].slice(0, Math.ceil(authors.length / 3) * 3).map(([a]) => face(a)).join('');
     renderList();
   });
 
@@ -104,6 +107,9 @@ export function init(root) {
     rq.textContent = `«${q.texto}»`;
     rq.dataset.size = q.texto.length > 90 ? 's' : q.texto.length > 50 ? 'm' : 'l';
     $('#readerCite', root).innerHTML = `${escapeHTML(q.autor)}<small>${escapeHTML(q.obra || '')}</small>`;
+    const rp = $('#readerPortrait', root), info = A[q.autor];
+    if (info?.img) { if (rp.dataset.src !== info.img) { rp.dataset.src = info.img; rp.style.backgroundImage = `url('${info.img}')`; rp.style.backgroundPosition = info.pos || '50% 25%'; rp.classList.remove('is-on'); void rp.offsetWidth; } rp.classList.add('is-on'); }
+    else rp.classList.remove('is-on');
     const st = $('#readerStage', root);
     st.classList.remove('in-l', 'in-r', 'in'); void st.offsetWidth;
     st.classList.add(dir > 0 ? 'in-l' : dir < 0 ? 'in-r' : 'in');
@@ -116,7 +122,7 @@ export function init(root) {
     if (!view.length) return;
     cur = n; auto = playMode && !reduced;
     reader.hidden = false; reader.classList.toggle('is-auto', auto);
-    document.body.classList.add('is-locked');
+    document.body.classList.add('is-locked', 'reader-open');
     requestAnimationFrame(() => reader.classList.add('is-open'));
     paint();
     setTimeout(() => $('[data-r="close"]', reader).focus({ preventScroll: true }), 60);
@@ -124,10 +130,10 @@ export function init(root) {
   const closeReader = () => {
     if (reader.hidden) return;
     auto = false; reader.classList.remove('is-open');
-    document.body.classList.remove('is-locked');
+    document.body.classList.remove('is-locked', 'reader-open');
     setTimeout(() => { reader.hidden = true; }, reduced ? 0 : 320);
   };
-  off.push(() => document.body.classList.remove('is-locked'));
+  off.push(() => document.body.classList.remove('is-locked', 'reader-open'));
   off.push(onFrame((t) => {
     if (!auto || reader.hidden) return;
     const p = Math.min(1, (t - autoStart) / AUTO_MS);

@@ -40,6 +40,17 @@ python tools/agregar_fotos.py memes "ruta/a/tu/carpeta-de-memes"
 El script optimiza cada imagen (WebP, máx. 1400 px), la copia a `sitio/assets/…` y la registra sola.
 Luego `git add -A`, `git commit` y `git push`. Los memes aparecen en cuanto haya al menos uno.
 
+## Música: favoritas, playlists, artistas y álbumes
+Todo vive en `src/js/library.js` con portadas reales de Spotify:
+- `FAVORITES`: canciones que te gustan (♥). En Spotify son privadas, por eso se copian aquí. Suenan en la barra fija
+  "Favoritas" (reproductor oficial de Spotify) y siguen sonando al cambiar de página.
+- `PLAYLISTS`, `ARTISTS`, `ALBUMS`: para agregar una, copia una línea y cambia id, nombre y portada
+  (la portada sale de `https://open.spotify.com/oembed?url=<link de Spotify>` → `thumbnail_url`).
+
+## Filosofía: retratos de los autores
+`sitio/assets/data/filosofia.json` → `autores`: retrato (`img`, en `sitio/assets/filosofia/`), línea biográfica y enlace
+al crédito de la imagen (Wikimedia Commons, dominio público o licencia libre). Si agregas un autor nuevo, súmalo ahí.
+
 ## Universo (moodboard)
 Las imágenes viven en `sitio/assets/universo/` (WebP) y se describen en `sitio/assets/data/universo.json`:
 categoría (`arte`, `personajes`, `estilo`, `escenario`, `pensamiento`), título, autor y una nota corta.

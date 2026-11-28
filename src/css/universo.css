@@ -88,6 +88,8 @@
 .lightbox__info p { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: var(--paper-dim); }
 .lightbox.is-single .lightbox__nav button { visibility: hidden; }
 
+.gal-chips { margin-bottom: 18px; }
+
 /* ---------- Inicio: franja infinita del universo ---------- */
 .uv-strip { position: relative; display: grid; gap: 12px; margin-top: 8px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .uv-strip__row { display: flex; gap: 12px; width: max-content; animation: marquee 60s linear infinite; }
@@ -161,3 +163,63 @@
 }
 @media (min-width: 1240px) { .uv-grid { columns: 5; } }
 @media (prefers-reduced-motion: reduce) { .uv-fog, .uv-strip__row { animation: none !important; } }
+
+/* ==========================================================================
+   Ilustraciones y animaciones extra
+   ========================================================================== */
+/* Servicios: ilustraciones SVG dibujadas en código */
+.service { padding-right: 120px; }
+.svc-ill { position: absolute; right: 14px; top: 50%; width: 96px; height: 96px; margin-top: -48px; fill: none; stroke: var(--copper-hi); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .85; transition: transform .6s var(--ease), opacity .3s; }
+.service:hover .svc-ill { transform: scale(1.08) rotate(-3deg); opacity: 1; }
+.svc-ill .dot { fill: var(--copper-hi); stroke: none; }
+.svc-ill--auto .g1, .svc-ill--auto .g1t { transform-origin: 48px 52px; animation: spin-cw 8s linear infinite; }
+.svc-ill--auto .g2, .svc-ill--auto .g2t { transform-origin: 86px 84px; animation: spin-cw 5s linear infinite reverse; }
+.svc-ill .flow { stroke: var(--signal); stroke-dasharray: 6 8; animation: dash 1.6s linear infinite; }
+.svc-ill--expo .ring { transform-origin: 60px 54px; stroke: var(--signal); animation: ping-ring 2.4s ease-out infinite; opacity: 0; }
+.svc-ill--expo .r2 { animation-delay: .8s } .svc-ill--expo .r3 { animation-delay: 1.6s }
+.svc-ill .bar { stroke: var(--paper-mute); }
+.svc-ill--sop .led { stroke: none; fill: var(--signal); animation: led 1.4s steps(2) infinite; }
+.svc-ill--sop .l2 { animation-delay: .45s } .svc-ill--sop .l3 { animation-delay: .9s; fill: var(--copper-hi); }
+.svc-ill .pulse { stroke: var(--signal); stroke-dasharray: 140; stroke-dashoffset: 140; animation: pulse-line 2.4s ease-in-out infinite; }
+@keyframes spin-cw { to { transform: rotate(360deg); } }
+@keyframes dash { to { stroke-dashoffset: -28; } }
+@keyframes ping-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(4); opacity: 0; } }
+@keyframes led { 50% { opacity: .25; } }
+@keyframes pulse-line { 0% { stroke-dashoffset: 140; } 60%, 100% { stroke-dashoffset: 0; } }
+
+/* Pie: cielo con bandada y pájaros que cruzan */
+.footer { position: relative; isolation: isolate; overflow: hidden; }
+.footer__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.footer__sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; opacity: .22; filter: grayscale(.4) contrast(1.1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent); }
+.footer__sky i { position: absolute; top: calc(18% + var(--y, 0%)); left: -40px; width: 18px; height: 8px; opacity: .55;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpath d='M1 8 Q6 1 12 7 Q18 1 23 8' fill='none' stroke='%23EDEAE3' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation: fly var(--t, 22s) linear infinite; animation-delay: var(--dl, 0s); }
+.footer__sky i:nth-child(2) { --y: 6%; --t: 26s; --dl: -6s; transform: scale(.8); }
+.footer__sky i:nth-child(3) { --y: -4%; --t: 19s; --dl: -12s; }
+.footer__sky i:nth-child(4) { --y: 14%; --t: 30s; --dl: -3s; }
+.footer__sky i:nth-child(5) { --y: 2%; --t: 24s; --dl: -17s; }
+.footer__sky i:nth-child(6) { --y: 10%; --t: 21s; --dl: -9s; }
+@keyframes fly { 0% { transform: translate(0, 0) scale(var(--s, 1)); } 25% { transform: translate(28vw, -14px) scale(var(--s, 1)); } 50% { transform: translate(56vw, 6px) scale(var(--s, 1)); } 75% { transform: translate(84vw, -10px) scale(var(--s, 1)); } 100% { transform: translate(115vw, 0) scale(var(--s, 1)); } }
+
+/* Baje de pepa: juegos que me marcaron */
+.gamer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gamer__card { position: relative; margin: 0; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: var(--ink-3); }
+.gamer__card img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.gamer__card:hover img { transform: scale(1.06); }
+.gamer__card figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; padding: 30px 10px 10px; background: linear-gradient(transparent, rgba(6,7,9,.9)); }
+.gamer__card strong { font: 600 13px var(--display); }
+.gamer__card small { font-size: 10.5px; color: var(--paper-mute); }
+
+/* Inspiración: cada idea con su foto de referencia */
+.idea__ref { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .78; mix-blend-mode: luminosity; transition: opacity .5s, transform .8s var(--ease); }
+.idea:hover .idea__ref { opacity: .95; transform: scale(1.05); }
+.idea__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.55), transparent 50%); pointer-events: none; }
+.idea__num, .idea__palette { z-index: 1; }
+
+/* Revelado de imágenes: cortina que se abre al entrar en pantalla */
+.reveal-card > img, .reveal > img, .live.reveal img { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease-io), transform 1.2s var(--ease); }
+.reveal-card.is-visible > img, .reveal.is-visible > img, .live.reveal.is-visible img { clip-path: inset(0 0 0 0); }
+
+@media (max-width: 599px) { .service { padding-right: 22px; padding-top: 96px; } .svc-ill { top: 18px; right: auto; left: 20px; margin-top: 0; width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .footer__sky i { display: none; } .svc-ill * { animation: none !important; } .reveal-card > img, .reveal > img, .live.reveal img { clip-path: none; } }

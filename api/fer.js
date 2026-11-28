@@ -4,7 +4,7 @@
 // sin cupo o no existe, se prueba el siguiente de la lista.
 // Respuesta en streaming (NDJSON): el texto aparece en el chat mientras Fer escribe.
 import { GoogleGenAI } from '@google/genai';
-import { PLAYLISTS, MOODS, ARTISTS } from '../src/js/library.js'; // misma biblioteca que usa la web
+import { PLAYLISTS, MOODS, ARTISTS, FAVORITES } from '../src/js/library.js'; // misma biblioteca que usa la web
 
 const moodName = (id) => MOODS.find((m) => m.id === id)?.label || id;
 const LIBRARY = PLAYLISTS.map((p) => `- ${p.name}${p.featured ? ' (destacada)' : ''} · ${moodName(p.mood)}${p.desc ? ` · "${p.desc}"` : ''}`).join('\n');
@@ -32,7 +32,8 @@ Baje de pepa (juegos y memes), Filosofía (frases estoicas y de Nietzsche para n
 Playlists reales de Jefferson (recomienda SOLO estas, con su nombre exacto; nunca inventes otras):
 ${LIBRARY}
 Artistas que más escucha: ${ARTISTS.map((a) => a.name).join(', ')}.
-Para escucharlas: sección Música de la página (adelanto de 30 s y botón para abrir en Spotify).
+Sus canciones favoritas (guardadas con ♥): ${FAVORITES.map((f) => `${f.name} (${f.artist})`).join('; ')}.
+Para escucharlas: sección Música de la página (sus favoritas suenan ahí mismo con el reproductor de Spotify; las playlists tienen adelanto y botón para abrir en Spotify).
 
 Cómo responder:
 - En el idioma del usuario, con tono cercano, claro y directo (puedes usar jerga peruana suave si el usuario la usa).

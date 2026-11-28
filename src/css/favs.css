@@ -1,0 +1,133 @@
+/* ==========================================================================
+   FAVORITAS: portada con corazón, vinilo que gira, lista, tarjetas y barra fija
+   ========================================================================== */
+
+/* ---------- Portada de la cabecera ---------- */
+.fav-cover { display: grid; place-items: center; isolation: isolate; background: linear-gradient(140deg, #4b1f6f, #c97a45 70%, #e99b63); }
+.fav-cover__grid { position: absolute; inset: -8%; z-index: -1; display: grid; grid-template-columns: repeat(3, 1fr); opacity: .32; filter: saturate(.8) blur(1px); transform: rotate(-8deg) scale(1.15); }
+.fav-cover__grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.fav-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 70% at 50% 45%, rgba(75,31,111,.15), rgba(30,10,40,.75)); }
+.fav-cover__heart { display: grid; place-items: center; width: 42%; aspect-ratio: 1; font-size: 64px; color: #fff; filter: drop-shadow(0 10px 30px rgba(0,0,0,.45)); animation: heartbeat 1.6s var(--ease-io) infinite; }
+.fav-cover__heart svg { width: 100%; height: 100%; }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(.98); } 45% { transform: scale(1.07); } 60% { transform: scale(1); } }
+.fav-cover__t { position: absolute; left: 14px; bottom: 12px; font: 700 22px var(--display); letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.5); }
+
+/* ---------- Sección principal ---------- */
+.favs { padding-top: 26px; }
+.favs__wrap { display: grid; gap: 22px; }
+.favs__now { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; gap: 16px; padding: 26px 20px 22px; border-radius: 24px; border: 1px solid var(--line); background: #121014; text-align: center; }
+.favs__bg { position: absolute; inset: -30%; z-index: -1; background-size: cover; background-position: center; filter: blur(46px) saturate(1.4) brightness(.55); transform: scale(1.1); transition: background-image .6s; }
+.favs__now::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(11,12,15,.1), rgba(11,12,15,.7)); }
+.vinyl { position: relative; width: min(64vw, 260px); aspect-ratio: 1; }
+.vinyl__disc { position: absolute; inset: 4%; border-radius: 50%; z-index: -1; transform: translateX(0); transition: transform .9s var(--ease); box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.vinyl__disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: spin 3.2s linear infinite; animation-play-state: paused;
+  background: radial-gradient(circle, #111 0 14%, #e99b63 14.5% 16%, #111 16.5% 30%, #1b1b1b 30.5% 31%, #111 31.5% 44%, #1d1d1d 44.5% 45%, #0d0d0d 45.5% 100%),
+              conic-gradient(from 0deg, transparent 0 20%, rgba(255,255,255,.08) 25%, transparent 30% 70%, rgba(255,255,255,.06) 75%, transparent 80%); background-blend-mode: screen; }
+.vinyl__cover { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.6); transition: transform .9s var(--ease); }
+.favs__now.is-playing .vinyl__disc { transform: translateX(28%); }
+.favs__now.is-playing .vinyl__disc::before { animation-play-state: running; }
+.favs__now.is-playing .vinyl__cover { transform: translateX(-12%) rotate(-3deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.favs__meta { display: grid; gap: 4px; }
+.favs__meta strong { font: 700 clamp(22px, 6vw, 30px)/1.1 var(--display); letter-spacing: -.02em; }
+.favs__meta > span:last-child { font-size: 12.5px; color: var(--paper-dim); }
+.favs__ctrl { display: flex; align-items: center; gap: 10px; }
+.favs__ctrl .play-big { margin: 0 4px; }
+
+/* Lista estilo Spotify */
+.favs__list { display: grid; gap: 2px; margin: 0 -8px; }
+.frow.is-extra { display: none; }
+.favs__list.is-open .frow.is-extra { display: block; animation: card-in .5s var(--ease) both; animation-delay: calc((var(--i) - 8) * 25ms); }
+.frow__btn { display: grid; grid-template-columns: 26px 46px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; transition: background-color .2s; }
+.frow__btn:hover { background: rgba(237,234,227,.06); }
+.frow__n { position: relative; display: grid; place-items: center; height: 20px; font: 500 12px var(--mono); color: var(--paper-mute); }
+.frow__n > * { grid-area: 1 / 1; }
+.frow__ic, .frow .eq { display: none; }
+.frow .eq { height: 14px; color: var(--green); }
+.frow__ic svg { font-size: 15px; color: var(--paper); }
+.frow__btn:hover .frow__n b { display: none; }
+.frow__btn:hover .frow__ic { display: block; }
+.frow.is-current .frow__n b { display: none; }
+.frow.is-current .frow__ic { display: block; color: var(--green); }
+.frow.is-playing .frow__ic { display: none; }
+.frow.is-playing .eq { display: flex; }
+.frow.is-playing .frow__btn:hover .eq { display: none; }
+.frow.is-playing .frow__btn:hover .frow__ic { display: block; }
+.frow__img { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: var(--ink-3); }
+.frow__t { min-width: 0; display: grid; }
+.frow__t strong { font: 600 14px/1.3 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow__t small { font-size: 11.5px; color: var(--paper-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow.is-current .frow__t strong { color: var(--green); }
+.frow__heart { font-size: 16px; color: var(--green); }
+
+/* ---------- Tarjetas (inicio) ---------- */
+.fcard { flex: none; width: 148px; scroll-snap-align: start; }
+.fcard__btn { display: grid; gap: 3px; width: 100%; text-align: left; }
+.fcard__art { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; margin-bottom: 7px; background: var(--ink-3); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.fcard__art img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.fcard__btn:hover .fcard__art img { transform: scale(1.06); }
+.fcard__play { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #000; font-size: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.45); transition: transform .3s var(--ease), opacity .3s; }
+.fcard__play svg { margin-left: 1px; }
+@media (hover: hover) { .fcard__play { opacity: 0; transform: translateY(6px); } .fcard__btn:hover .fcard__play, .fcard.is-current .fcard__play { opacity: 1; transform: none; } }
+.fcard__name { font: 600 14px/1.25 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard__artist { font-size: 11px; color: var(--paper-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard.is-current .fcard__name { color: var(--green); }
+
+/* ---------- Barra fija del reproductor ---------- */
+.fdock { position: fixed; left: 8px; right: 8px; bottom: calc(var(--dock) + 8px); z-index: 127; padding: 8px 8px 6px; border-radius: 18px; background: rgba(18,16,22,.88); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.55); animation: rise-in .45s var(--ease) both; }
+.fdock[hidden] { display: none; }
+.fdock__head { display: flex; align-items: center; gap: 8px; padding: 0 2px 6px; }
+.fdock__k { display: inline-flex; align-items: center; gap: 5px; flex: none; font: 600 10.5px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.fdock__k svg { font-size: 13px; }
+.fdock.is-playing .fdock__k svg { animation: heartbeat 1.2s var(--ease-io) infinite; }
+.fdock__meta { flex: 1; min-width: 0; display: flex; gap: 6px; font-size: 11.5px; color: var(--paper-dim); white-space: nowrap; overflow: hidden; }
+.fdock__meta strong { font: 600 12px var(--display); color: var(--paper); overflow: hidden; text-overflow: ellipsis; }
+.fdock__meta span { overflow: hidden; text-overflow: ellipsis; }
+.fdock__ctrl { display: flex; gap: 4px; flex: none; }
+.fdock__ctrl .icon-btn { width: 32px; height: 32px; font-size: 15px; background: rgba(255,255,255,.08); }
+.fdock__embed { height: 80px; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.3); }
+.fdock__embed iframe { display: block; width: 100%; height: 80px; border: 0; }
+.fdock__tap { display: none; margin: 6px 2px 0; font-size: 11px; color: var(--copper-hi); text-align: center; }
+.fdock__fb { display: none; margin-top: 6px; width: 100%; }
+.fdock.is-fallback .fdock__fb { display: flex; }
+.fdock.is-fallback .fdock__embed { display: none; }
+.fdock.needs-tap .fdock__tap { display: block; animation: blink-soft 1.4s ease-in-out infinite; }
+@keyframes blink-soft { 50% { opacity: .45; } }
+body.has-fav .mini { display: none; }
+body.has-fav .fabs { transform: translateY(-128px); }
+body.menu-open .fdock, body.is-locked .fdock { opacity: 0; pointer-events: none; }
+
+@media (min-width: 600px) {
+  .fcard { width: 180px; }
+  .fdock { left: auto; right: 24px; width: 420px; bottom: calc(var(--dock) + 16px); }
+  body.has-fav .fabs { transform: none; right: 460px; }
+}
+@media (min-width: 900px) {
+  .fcard { width: 200px; }
+  .favs__wrap { grid-template-columns: minmax(320px, 400px) 1fr; gap: 40px; align-items: start; }
+  .favs__now { position: sticky; top: 100px; padding: 34px 26px 28px; }
+  .vinyl { width: 100%; max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { .vinyl__disc::before, .fav-cover__heart, .fdock__k svg { animation: none !important; } }
+
+/* ==========================================================================
+   FILOSOFÍA: retratos de las voces
+   ========================================================================== */
+.qrow__avatar.has-img { overflow: hidden; padding: 0; background: var(--ink-3); }
+.qrow__avatar img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.25) contrast(1.05); }
+.avatar-gen img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.2); transition: transform .6s var(--ease), filter .5s; }
+.artist button:hover .avatar-gen img { transform: scale(1.08); filter: none; }
+.philo-cover { position: relative; isolation: isolate; overflow: hidden; }
+.philo-cover__faces { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; opacity: .42; mix-blend-mode: luminosity; }
+.philo-cover__faces img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); animation: face-in .9s var(--ease) both; }
+.philo-cover__faces img:nth-child(2) { animation-delay: .08s } .philo-cover__faces img:nth-child(3) { animation-delay: .16s } .philo-cover__faces img:nth-child(4) { animation-delay: .24s }
+.philo-cover__faces img:nth-child(5) { animation-delay: .32s } .philo-cover__faces img:nth-child(6) { animation-delay: .4s } .philo-cover__faces img:nth-child(7) { animation-delay: .48s }
+@keyframes face-in { from { opacity: 0; transform: scale(1.15); } }
+.philo-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(160deg, rgba(217,137,79,.55), rgba(59,42,107,.55) 60%, rgba(26,18,16,.85)); }
+.reader__portrait { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-repeat: no-repeat; opacity: 0; filter: grayscale(.6) contrast(1.1); mix-blend-mode: luminosity; transition: opacity 1.2s var(--ease);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.75) 45%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.75) 45%, transparent 85%); }
+.reader__portrait.is-on { opacity: .34; animation: kenburns 22s ease-in-out infinite alternate; }
+@keyframes kenburns { from { transform: scale(1.04) translateY(0); } to { transform: scale(1.14) translateY(-2%); } }
+@media (min-width: 900px) { .reader__portrait { left: 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); } .reader__portrait.is-on { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .reader__portrait.is-on { animation: none; } }
+body.reader-open .topbar, body.reader-open .fabs, body.reader-open .fdock { opacity: 0; pointer-events: none; }

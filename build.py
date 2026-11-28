@@ -13,13 +13,13 @@ read = lambda p: open(os.path.join(SRC, p), encoding='utf-8').read()
 PAGES = [
     # slug, archivo, título, descripción, data-page
     ('', 'home.html', 'JinfaX — entra en la frecuencia', 'Música, código, inspiración y filosofía desde Lima y Arequipa. «Lo que no me mata me hace más fuerte.»', 'home'),
-    ('musica/', 'musica.html', 'Música — JinfaX', 'La biblioteca de JinfaX al estilo Spotify: 27 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.', 'musica'),
+    ('musica/', 'musica.html', 'Música — JinfaX', 'La biblioteca de JinfaX al estilo Spotify: mis canciones favoritas, 26 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.', 'musica'),
     ('inspiracion/', 'inspiracion.html', 'Inspiración — JinfaX', 'Grades, ideas y referencias para la próxima foto.', 'inspiracion'),
     ('baje-de-pepa/', 'baje.html', 'Baje de pepa — JinfaX', 'Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer.', 'baje'),
     ('universo/', 'universo.html', 'Universo — JinfaX', 'El moodboard de JinfaX: cuadros, personajes, looks y escenarios que dejaron marca, cada uno con la idea que me llevo.', 'universo'),
     ('filosofia/', 'filosofia.html', 'Filosofía — JinfaX', 'Frases de Nietzsche, Marco Aurelio, Séneca y más para no rendirse. Léelas a pantalla completa y compártelas en tu estado.', 'filosofia'),
 ]
-NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', '27 playlists'),
+NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', 'Favoritas y 26 playlists'),
        ('/inspiracion/', '02', 'Inspiración', 'Grades e ideas'), ('/baje-de-pepa/', '03', 'Baje de pepa', 'Juegos y memes'),
        ('/filosofia/', '04', 'Filosofía', 'Frases que sostienen'),
        ('/universo/', '05', 'Universo', 'Arte, personajes y estilo')]
@@ -104,6 +104,7 @@ def layout(slug, body, title, desc, page):
 </main>
 
 <footer class="footer">
+  <div class="footer__sky" aria-hidden="true"><img src="/assets/universo/bandada.webp" alt="" loading="lazy" decoding="async"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="footer__cta">
     <span class="eyebrow">// ¿hablamos?</span>
     <p class="footer__big">Creemos algo<br><em>que no se olvide.</em></p>
@@ -150,6 +151,22 @@ def layout(slug, body, title, desc, page):
   <button class="mini__open" id="miniOpen" type="button"><span class="mini__cover" id="miniCover"></span><span class="mini__text"><strong id="miniTitle"></strong><small>Adelanto · JinfaX</small></span></button>
   <button class="icon-btn" id="miniToggle" type="button" aria-label="Pausar"><svg><use href="#i-pause"/></svg></button>
   <span class="mini__bar" id="miniBar"></span>
+</div>
+
+<div class="fdock" id="fdock" hidden role="region" aria-label="Reproductor de favoritas">
+  <div class="fdock__head">
+    <span class="fdock__k"><svg><use href="#i-heart"/></svg>Favoritas</span>
+    <span class="fdock__meta"><strong id="fdockTitle"></strong><span id="fdockArtist"></span></span>
+    <div class="fdock__ctrl">
+      <button class="icon-btn" id="fdockPrev" type="button" aria-label="Favorita anterior"><svg><use href="#i-prev"/></svg></button>
+      <button class="icon-btn" id="fdockNext" type="button" aria-label="Siguiente favorita"><svg><use href="#i-next"/></svg></button>
+      <a class="icon-btn" id="fdockOpen" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+      <button class="icon-btn" id="fdockClose" type="button" aria-label="Cerrar reproductor"><svg><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+  <div class="fdock__embed"><div id="fdockEmbed"></div></div>
+  <p class="fdock__tap">Toca ▶ en el reproductor para empezar</p>
+  <a class="fdock__fb btn btn--solid btn--sm" id="fdockFallback" target="_blank" rel="noopener"><svg><use href="#i-spotify"/></svg>Escuchar en Spotify</a>
 </div>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">

@@ -1,17 +1,21 @@
 <header class="pl-hero" id="libHero">
   <div class="pl-hero__bg" aria-hidden="true"></div>
   <div class="pl-hero__in">
-    <div class="pl-hero__cover" id="libCover"></div>
+    <div class="pl-hero__cover fav-cover" id="libCover" aria-hidden="true">
+      <div class="fav-cover__grid" id="favCoverGrid"></div>
+      <span class="fav-cover__heart"><svg><use href="#i-heart"/></svg></span>
+      <span class="fav-cover__t">Favoritas</span>
+    </div>
     <div class="pl-hero__meta">
       <span class="eyebrow eyebrow--signal">// 01 — el sonido de jinfax</span>
-      <h1 class="pl-hero__title">La <em>biblioteca.</em></h1>
-      <p class="pl-hero__lead">Cada playlist es un estado de ánimo. Toca una portada: suena un adelanto y la pantalla se tiñe con su color.</p>
+      <h1 class="pl-hero__title">Mis <em>favoritas.</em></h1>
+      <p class="pl-hero__lead">Las canciones que guardé con ♥ en Spotify. Toca una y suena aquí mismo; sigue sonando aunque cambies de página.</p>
       <p class="pl-hero__stats" id="libStats"></p>
     </div>
   </div>
   <div class="pl-actions">
-    <button class="play-big play-big--lg" id="libPlay" type="button" aria-label="Reproducir una playlist al azar"><svg><use href="#i-play"/></svg></button>
-    <button class="icon-btn icon-btn--ghost" id="libShuffle" type="button" aria-label="Abrir una playlist al azar"><svg><use href="#i-shuffle"/></svg></button>
+    <button class="play-big play-big--lg" id="libPlay" type="button" aria-label="Reproducir mis favoritas"><svg><use href="#i-play"/></svg></button>
+    <button class="icon-btn icon-btn--ghost" id="libShuffle" type="button" aria-label="Una favorita al azar"><svg><use href="#i-shuffle"/></svg></button>
     <a class="icon-btn icon-btn--ghost" id="profileLink" target="_blank" rel="noopener" aria-label="Seguirme en Spotify"><svg><use href="#i-spotify"/></svg></a>
     <div class="view-toggle" id="viewToggle" role="group" aria-label="Vista" hidden>
       <button type="button" data-view="list" aria-label="Ver como lista" aria-pressed="true"><svg><use href="#i-list"/></svg></button>
@@ -20,7 +24,18 @@
   </div>
 </header>
 
-<section class="section music" aria-label="Playlists">
+<section class="section favs" aria-labelledby="fav-title">
+  <div class="favs__wrap">
+    <div class="favs__now" id="favNow"></div>
+    <div class="favs__side">
+      <div class="shelf__head"><div><h3 id="fav-title">Canciones que me gustan</h3><p id="favMeta"></p></div><button class="shelf__more" id="favMore" type="button">Ver todas</button></div>
+      <ol class="favs__list" id="favList"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="section music" aria-labelledby="pl-title">
+  <div class="shelf__head"><div><h3 id="pl-title">Playlists</h3><p>Cada playlist es un estado de ánimo: toca una portada y la pantalla se tiñe con su color</p></div></div>
   <div class="lib-bar"><div class="chips" role="tablist" aria-label="Filtrar por vibra" id="chips"></div></div>
   <div id="libHome">
     <ul class="quick" id="quick" aria-label="Accesos rápidos"></ul>
