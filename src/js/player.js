@@ -1,6 +1,6 @@
 // Biblioteca + motor de audio (adelantos con análisis real si hay CORS) + reproductor inmersivo + mini player.
 import { PLAYLISTS, MOODS } from './library.js';
-import { $, $$, reduced, lerp, clamp, buzz, escapeHTML, hueOf } from './util.js';
+import { $, $$, reduced, lerp, clamp, buzz, escapeHTML, hueOf, local } from './util.js';
 import { onFrame, addBeatSource, state } from './loop.js';
 
 export { PLAYLISTS };
@@ -11,7 +11,35 @@ const spotifyUrl = (p) => `https://open.spotify.com/playlist/${p.id}`;
 /* ---------- Portadas y color ---------- */
 export const coverHTML = (p, size = 's', eager = false) => p.cover
   ? `<img src="${p.cover[size]}" alt="" ${eager ? '' : 'loading="lazy"'} decoding="async" onload="this.classList.add('is-loaded')">`
-  : `<span class="gen-cover" style="--h:${hueOf(p.name)}">${escapeHTML(p.name)}</span>`;
+  : `<span class="gen-cover" style="--h:${hueOf(p.name)}" data-sp="playlist/${p.id}">${escapeHTML(p.name)}</span>`;
+
+/* Portadas que faltan en el snapshot: el navegador las pide a Spotify (oEmbed) y las guarda.
+   Si Spotify no responde, se queda la portada generada. */
+const OE_KEY = 'jx-oembed';
+let oeStore = {};
+try { oeStore = JSON.parse(local.get(OE_KEY) || '{}') || {}; } catch { oeStore = {}; }
+const oePending = new Map();
+function spotifyThumb(path) {
+  if (oeStore[path]) return Promise.resolve(oeStore[path]);
+  if (!oePending.has(path)) {
+    oePending.set(path, fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${path}`)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { const u = j?.thumbnail_url || null; if (u) { oeStore[path] = u; local.set(OE_KEY, JSON.stringify(oeStore)); } return u; })
+      .catch(() => null));
+  }
+  return oePending.get(path);
+}
+export function hydrateCovers(root = document) {
+  $$('[data-sp]:not([data-sp-done])', root).forEach((el) => {
+    el.dataset.spDone = '1';
+    spotifyThumb(el.dataset.sp).then((u) => {
+      if (!u || !el.isConnected) return;
+      const img = new Image(); img.alt = ''; img.decoding = 'async';
+      img.onload = () => { if (el.isConnected) { img.classList.add('is-loaded'); el.replaceWith(img); } };
+      img.src = u;
+    });
+  });
+}
 
 export const cardHTML = (p, i, extra = '') => `
   <li class="card${p.preview ? '' : ' no-preview'}${extra}" data-index="${i}" data-mood="${p.mood}" style="--i:${i}">
@@ -197,6 +225,7 @@ const mini = $('#mini');
 let sheetIndex = -1, lastFocus = null, pushed = false;
 
 export function syncUI() {
+  hydrateCovers();
   const playing = isPlaying();
   $$('.card').forEach((c) => {
     const on = +c.dataset.index === current && playing;

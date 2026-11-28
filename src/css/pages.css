@@ -36,6 +36,16 @@
 .artist__img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); transition: filter .5s, transform .6s var(--ease); }
 .artist a:hover .artist__img img { filter: none; transform: scale(1.08); }
 .artist.is-saved .artist__img { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px var(--signal); }
+.artist__fb { display: grid; place-items: center; width: 100%; height: 100%; font: 700 40px var(--display); color: rgba(255,255,255,.92); background: radial-gradient(120% 90% at 0% 0%, hsl(var(--h) 60% 42%), transparent 60%), radial-gradient(100% 100% at 100% 100%, hsl(calc(var(--h) + 60) 55% 28%), transparent 60%), #16181D; }
+.alb { width: 148px; }
+.alb a { display: block; }
+.alb__art { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--ink-3); box-shadow: 0 10px 28px rgba(0,0,0,.35); transition: transform .4s var(--ease); }
+.alb__art img { width: 100%; height: 100%; object-fit: cover; }
+.alb a:hover .alb__art { transform: translateY(-4px); }
+.alb__name { margin-top: 10px; font: 600 14px/1.25 var(--display); }
+.alb__meta { margin-top: 3px; font-size: 11px; color: var(--paper-mute); }
+@media (min-width: 600px) { .alb { width: 180px; } }
+@media (min-width: 900px) { .alb { width: 210px; } }
 .artist__name { margin-top: 10px; font: 500 12px/1.3 var(--display); color: var(--paper-dim); }
 
 /* ==========================================================================

@@ -13,13 +13,13 @@ read = lambda p: open(os.path.join(SRC, p), encoding='utf-8').read()
 PAGES = [
     # slug, archivo, título, descripción, data-page
     ('', 'home.html', 'JinfaX — entra en la frecuencia', 'Música, código, inspiración y filosofía desde Lima y Arequipa. «Lo que no me mata me hace más fuerte.»', 'home'),
-    ('musica/', 'musica.html', 'Música — JinfaX', 'La biblioteca de JinfaX al estilo Spotify: 20 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.', 'musica'),
+    ('musica/', 'musica.html', 'Música — JinfaX', 'La biblioteca de JinfaX al estilo Spotify: 27 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.', 'musica'),
     ('inspiracion/', 'inspiracion.html', 'Inspiración — JinfaX', 'Grades, ideas y referencias para la próxima foto.', 'inspiracion'),
     ('baje-de-pepa/', 'baje.html', 'Baje de pepa — JinfaX', 'Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer.', 'baje'),
     ('universo/', 'universo.html', 'Universo — JinfaX', 'El moodboard de JinfaX: cuadros, personajes, looks y escenarios que dejaron marca, cada uno con la idea que me llevo.', 'universo'),
     ('filosofia/', 'filosofia.html', 'Filosofía — JinfaX', 'Frases de Nietzsche, Marco Aurelio, Séneca y más para no rendirse. Léelas a pantalla completa y compártelas en tu estado.', 'filosofia'),
 ]
-NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', '20 playlists'),
+NAV = [('/', '00', 'Inicio', 'Hero, índice y mapa'), ('/musica/', '01', 'Música', '27 playlists'),
        ('/inspiracion/', '02', 'Inspiración', 'Grades e ideas'), ('/baje-de-pepa/', '03', 'Baje de pepa', 'Juegos y memes'),
        ('/filosofia/', '04', 'Filosofía', 'Frases que sostienen'),
        ('/universo/', '05', 'Universo', 'Arte, personajes y estilo')]

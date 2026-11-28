@@ -1,7 +1,8 @@
 // MÚSICA: biblioteca estilo Spotify — accesos rápidos, estantes por vibra, lista/cuadrícula y artistas.
 import { $, $$, reduced, finePointer, buzz, escapeHTML, local } from '../util.js';
-import { PLAYLISTS, cardHTML, rowHTML, tileHTML, coverHTML, getTint, syncUI, play, openSheet, FEATURED, moodLabel } from '../player.js';
-import { MOODS, ARTISTS, PROFILE_URL } from '../library.js';
+import { PLAYLISTS, cardHTML, rowHTML, tileHTML, coverHTML, getTint, syncUI, play, openSheet, FEATURED, moodLabel, hydrateCovers } from '../player.js';
+import { MOODS, ARTISTS, ALBUMS, PROFILE_URL } from '../library.js';
+import { hueOf } from '../util.js';
 
 const idx = PLAYLISTS.map((p, i) => [p, i]);
 const inMood = (m) => idx.filter(([p]) => m === 'all' || p.mood === m);
@@ -89,8 +90,13 @@ export function init(root) {
 
   $('#artists', root).innerHTML = ARTISTS.map((a) => `
     <li class="artist${a.saved ? ' is-saved' : ''}"><a href="https://open.spotify.com/artist/${a.id}" target="_blank" rel="noopener" data-cursor="OPEN">
-      <div class="artist__img"><img src="${a.img}" alt="" loading="lazy" decoding="async"></div>
+      <div class="artist__img">${a.img ? `<img src="${a.img}" alt="" loading="lazy" decoding="async">` : `<span class="artist__fb" style="--h:${hueOf(a.name)}" data-sp="artist/${a.id}">${escapeHTML(a.name[0])}</span>`}</div>
       <div class="artist__name">${escapeHTML(a.name)}</div><div class="artist__role">Artista</div></a></li>`).join('');
+  $('#albums', root).innerHTML = ALBUMS.map((a) => `
+    <li class="alb"><a href="https://open.spotify.com/album/${a.id}" target="_blank" rel="noopener" data-cursor="OPEN" aria-label="${escapeHTML(`${a.name}, de ${a.artist}: abrir en Spotify`)}">
+      <div class="alb__art"><span class="gen-cover" style="--h:${hueOf(a.name)}" data-sp="album/${a.id}">${escapeHTML(a.name)}</span></div>
+      <div class="alb__name">${escapeHTML(a.name)}</div><div class="alb__meta">Álbum · ${escapeHTML(a.artist)}</div></a></li>`).join('');
+  hydrateCovers(root);
   syncUI();
   return () => off.forEach((f) => f());
 }
