@@ -5,6 +5,7 @@ Salida: carpeta sitio/ (la sirve Vercel). La IA vive aparte en api/fer.js (Verce
 Después de compilar: git add -A && git commit && git push → Vercel publica solo.
 """
 import json, os, subprocess, shutil, re
+from laminas import lamina
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(ROOT, 'src'), os.path.join(ROOT, 'sitio')
 SITE = 'https://jinfax.vercel.app'  # cámbialo si usas otro dominio
@@ -230,16 +231,17 @@ if __name__ == '__main__':
     VERSION = h.hexdigest()[:8]
     mp = read('partials/map.svg')
     for slug, f, title, desc, page in PAGES:
-        body = read('pages/' + f).replace('<!--MAP-->', mp)
+        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp))
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(layout(slug, body, title, desc, page))
-    nf = '''<header class="page-head" style="min-height:70vh;align-content:center">
+    nf = '''<header class="page-head" style="min-height:52vh;align-content:end">
   <span class="eyebrow">// error 404</span>
   <h1 class="display">Te <em>perdiste.</em></h1>
   <p class="lead">Esta página no existe, pero la música sigue. Vuelve al inicio o elige un mundo.</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"><a class="btn btn--solid" href="/">Volver al inicio</a><a class="btn btn--ghost" href="/musica/">Ir a Música</a></div>
-</header>'''
+</header>
+''' + lamina('piranesi')
     ah = hashlib.sha1(open(os.path.join(ROOT, 'sitio/assets/js/admin.js'), 'rb').read() + open(os.path.join(ROOT, 'sitio/assets/css/admin.css'), 'rb').read()).hexdigest()[:8]
     os.makedirs(os.path.join(OUT, 'admin'), exist_ok=True)
     open(os.path.join(OUT, 'admin', 'index.html'), 'w', encoding='utf-8').write(read('admin.html').replace('{VERSION}', ah).replace('<!--SPRITE-->', read('partials/sprite.svg')))

@@ -96,3 +96,10 @@ El código fuente está en `src/` (HTML, CSS, JS). Después de editar, `python b
 ## Secretos (easter eggs)
 - Toca el logo **3 veces** → modo concierto.
 - `TU-DOMINIO/#p/<id-de-playlist>` abre una playlist directo en el reproductor.
+
+## Láminas (obras de arte)
+Cada página tiene una obra de dominio público con su ficha, como en un museo. Los datos están en `laminas.py`
+y en el HTML de la página basta con poner `<!--LAM:clave-->`. Las pinturas se restauran de tinta a color al bajar;
+los grabados se muestran en negativo y se imprimen de arriba abajo. Al tocarlas se abren en grande.
+Para agregar una: guarda la imagen como `sitio/assets/arte/<clave>-720.webp` y `-1080.webp` (y `-1440.webp` si es pintura),
+añade su ficha en `laminas.py` y corre `python build.py`.

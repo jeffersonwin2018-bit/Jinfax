@@ -2,6 +2,7 @@
 import { $, $$, reduced, finePointer, lerp, buzz, toast } from './util.js';
 import { onFrame, state } from './loop.js';
 import { play, FEATURED } from './player.js';
+import { bindLaminas } from './lamina.js';
 
 /* ---------- Header: se oculta al bajar, aparece al subir ---------- */
 const bar = $('#topbar');
@@ -64,6 +65,7 @@ function splitWords(h) {
   walk(h); h.classList.add('split');
 }
 export function scan(root = document) {
+  bindLaminas(root);
   $$('.reveal, .reveal-card', root).forEach((el) => revealIO.observe(el));
   if (!reduced) $$('.section__head h2, .display, [data-split]', root).forEach((h) => { if (!h.classList.contains('split')) { splitWords(h); revealIO.observe(h); } });
   if (finePointer && !reduced) $$('[data-magnetic]', root).forEach(magnet);

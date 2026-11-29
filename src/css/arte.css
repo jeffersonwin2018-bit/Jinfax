@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Láminas — obras de dominio público con ficha de museo (laminas.py + lamina.js)
+   Pintura: empieza en tinta y cobre y se restaura a color con el scroll (--p de 0 a 1).
+   Grabado: en negativo, líneas claras sobre tinta, que se imprimen de arriba abajo.
+   ========================================================================== */
+.lam-wrap { padding-top: 40px; padding-bottom: 40px; }
+.lam { --p: 0; --py: .5; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+
+.lam__head { display: flex; align-items: center; gap: 12px; font: 500 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--copper); }
+.lam__head i { flex: 1; height: 1px; background: linear-gradient(90deg, var(--copper), var(--line)); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.4s var(--ease) .1s; }
+.lam__head.is-in i { transform: scaleX(1); }
+.lam__head span:last-child { color: var(--paper-mute); }
+
+/* Marco: a todo el ancho en el celular; nunca más alto que la pantalla */
+.lam__frame {
+  position: relative; left: 50%; width: min(100vw, calc(var(--ar) * 80vh)); aspect-ratio: var(--ar);
+  transform: translateX(-50%); overflow: hidden; isolation: isolate; cursor: zoom-in;
+  background: var(--ink-2); -webkit-tap-highlight-color: transparent;
+}
+@supports (height: 100svh) { .lam__frame { width: min(100vw, calc(var(--ar) * 80svh)); } }
+.lam__frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform: translate3d(0, calc((var(--py) - .5) * -5%), 0) scale(1.08); will-change: transform;
+}
+.lam__tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.lam__color { z-index: 2; }
+.lam__edge { position: absolute; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.lam.is-working .lam__edge { opacity: 1; }
+/* Esquinas de passe-partout */
+.lam__frame::before, .lam__frame::after {
+  content: ""; position: absolute; z-index: 4; width: 22px; height: 22px; pointer-events: none;
+  border: 1px solid rgba(233, 155, 99, .7);
+}
+.lam__frame::before { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+.lam__frame::after { right: 12px; bottom: 12px; border-left: 0; border-top: 0; }
+
+/* Pintura */
+.lam--pintura .lam__base { filter: grayscale(1) contrast(1.25) brightness(.62); }
+.lam--pintura .lam__tint { background: linear-gradient(160deg, #E99B63, #5a3018 70%); mix-blend-mode: color; opacity: .9; }
+.lam--pintura .lam__color {
+  -webkit-clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0);
+}
+.lam--pintura .lam__edge {
+  top: 0; bottom: 0; left: calc(var(--p) * 100%); width: 2px; margin-left: -1px;
+  background: var(--copper-hi); box-shadow: 0 0 18px 4px rgba(233, 155, 99, .55), 0 0 60px 12px rgba(233, 155, 99, .18);
+}
+
+/* Grabado (en negativo) */
+.lam--grabado .lam__frame { background: #0d0d0e; }
+.lam--grabado .lam__base { filter: invert(1) contrast(1.7) brightness(.8); opacity: .16; }
+.lam--grabado .lam__tint { display: none; }
+.lam--grabado .lam__color {
+  filter: invert(1) contrast(1.65) brightness(.82) sepia(.4) saturate(1.5) hue-rotate(-12deg);
+  -webkit-clip-path: inset(0 0 calc(100% - var(--p) * 100%) 0); clip-path: inset(0 0 calc(100% - var(--p) * 100%) 0);
+}
+.lam--grabado .lam__edge {
+  left: 0; right: 0; top: calc(var(--p) * 100%); height: 2px; margin-top: -1px;
+  background: var(--copper-hi); box-shadow: 0 0 18px 4px rgba(233, 155, 99, .5);
+}
+
+/* Contador técnico */
+.lam__meter {
+  position: absolute; z-index: 5; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 999px;
+  background: var(--glass); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid var(--line-2); font: 400 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--paper-dim);
+}
+.lam__meter b { font-weight: 500; color: var(--copper-hi); font-variant-numeric: tabular-nums; }
+.lam.is-done .lam__meter b { color: var(--paper); }
+
+/* Ficha */
+.lam__label { display: grid; gap: 10px; max-width: 60ch; }
+.lam__title { font: 600 clamp(28px, 8vw, 52px)/1 var(--display); letter-spacing: -.03em; }
+.lam__meta { font-size: 12px; line-height: 1.6; color: var(--paper-mute); }
+.lam__note { padding-left: 14px; border-left: 1px solid var(--copper); font-size: 14px; line-height: 1.7; color: var(--paper-dim); }
+.lam__src { justify-self: start; font-size: 11px; letter-spacing: .04em; color: var(--paper-mute); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.lam__src:hover { color: var(--paper); }
+
+@media (min-width: 900px) {
+  .lam { grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); column-gap: 56px; align-items: end; }
+  .lam__head { grid-column: 1 / -1; }
+  .lam__frame { left: auto; transform: none; width: min(100%, calc(var(--ar) * 82vh)); border-radius: 4px; }
+  .lam__label { padding-bottom: 8px; }
+}
+@media (hover: hover) { .lam__frame:hover img { transform: translate3d(0, calc((var(--py) - .5) * -5%), 0) scale(1.12); transition: transform 1.2s var(--ease); } }
+@media (prefers-reduced-motion: reduce) { .lam__frame img { transform: none; } }
