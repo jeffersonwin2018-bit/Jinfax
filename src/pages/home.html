@@ -143,6 +143,23 @@
   </a>
 </section>
 
+<!-- MESA DE TINTA -->
+<section class="section" aria-labelledby="mesa-title">
+  <div class="section__head">
+    <span class="eyebrow reveal">// tu turno</span>
+    <h2 id="mesa-title">La mesa de tinta.<br><em>Dibuja tu rosetón.</em></h2>
+  </div>
+  <div class="mesa" data-mesa>
+    <div class="mesa__marco"><canvas tabindex="0" aria-label="Lienzo de dibujo simétrico. Arrastra para trazar, o pulsa Enter para un trazo al azar." data-cursor="TRAZA"></canvas></div>
+    <div class="mesa__panel">
+      <p>Traza una sola línea y la mesa la repite en espejo alrededor del centro. Despacio sale grueso, rápido sale fino, como una pluma.</p>
+      <div class="mesa__grupo" role="group" aria-label="Simetría"><span>Ejes</span><button class="mesa__op" type="button" data-ejes="6" aria-pressed="false">6</button><button class="mesa__op" type="button" data-ejes="10" aria-pressed="true">10</button><button class="mesa__op" type="button" data-ejes="16" aria-pressed="false">16</button></div>
+      <div class="mesa__grupo" role="group" aria-label="Color de tinta"><span>Tinta</span><button class="mesa__op" type="button" data-tinta="cobre" aria-pressed="true"><i style="--c:#E99B63"></i>Cobre</button><button class="mesa__op" type="button" data-tinta="papel" aria-pressed="false"><i style="--c:#EDEAE3"></i>Hueso</button><button class="mesa__op" type="button" data-tinta="jade" aria-pressed="false"><i style="--c:#6FAE8C"></i>Jade</button></div>
+      <div class="mesa__grupo"><button class="btn btn--solid btn--sm" type="button" data-pincel aria-pressed="false">Tomar el pincel</button><button class="btn btn--ghost btn--sm" type="button" data-limpiar>Hoja limpia</button><button class="btn btn--ghost btn--sm" type="button" data-guardar>Guardar mi obra</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- SERVICIOS -->
 <section class="section" id="servicios" aria-labelledby="srv-title">
   <div class="section__head">

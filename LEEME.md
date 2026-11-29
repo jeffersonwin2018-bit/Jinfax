@@ -93,6 +93,11 @@ El código fuente está en `src/` (HTML, CSS, JS). Después de editar, `python b
 - Canción de la isla (arriba al centro): `TRACK` en `src/js/island.js`
 - Dominio para enlaces de redes (og:image, canonical): `SITE` en `build.py`
 
+## Arte propio (taller del grabador)
+Todo se dibuja con código, sin imágenes: `src/js/arte/` y `src/css/taller.css`.
+- `sellos.js`: el emblema de cada mundo · `nocturno.js`: paisaje Arequipa–Lima con la fase lunar del día
+- `mesa.js`: mesa de tinta del inicio · `vectores.js`: astrolabio de la portada y orlas
+
 ## Secretos (easter eggs)
 - Toca el logo **3 veces** → modo concierto.
 - `TU-DOMINIO/#p/<id-de-playlist>` abre una playlist directo en el reproductor.

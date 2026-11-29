@@ -105,6 +105,19 @@ def layout(slug, body, title, desc, page):
 {body}
 </main>
 
+<section class="noc" data-nocturno aria-labelledby="noc-title">
+  <div class="noc__head">
+    <span class="eyebrow">// lámina propia</span>
+    <h2 id="noc-title">Nocturno de<br><em>dos ciudades.</em></h2>
+  </div>
+  <div class="noc__lienzo" data-lienzo role="img" aria-label="Grabado nocturno: el volcán Misti, portales de sillar de Arequipa, el océano Pacífico, la Cruz del Sur y la luna"></div>
+  <div class="noc__pie">
+    <span>Arequipa — Lima · tinta de cobre sobre noche</span>
+    <span data-luna></span>
+    <span><b data-trazos>0</b> trazos, dibujados ahora mismo en tu pantalla</span>
+  </div>
+</section>
+
 <footer class="footer">
   <div class="footer__sky" aria-hidden="true"><img src="/assets/universo/bandada.webp" alt="" loading="lazy" decoding="async"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="footer__cta">
