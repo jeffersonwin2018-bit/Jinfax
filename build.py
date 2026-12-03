@@ -31,6 +31,18 @@ SOCIAL = [('https://www.instagram.com/jinfaxzz/', 'instagram', 'Instagram'), ('h
 YIN = '<svg class="yin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 2a5 5 0 1 1 0 10a5 5 0 1 0 0 10a10 10 0 0 0 0-20Z" fill="#0A0A0C"/><circle cx="12" cy="7" r="1.5" fill="#0A0A0C"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg>'
 TABS = [('/', 'home', 'Inicio'), ('/musica/', 'music', 'Música'), ('/inspiracion/', 'camera', 'Inspira'),
         ('/baje-de-pepa/', 'game', 'Relajo'), ('/filosofia/', 'quote', 'Filosofía')]
+# Redes protagonistas de la portada: (red, url, nombre, usuario, color de marca en RGB)
+REDES = [
+    ('instagram', 'https://www.instagram.com/jinfaxzz/', 'Instagram', '@jinfaxzz', '225, 48, 108'),
+    ('tiktok', 'https://www.tiktok.com/@jinfaxzz', 'TikTok', '@jinfaxzz', '37, 244, 238'),
+    ('youtube', 'https://www.youtube.com/@JeffDaloi-H2O', 'YouTube', '@JeffDaloi-H2O', '255, 40, 60'),
+    ('spotify', 'https://open.spotify.com/user/31gklt2b5hemwskot6hznydvma3q', 'Spotify', 'Mis playlists', '30, 215, 96'),
+    ('facebook', 'https://www.facebook.com/profile.php?id=61574070666802', 'Facebook', 'JinfaX', '24, 119, 242'),
+    ('x', 'https://x.com/JeffersonluneIC', 'X', '@JeffersonluneIC', '237, 234, 227'),
+]
+redes_html = '<div class="redes" data-redes><p class="redes__k"><i class="redes__live" aria-hidden="true"></i><span data-redes-k>Sígueme en todas mis redes</span></p><ul class="redes__grid">' + ''.join(
+    f'<li><a class="red" data-red="{k}" href="{u}" target="_blank" rel="noopener" style="--c:{c}" aria-label="{n}: {h}"><span class="red__ic"><svg><use href="#i-{k}"/></svg></span>'
+    f'<span class="red__t"><b>{n}</b><small>{h}</small></span><svg class="red__go" aria-hidden="true"><use href="#i-external"/></svg></a></li>' for k, u, n, h, c in REDES) + '</ul></div>'
 socials = ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{l}"><svg><use href="#i-{i}"/></svg></a>' for u, i, l in SOCIAL)
 
 
@@ -244,7 +256,7 @@ if __name__ == '__main__':
     VERSION = h.hexdigest()[:8]
     mp = read('partials/map.svg')
     for slug, f, title, desc, page in PAGES:
-        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp))
+        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp).replace('<!--REDES-->', redes_html))
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(layout(slug, body, title, desc, page))

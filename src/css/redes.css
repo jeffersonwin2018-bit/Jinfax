@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Redes en la portada: el propósito principal de la web es llevar a la gente a todas mis redes.
+   Cada botón lleva el color de su marca en --c (RGB).
+   ========================================================================== */
+.redes { display: grid; gap: 10px; margin-top: 2px; }
+.redes__k { display: flex; align-items: center; gap: 9px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-dim); opacity: 0; animation: rise .8s var(--ease) .8s forwards; }
+.redes__k b { color: var(--paper); font-weight: 500; }
+.redes__live { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 0 rgba(111, 174, 140, .7); animation: vivo 1.8s infinite; flex: none; }
+@keyframes vivo { 0% { box-shadow: 0 0 0 0 rgba(111, 174, 140, .7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(111, 174, 140, 0); } }
+
+.redes__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.red {
+  --c: 237, 234, 227;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  min-height: 74px; padding: 11px 6px; border-radius: 16px;
+  background: rgba(9, 10, 13, .62); border: 1px solid rgba(var(--c), .3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  color: var(--paper); text-align: center;
+  opacity: 0; transform: translateY(18px) scale(.96);
+  animation: red-in .9s var(--ease) calc(.95s + var(--i, 0) * 90ms) forwards;
+  transition: border-color .3s, background-color .3s, box-shadow .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes red-in { to { opacity: 1; transform: none; } }
+/* resplandor del color de la marca y un destello que recorre los botones uno tras otro */
+.red::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 50% 0%, rgba(var(--c), .26), transparent 70%); transition: opacity .3s; }
+.red::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent);
+  transform: skewX(-18deg); animation: destello 6s var(--ease-io) calc(2.6s + var(--i, 0) * .22s) infinite;
+}
+@keyframes destello { 0% { left: -60%; } 22%, 100% { left: 130%; } }
+.red:hover, .red:focus-visible { border-color: rgba(var(--c), .9); background-color: rgba(var(--c), .14); box-shadow: 0 14px 40px -12px rgba(var(--c), .55); }
+.red:active { transform: scale(.96); transition: transform .1s; }
+
+.red__ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font-size: 18px; color: rgb(var(--c)); background: rgba(var(--c), .16); transition: transform .5s var(--ease); }
+.red:hover .red__ic { transform: rotate(-8deg) scale(1.08); }
+.red[data-red="instagram"] .red__ic { color: #fff; background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 40%, #d6249f 65%, #285AEB 100%); }
+.red[data-red="tiktok"] .red__ic { color: #fff; background: #000; }
+.red[data-red="tiktok"] .red__ic svg { filter: drop-shadow(-1.4px -1px 0 #25F4EE) drop-shadow(1.4px 1px 0 #FE2C55); }
+.red[data-red="youtube"] .red__ic, .red[data-red="facebook"] .red__ic, .red[data-red="spotify"] .red__ic { color: #fff; background: rgb(var(--c)); }
+.red[data-red="spotify"] .red__ic { color: #000; }
+.red[data-red="x"] .red__ic { color: var(--ink); background: var(--paper); }
+
+.red__t { display: grid; gap: 1px; min-width: 0; max-width: 100%; }
+.red__t b { font: 600 13px/1.15 var(--display); letter-spacing: -.01em; }
+.red__t small { display: none; font-size: 10.5px; color: var(--paper-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.red__go { display: none; }
+
+/* la red principal: late con su color y lleva sello «empieza aquí» */
+.red.is-top { border-color: rgba(var(--c), .85); animation: red-in .9s var(--ease) calc(.95s + var(--i, 0) * 90ms) forwards, late 2.4s 2.4s infinite; }
+@keyframes late { 0% { box-shadow: 0 0 0 0 rgba(var(--c), .55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(var(--c), 0); } }
+.red.is-top .red__t::before { content: "Empieza aquí"; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 0 0 7px 7px; font: 500 8.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: rgb(var(--c)); }
+.red[data-red="x"].is-top .red__t::before { background: var(--paper); }
+/* la red de la que vienes: queda al final, más discreta */
+.red.is-aqui { opacity: .5; border-style: dashed; animation: red-in-aqui .9s var(--ease) calc(.95s + var(--i, 0) * 90ms) forwards; }
+@keyframes red-in-aqui { from { opacity: 0; transform: translateY(18px); } to { opacity: .5; transform: none; } }
+.red.is-aqui small { display: block; }
+
+/* portada en el celular: la frase deja más aire a las redes */
+.hero__cta .btn--sm { min-height: 38px; }
+@media (max-width: 899px) {
+  .hero h1 { font-size: clamp(28px, 7.6vw, 56px); }
+  .hero__cta { gap: 8px; margin-top: 0; }
+  .red.is-top { padding-top: 19px; }
+  .hero__hint { top: 26%; }
+}
+@media (max-width: 360px) {
+  .red { min-height: 66px; padding: 9px 4px; }
+  .red__t b { font-size: 12px; }
+}
+
+@media (min-width: 900px) {
+  .redes { margin-top: 8px; gap: 12px; }
+  .redes__grid { gap: 10px; }
+  .red { flex-direction: row; justify-content: flex-start; gap: 11px; min-height: 64px; padding: 11px 12px; text-align: left; }
+  .red__ic { width: 40px; height: 40px; font-size: 20px; flex: none; }
+  .red__t { flex: 1; }
+  .red__t b { font-size: 15px; }
+  .red__t small { display: block; }
+  .red__go { display: block; flex: none; font-size: 14px; color: var(--paper-mute); opacity: 0; transform: translate(-6px, 6px); transition: opacity .3s, transform .4s var(--ease); }
+  .red:hover .red__go { opacity: 1; transform: none; color: rgb(var(--c)); }
+  .red.is-top .red__t::before { left: auto; right: 10px; transform: none; }
+  .red.is-top { padding-top: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redes__k, .red { opacity: 1; transform: none; animation: none; }
+  .red.is-aqui { opacity: .5; }
+  .red::after, .redes__live { animation: none; }
+}
