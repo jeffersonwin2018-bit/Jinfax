@@ -22,8 +22,6 @@
 
 /* ---------- Astrolabio de la portada ---------- */
 .astro { position: absolute; z-index: -1; right: -34vmin; top: 50%; width: 112vmin; height: 112vmin; margin-top: -56vmin; pointer-events: none; overflow: visible; fill: none; stroke: rgba(233, 155, 99, .42); stroke-width: 1; mix-blend-mode: screen; }
-.hero .astro { z-index: 0; opacity: .7; -webkit-mask-image: radial-gradient(circle, transparent 17%, #000 52%); mask-image: radial-gradient(circle, transparent 17%, #000 52%); }
-.hero__caption { z-index: 2; }
 .astro * { vector-effect: non-scaling-stroke; }
 .astro text { fill: rgba(237, 234, 227, .5); stroke: none; font: 500 11px var(--mono); text-anchor: middle; }
 .astro circle, .astro ellipse, .astro path { stroke-dasharray: 1 1; animation: trazar 3.4s var(--ease-io) .8s backwards; }

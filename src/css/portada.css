@@ -1,0 +1,238 @@
+/* ==========================================================================
+   PORTADA — escenas que se relevan, frases que se descifran, lluvia de código
+   y el tambor de revólver con las 6 redes.
+   Regla de oro: solo se animan opacity y transform (GPU). Nada de filtros
+   animados ni capas a pantalla completa que se repinten: cero parpadeo en el celular.
+   ========================================================================== */
+:root { --jade: 111, 174, 140; }
+
+.hx {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: var(--vh); display: flex; background: #050607;
+}
+
+/* ---------- Escenas ---------- */
+.hx__slides { position: absolute; inset: 0; z-index: -4; }
+.hx__slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.7s var(--ease-io); }
+.hx__slide.is-on { opacity: 1; }
+.hx__slide img {
+  width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 40%);
+  filter: saturate(.85) contrast(1.05) brightness(.9);
+  transform: scale(1.16); transition: transform 1.8s var(--ease); will-change: transform;
+}
+/* Ken Burns: cada escena viaja en otra dirección */
+.hx__slide.is-on img { transform: scale(1.04) translate3d(var(--dx, -1.4%), var(--dy, -1%), 0); transition: transform 9s linear; }
+.hx__slide:nth-child(2n) { --dx: 1.6%; --dy: -.6%; }
+.hx__slide:nth-child(3n) { --dx: -.4%; --dy: 1.4%; }
+/* Barrido de escaneo al entrar */
+.hx__slide::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--jade), .9) 30%, #E6F4EA 50%, rgba(var(--jade), .9) 70%, transparent);
+  box-shadow: 0 0 18px rgba(var(--jade), .8);
+}
+.hx__slide.is-on::after { animation: hx-scan 1.5s var(--ease-io) .1s both; }
+@keyframes hx-scan { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 1; } 88% { opacity: .8; } 100% { opacity: 0; transform: translateY(var(--vh)); } }
+
+/* ---------- Lluvia de código ---------- */
+.hx__matrix {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; opacity: .32;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, rgba(0,0,0,.25) 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, rgba(0,0,0,.25) 100%);
+}
+.hx__velo {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 45%, transparent 35%, rgba(3,4,5,.75) 100%),
+    linear-gradient(180deg, rgba(5,6,7,.6) 0%, rgba(5,6,7,.05) 28%, rgba(5,6,7,.35) 60%, #050607 100%);
+}
+/* Esquinas de visor */
+.hx__marco { position: absolute; inset: calc(76px + var(--safe-t)) 12px calc(var(--dock) + 12px); z-index: -1; pointer-events: none; }
+.hx__marco i { position: absolute; width: 18px; height: 18px; border: 1px solid rgba(var(--jade), .45); }
+.hx__marco i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+.hx__marco i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+.hx__marco i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+.hx__marco i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+/* ---------- Texto ---------- */
+.hx__body {
+  position: relative; width: 100%; display: grid; align-content: space-between; gap: 18px;
+  padding: calc(92px + var(--safe-t)) var(--gutter) calc(var(--dock) + 26px);
+}
+.hx__eyebrow { display: block; font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(var(--jade), .95); }
+.hx__eyebrow b { font-weight: 500; color: var(--paper); }
+.hx__frase {
+  margin: 12px 0 0; min-height: calc(3 * 1.1em); max-width: 19ch;
+  font: italic 600 clamp(25px, 7.2vw, 40px)/1.1 var(--display); letter-spacing: -.025em; color: var(--paper);
+  text-shadow: 0 2px 30px rgba(0,0,0,.6); transition: opacity .4s var(--ease), transform .4s var(--ease);
+}
+.hx__frase.is-sale, .hx__autor.is-sale { opacity: 0; transform: translateY(-8px); }
+.hx-w { display: inline-block; white-space: nowrap; }
+.hx-c { position: relative; display: inline-block; animation: hx-c .7s var(--ease) calc(var(--d) + 180ms) both; }
+.hx-c::before {
+  content: attr(data-g); position: absolute; left: 0; top: 0; font-style: normal; font-weight: 500; color: rgba(var(--jade), 1);
+  text-shadow: 0 0 12px rgba(var(--jade), .8); animation: hx-g .55s steps(1) var(--d) both; pointer-events: none;
+}
+@keyframes hx-c { 0% { opacity: 0; transform: translateY(.28em); } 100% { opacity: 1; transform: none; } }
+@keyframes hx-g { 0% { opacity: 0; } 1% { opacity: 1; } 100% { opacity: 0; } }
+.hx__autor { margin: 10px 0 0; font: 400 12px var(--mono); letter-spacing: .08em; color: var(--copper-hi); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.hx__barras { display: flex; gap: 6px; margin-top: 16px; max-width: 280px; --p: 0; }
+.hx__barra { flex: 1; height: 18px; padding: 8px 0; background: none; border: 0; cursor: pointer; }
+.hx__barra i { display: block; height: 2px; border-radius: 2px; background: rgba(237,234,227,.18); overflow: hidden; position: relative; }
+.hx__barra i::after { content: ""; position: absolute; inset: 0; background: var(--paper); transform: scaleX(0); transform-origin: left; }
+.hx__barra.is-vista i::after { transform: scaleX(1); opacity: .55; }
+.hx__barra.is-on i::after { transform: scaleX(var(--p)); background: rgb(var(--jade)); box-shadow: 0 0 8px rgba(var(--jade), .9); }
+
+.hx__scroll { display: none; }
+
+/* ==========================================================================
+   TAMBOR DE REVÓLVER
+   ========================================================================== */
+.rev { position: relative; display: grid; justify-items: center; gap: 12px; --c: 225, 48, 108; }
+.rev__tambor { position: relative; width: min(84vw, 330px, 46svh); aspect-ratio: 1; }
+.rev__tambor::before { /* halo del color de la red activa */
+  content: ""; position: absolute; inset: 8%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(var(--c), .3), rgba(var(--c), 0) 68%);
+  transform: scale(calc(1 + var(--beat, 0) * .08));
+}
+.rev__capa { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rev__capa svg { width: 100%; height: 100%; overflow: visible; display: block; }
+
+/* anillos que giran solos (transform en el elemento: compuesto) */
+.rev__codigo { animation: rv-gira 140s linear infinite; opacity: .75; }
+.rev__codigo text { font: 9.5px 'IBM Plex Mono', ui-monospace, monospace; fill: rgb(var(--jade)); letter-spacing: 2.2px; }
+.rev__glifos { animation: rv-gira 220s linear infinite reverse, rv-respira 5s ease-in-out infinite; }
+.rev__glifos path { fill: none; stroke: var(--copper-hi); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.rev__glifos circle { fill: var(--copper-hi); }
+@keyframes rv-gira { to { transform: rotate(360deg); } }
+@keyframes rv-respira { 50% { opacity: .45; } }
+
+/* cilindro */
+.rev__cil { will-change: transform; transform: rotate(300deg); }
+.rv-cuerpo { fill: url(#rvCuerpo); stroke: rgba(233,155,99,.35); stroke-width: 1; }
+.rv-moleteado { fill: none; stroke: rgba(233,155,99,.42); stroke-width: 1; }
+.rv-filo { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 1; stroke-dasharray: 2 5; }
+.rv-estria { fill: #050608; stroke: rgba(233,155,99,.25); stroke-width: 1; }
+.rv-costillas path { fill: none; stroke: rgba(var(--jade), .55); stroke-width: 1; }
+.rv-eyector { fill: #14171c; stroke: rgba(233,155,99,.6); stroke-width: 1; }
+.rv-perno { fill: var(--copper); }
+.rv-hueco { fill: #030405; stroke: rgba(0,0,0,.8); stroke-width: 2; }
+.rv-guia { fill: none; }
+
+.bala { cursor: pointer; outline: none; }
+.bala > * { transition: opacity .5s var(--ease); }
+.bala__aro { fill: none; stroke: rgba(var(--c), .0); stroke-width: 1.5; transition: stroke .4s; }
+.bala__borde { fill: url(#rvCulote); stroke: #2a170b; stroke-width: 1; }
+.bala__culote { fill: none; stroke: rgba(0,0,0,.45); stroke-width: 1.2; }
+.bala__sello { font: 500 5.6px 'IBM Plex Mono', monospace; letter-spacing: .9px; fill: rgba(30,14,6,.78); }
+.bala__fulminante { fill: url(#rvFulm); stroke: rgba(var(--c), .9); stroke-width: 1.4; }
+.bala__golpe { opacity: 0; }
+.bala__golpe circle:first-child { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1; }
+.bala__golpe circle:last-child { fill: #050505; }
+.bala.is-activa .bala__aro, .bala:hover .bala__aro, .bala:focus-visible .bala__aro { stroke: rgba(var(--c), .95); }
+.bala.is-percutida .bala__golpe { opacity: 1; }
+.bala.is-percutida .bala__borde { fill: #4a3324; }
+.bala.is-percutida .bala__fulminante { stroke: rgba(237,234,227,.25); }
+
+/* carga: cada bala entra a su recámara */
+.rv-recamara .bala { opacity: 0; }
+.rv-recamara.is-cargada .bala { opacity: 1; }
+.rev__ic {
+  position: absolute; width: 11%; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none;
+  color: rgb(var(--ic, 237, 234, 227)); transform: translate(-50%, -50%); opacity: 0; transition: opacity .5s var(--ease), color .4s;
+}
+.rev__ic svg { width: 62%; height: 62%; filter: drop-shadow(0 0 4px rgba(0,0,0,.8)); }
+.rev__ic.is-cargada { opacity: .78; }
+.rev__ic.is-activa { opacity: 1; color: rgb(var(--c)); }
+.rev__ic.is-percutida { opacity: .35; }
+
+/* mira + láser de tres puntos sobre la recámara activa */
+.rev__mira { pointer-events: none; }
+.rv-mira { fill: none; stroke: rgb(var(--c)); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rev__mira { transition: none; }
+.rv-laser circle { fill: #ff2a2a; }
+.rev__mira .rv-laser { opacity: 0; }
+.rev.is-cargado .rev__mira { animation: rv-laser 2.4s ease-in-out infinite; }
+.rev.is-cargado .rv-laser { opacity: 1; }
+@keyframes rv-laser { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.rev.is-gastada .rv-laser { display: none; }
+
+/* fogonazo al disparar (abrir una red) */
+.rev__fogonazo { pointer-events: none; opacity: 0; transform-origin: 50% 8.5%; }
+.rev__fogonazo path { fill: #FFD9A8; }
+.rev__fogonazo circle { fill: #fff; }
+.rev.is-fuego .rev__fogonazo { animation: rv-fuego .45s var(--ease) both; }
+@keyframes rv-fuego { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1.5); } }
+.rev.is-fuego .rev__tambor { animation: rv-retroceso .32s var(--ease) both; }
+@keyframes rv-retroceso { 30% { transform: translateY(5px) scale(.985); } }
+
+/* ---------- Ficha de la red activa ---------- */
+.rev__info { display: grid; justify-items: center; gap: 2px; text-align: center; min-width: 240px; }
+.rev__k { font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--paper-mute); }
+.rev__k b { color: rgb(var(--c)); font-weight: 500; }
+.rev__nombre { font: 600 26px/1.1 var(--display); letter-spacing: -.02em; color: var(--paper); }
+.rev__nombre.is-in { animation: rv-nombre .6s var(--ease) both; }
+@keyframes rv-nombre { from { opacity: 0; transform: translateY(8px); letter-spacing: .12em; } }
+.rev__user { font: 400 12px var(--mono); color: var(--paper-dim); }
+.rev__acc { display: flex; gap: 8px; margin-top: 10px; }
+.rev__seguir {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 999px;
+  font: 600 14px var(--display); color: #08090b; background: rgb(var(--c));
+  box-shadow: 0 8px 30px rgba(var(--c), .35), inset 0 1px 0 rgba(255,255,255,.35);
+  transition: transform .3s var(--ease), box-shadow .3s;
+}
+.rev__seguir svg { width: 14px; height: 14px; }
+.rev__seguir:active { transform: scale(.96); }
+.rev.is-gastada .rev__seguir { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px rgba(237,234,227,.3); }
+.rev__girar {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  color: var(--paper); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+}
+.rev__girar svg { width: 18px; height: 18px; transition: transform .6s var(--ease); }
+.rev__girar:active svg, .rev.is-girando .rev__girar svg { transform: rotate(-360deg); }
+
+/* ---------- Celulares bajitos ---------- */
+@media (max-height: 760px) and (max-width: 899px) {
+  .hx__body { padding-top: calc(80px + var(--safe-t)); padding-bottom: calc(var(--dock) + 14px); gap: 10px; }
+  .hx__marco { top: calc(68px + var(--safe-t)); }
+  .hx__frase { font-size: clamp(21px, 6vw, 30px); margin-top: 8px; }
+  .hx__barras { margin-top: 8px; }
+  .rev { gap: 8px; }
+  .rev__tambor { width: min(66vw, 250px, 35svh); }
+  /* ficha en una sola fila: nombre a la izquierda, botones a la derecha */
+  .rev__info { grid-template-columns: auto auto; align-items: center; justify-items: start; text-align: left; column-gap: 16px; }
+  .rev__k { display: none; }
+  .rev__nombre { font-size: 21px; }
+  .rev__acc { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  .rev__info { justify-self: start; }
+  .rev__girar { display: none; } /* deja sitio al botón flotante del chat */
+}
+
+/* ---------- Escritorio ---------- */
+@media (hover: hover) {
+  .rev__seguir:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(var(--c), .5), inset 0 1px 0 rgba(255,255,255,.35); }
+  .rev__girar:hover { border-color: rgba(var(--c), .7); }
+}
+@media (min-width: 900px) {
+  .hx__marco { inset: 96px 28px 28px; }
+  .hx__marco i { width: 26px; height: 26px; }
+  .hx__body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 4vw; padding: 104px var(--gutter) 72px; }
+  .hx__frase { font-size: clamp(40px, 4.1vw, 66px); max-width: 17ch; min-height: calc(3 * 1.1em); }
+  .hx__autor { font-size: 13px; }
+  .hx__barras { max-width: 360px; margin-top: 28px; }
+  .rev { grid-template-columns: auto; }
+  .rev__tambor { width: min(36vw, 520px, 58vh); }
+  .rev__nombre { font-size: 30px; }
+  .hx__scroll {
+    display: flex; align-items: center; gap: 12px; position: absolute; left: var(--gutter); bottom: 34px;
+    font: 500 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--paper-mute);
+  }
+  .hx__scroll i { width: 46px; height: 1px; background: var(--paper-mute); position: relative; overflow: hidden; }
+  .hx__scroll i::after { content: ""; position: absolute; inset: 0; background: rgb(var(--jade)); animation: scan 1.8s var(--ease-io) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx__slide img, .hx__slide.is-on img { transition: none; transform: scale(1.04); }
+  .hx__slide::after, .hx-c, .hx-c::before { animation: none !important; }
+  .hx-c::before { content: none; }
+  .rev__codigo, .rev__glifos { animation: none; }
+}

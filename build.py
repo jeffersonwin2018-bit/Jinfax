@@ -6,6 +6,7 @@ Después de compilar: git add -A && git commit && git push → Vercel publica so
 """
 import json, os, subprocess, shutil, re
 from laminas import lamina
+from revolver import revolver
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(ROOT, 'src'), os.path.join(ROOT, 'sitio')
 SITE = 'https://jinfax.vercel.app'  # cámbialo si usas otro dominio
@@ -32,17 +33,7 @@ YIN = '<svg class="yin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" c
 TABS = [('/', 'home', 'Inicio'), ('/musica/', 'music', 'Música'), ('/inspiracion/', 'camera', 'Inspira'),
         ('/baje-de-pepa/', 'game', 'Relajo'), ('/filosofia/', 'quote', 'Filosofía')]
 # Redes protagonistas de la portada: (red, url, nombre, usuario, color de marca en RGB)
-REDES = [
-    ('instagram', 'https://www.instagram.com/jinfaxzz/', 'Instagram', '@jinfaxzz', '225, 48, 108'),
-    ('tiktok', 'https://www.tiktok.com/@jinfaxzz', 'TikTok', '@jinfaxzz', '37, 244, 238'),
-    ('youtube', 'https://www.youtube.com/@JeffDaloi-H2O', 'YouTube', '@JeffDaloi-H2O', '255, 40, 60'),
-    ('spotify', 'https://open.spotify.com/user/31gklt2b5hemwskot6hznydvma3q', 'Spotify', 'Mis playlists', '30, 215, 96'),
-    ('facebook', 'https://www.facebook.com/profile.php?id=61574070666802', 'Facebook', 'JinfaX', '24, 119, 242'),
-    ('x', 'https://x.com/JeffersonluneIC', 'X', '@JeffersonluneIC', '237, 234, 227'),
-]
-redes_html = '<div class="redes" data-redes><p class="redes__k"><i class="redes__live" aria-hidden="true"></i><span data-redes-k>Sígueme en todas mis redes</span></p><ul class="redes__grid">' + ''.join(
-    f'<li><a class="red" data-red="{k}" href="{u}" target="_blank" rel="noopener" style="--c:{c}" aria-label="{n}: {h}"><span class="red__ic"><svg><use href="#i-{k}"/></svg></span>'
-    f'<span class="red__t"><b>{n}</b><small>{h}</small></span><svg class="red__go" aria-hidden="true"><use href="#i-external"/></svg></a></li>' for k, u, n, h, c in REDES) + '</ul></div>'
+revolver_html = revolver()
 socials = ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{l}"><svg><use href="#i-{i}"/></svg></a>' for u, i, l in SOCIAL)
 
 
@@ -98,7 +89,6 @@ def layout(slug, body, title, desc, page):
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
-    <div class="island__embed"><div id="islandEmbed"></div></div>
   </div>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__label">Menú</span><span class="menu-btn__lines"><i></i><i></i></span></button>
 </header>
@@ -256,7 +246,7 @@ if __name__ == '__main__':
     VERSION = h.hexdigest()[:8]
     mp = read('partials/map.svg')
     for slug, f, title, desc, page in PAGES:
-        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp).replace('<!--REDES-->', redes_html))
+        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp).replace('<!--REVOLVER-->', revolver_html))
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(layout(slug, body, title, desc, page))

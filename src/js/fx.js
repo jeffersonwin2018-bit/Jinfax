@@ -4,7 +4,6 @@ import { onFrame, state } from './loop.js';
 import { play, FEATURED } from './player.js';
 import { bindLaminas } from './lamina.js';
 import { bindArte } from './arte/index.js';
-import { bindRedes } from './redes.js';
 
 /* ---------- Header: se oculta al bajar, aparece al subir ---------- */
 const bar = $('#topbar');
@@ -69,7 +68,6 @@ function splitWords(h) {
 export function scan(root = document) {
   bindLaminas(root);
   bindArte(root);
-  bindRedes(root);
   $$('.reveal, .reveal-card', root).forEach((el) => revealIO.observe(el));
   if (!reduced) $$('.section__head h2, .display, [data-split]', root).forEach((h) => { if (!h.classList.contains('split')) { splitWords(h); revealIO.observe(h); } });
   if (finePointer && !reduced) $$('[data-magnetic]', root).forEach(magnet);

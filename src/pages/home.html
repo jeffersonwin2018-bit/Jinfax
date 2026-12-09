@@ -1,29 +1,28 @@
-<section class="hero" id="inicio">
-  <div class="hero__media" id="heroMedia">
-    <div class="hero__move">
-      <div class="hero__beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <img class="hero__photo" src="/assets/img/hero-dark-720.webp"
-           srcset="/assets/img/hero-dark-480.webp 480w, /assets/img/hero-dark-720.webp 720w, /assets/img/hero-dark-1080.webp 1080w"
-           sizes="(min-width: 900px) 64vw, 100vw" width="1080" height="1080" fetchpriority="high"
-           alt="JinfaX de espaldas frente al escenario de un festival, con tatuajes en la espalda">
-      <img class="hero__ink" id="heroInk" src="/assets/img/ink-dark-720.webp"
-           srcset="/assets/img/ink-dark-720.webp 720w, /assets/img/ink-dark-1080.webp 1080w"
-           sizes="(min-width: 900px) 64vw, 100vw" width="1080" height="1080" alt="" aria-hidden="true" decoding="async">
-      <span class="hero__lens" id="heroLens" aria-hidden="true"><b>INK</b></span>
-    </div>
-    <canvas class="hero__fx" id="heroFx" aria-hidden="true"></canvas>
+<section class="hx" id="inicio" aria-label="Portada">
+  <div class="hx__slides">
+    <figure class="hx__slide is-on" data-frase="Lo que no me mata me hace más fuerte." data-autor="Nietzsche" style="--pos:50% 30%"><img src="/assets/img/hero-dark-1080.webp" fetchpriority="high" srcset="/assets/img/hero-dark-720.webp 720w, /assets/img/hero-dark-1080.webp 1080w" sizes="100vw" alt="JinfaX de espaldas frente al escenario de un festival" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Si miras largo tiempo al abismo, el abismo también mira dentro de ti." data-autor="Nietzsche" style="--pos:50% 30%"><img data-src="/assets/universo/caminante-niebla.webp" alt="Caminante sobre un mar de niebla" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Hay que llevar caos dentro para dar a luz una estrella danzante." data-autor="Nietzsche" style="--pos:50% 35%"><img data-src="/assets/inspiracion/neon.webp" alt="Retrato a contraluz con luces de neón" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Sin música, la vida sería un error." data-autor="Nietzsche" style="--pos:50% 40%"><img data-src="/assets/inspiracion/escenario.webp" alt="Escenario de concierto" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Quien tiene un porqué para vivir soporta casi cualquier cómo." data-autor="Nietzsche" style="--pos:50% 40%"><img data-src="/assets/universo/la-partida.webp" alt="Un hombre frente a una partida de ajedrez" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Llega a ser el que eres." data-autor="Píndaro" style="--pos:50% 30%"><img data-src="/assets/inspiracion/noir.webp" alt="Retrato en blanco y negro" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Los detalles no son los detalles: son el diseño." data-autor="Charles Eames" style="--pos:50% 40%"><img data-src="/assets/inspiracion/cobre-detalle.webp" alt="Detalle de tatuaje en tono cobre" decoding="async"></figure>
+    <figure class="hx__slide" data-frase="Backstage, no en el escritorio." data-autor="JinfaX" style="--pos:50% 50%"><img data-src="/assets/universo/figura-de-luz.webp" alt="Una figura de luz en la oscuridad" decoding="async"></figure>
   </div>
-  <div class="hero__caption">
-    <span class="eyebrow">// backstage, no en el escritorio</span>
-    <h1 data-typing-text="«Lo que no me mata|me hace más fuerte.»">«Lo que no me mata<br>me hace más fuerte.»</h1>
-    <!--REDES-->
-    <div class="hero__cta">
-      <a class="btn btn--ghost btn--sm" href="/musica/" data-magnetic><svg><use href="#i-wave"/></svg>Entrar en la frecuencia</a>
-      <button class="btn btn--ghost btn--sm btn--ink" id="inkToggle" type="button" aria-pressed="false" data-magnetic><span class="btn__dot"></span>Revelar tinta</button>
+  <canvas class="hx__matrix" aria-hidden="true"></canvas>
+  <div class="hx__velo" aria-hidden="true"></div>
+  <div class="hx__marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="hx__body">
+    <div class="hx__texto">
+      <span class="hx__eyebrow"><b>JinfaX</b> · escena <b data-hx-n>01</b>/08</span>
+      <h1 class="sr-only">JinfaX — música, filosofía y redes</h1>
+      <p class="hx__frase" data-hx-frase aria-live="polite">Lo que no me mata me hace más fuerte.</p>
+      <p class="hx__autor" data-hx-autor>— Nietzsche</p>
+      <div class="hx__barras" role="tablist" aria-label="Escenas"><button class="hx__barra is-on" type="button" role="tab" aria-selected="true" aria-label="Escena 1: festival"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 2: niebla"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 3: neón"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 4: escenario"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 5: ajedrez"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 6: noir"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 7: cobre"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 8: luz"><i></i></button></div>
     </div>
+    <!--REVOLVER-->
   </div>
-  <p class="hero__hint" id="heroHint" aria-hidden="true"></p>
-  <div class="hero__meta" aria-hidden="true"><span><i></i>Scroll</span><span>Lima — Arequipa · PE</span></div>
+  <a class="hx__scroll" href="#index" aria-label="Bajar"><span>Explorar</span><i></i></a>
 </section>
 
 <div class="marquee" aria-hidden="true">

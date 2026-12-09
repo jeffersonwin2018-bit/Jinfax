@@ -108,3 +108,9 @@ y en el HTML de la página basta con poner `<!--LAM:clave-->`. Las pinturas se r
 los grabados se muestran en negativo y se imprimen de arriba abajo. Al tocarlas se abren en grande.
 Para agregar una: guarda la imagen como `sitio/assets/arte/<clave>-720.webp` y `-1080.webp` (y `-1440.webp` si es pintura),
 añade su ficha en `laminas.py` y corre `python build.py`.
+
+## Portada (escenas + tambor de redes)
+- Las escenas y frases de la portada están en `src/pages/home.html` (cada `<figure class="hx__slide">` lleva su imagen, `data-frase` y `data-autor`). Cambian cada 7,2 s (`DURA` en `src/js/hero.js`).
+- Las 6 redes son las balas del tambor: nombre, enlace, usuario y color se editan en la lista `REDES` de `revolver.py`.
+- Para que el tambor marque la red de origen como «estás aquí», comparte el enlace con `?utm_source=facebook` (o instagram, tiktok…).
+- La música de arriba usa el adelanto de 30 s de Spotify (`PREVIEW` en `src/js/island.js`) y el ritmo real de la canción mueve la lluvia de código y el tambor.
