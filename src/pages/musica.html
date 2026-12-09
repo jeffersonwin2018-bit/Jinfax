@@ -1,11 +1,11 @@
 <header class="pl-hero" id="libHero">
   <div class="pl-hero__bg" aria-hidden="true"></div>
   <div class="pl-hero__in">
-    <div class="pl-hero__cover fav-cover" id="libCover" aria-hidden="true">
-      <div class="fav-cover__grid" id="favCoverGrid"></div>
-      <span class="fav-cover__heart"><svg><use href="#i-heart"/></svg></span>
-      <span class="fav-cover__t">Favoritas</span>
-    </div>
+    <a class="pl-hero__cover cover-vivo cover-vivo--vinilo" id="libCover" href="#mj" aria-label="Bad, de Michael Jackson: ir a mi homenaje al Rey del Pop">
+      <span class="cover-vivo__disco" aria-hidden="true"></span>
+      <img src="https://i.scdn.co/image/ab67616d0000b273eb2087dcd1eb61f833bdedff" alt="" width="640" height="640">
+      <span class="cover-vivo__cap">Bad · Michael Jackson · 1987</span>
+    </a>
     <div class="pl-hero__meta">
       <span class="eyebrow eyebrow--signal">// 01 — el sonido de jinfax</span>
       <h1 class="pl-hero__title">Mis <em>favoritas.</em></h1>
@@ -60,8 +60,37 @@
   </figure>
 </section>
 
+<section class="section mj" id="mj" aria-labelledby="mj-title">
+  <div class="mj__card reveal">
+    <div class="mj__luz" aria-hidden="true"><i></i><i></i></div>
+    <figure class="mj__foto">
+      <img src="https://image-cdn-fa.spotifycdn.com/image/ab6761610000e5eb997cc9a4aec335d46c9481fd" alt="Michael Jackson" width="640" height="640" loading="lazy" decoding="async">
+      <span class="mj__n1"><b>Nº 1</b>de mis artistas</span>
+      <span class="mj__chispas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </figure>
+    <div class="mj__txt">
+      <span class="eyebrow">// el rey del pop</span>
+      <h2 id="mj-title" class="mj__t">Michael <em>Jackson.</em></h2>
+      <blockquote class="mj__dedicatoria">
+        <p>Para el mejor artista de todos los tiempos: por ser mi niñez, mi infancia, mi adolescencia y todo lo que vino después, le dedico esta página a su historia y a su discografía, tan significativas en mi vida.</p>
+        <p>Me enseñó que ningún niño pobre de Indiana, ni de ningún otro lugar del mundo, es un fracaso por cómo nace, sino que vale por lo mucho que puede hacer.</p>
+        <p class="mj__gracias">Gracias, Rey del Pop.</p>
+      </blockquote>
+      <a class="mj__link" href="https://michael-jackson.fandom.com/wiki/Michael_Jackson" target="_blank" rel="noopener">
+        <span class="mj__link-img"><img src="https://image-cdn-fa.spotifycdn.com/image/ab6761610000e5eb997cc9a4aec335d46c9481fd" alt="" width="64" height="64" loading="lazy"></span>
+        <span class="mj__link-t"><small>Enlace · abre otra página</small><b>Su historia y discografía</b><span>michael-jackson.fandom.com</span></span>
+        <span class="mj__link-go" aria-hidden="true"><svg><use href="#i-external"/></svg></span>
+      </a>
+      <div class="mj__acc">
+        <button class="mj__play" type="button" id="mjPlay" aria-label="Escuchar 30 segundos de Bad"><span class="mj__play-ic"><svg><use href="#i-play"/></svg></span><span>Escuchar «Bad»<small>30 s</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        <a class="mj__sp" href="https://open.spotify.com/artist/3fMbdgg4jU18AjLCKBhRSm" target="_blank" rel="noopener"><svg><use href="#i-spotify"/></svg>Spotify</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section section--tight" aria-labelledby="art-title">
-  <div class="shelf__head"><div><h3 id="art-title">Los que suenan en loop</h3><p>Artistas que no salen de mis playlists</p></div><a class="shelf__more" id="profileLink2" target="_blank" rel="noopener">Mi perfil</a></div>
+  <div class="shelf__head"><div><h3 id="art-title">Los que suenan en loop</h3><p>Primero el Rey; después, los que no salen de mis playlists</p></div><a class="shelf__more" id="profileLink2" target="_blank" rel="noopener">Mi perfil</a></div>
   <ul class="artists" id="artists"></ul>
 </section>
 

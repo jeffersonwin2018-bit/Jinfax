@@ -1,5 +1,6 @@
 // BAJE DE PEPA: app con pestañas — Reflejos, Memoria de portadas, Ruleta, memes y récords.
 import { mountChess } from '../chess.js';
+import { mountQuiz } from '../quiz.js';
 import { getPosts, tilesHTML, autoplayVideos } from '../posts.js';
 import { $, $$, buzz, toast, local, getJSON, escapeHTML } from '../util.js';
 import { PLAYLISTS, coverHTML, openSheet, play } from '../player.js';
@@ -30,15 +31,22 @@ export function init(root) {
   };
   on(tabs, 'click', (e) => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
   on($('#bajePlay', root), 'click', () => {
-    const ids = ['chess', 'reflex', 'memory', 'wheel'], id = ids[Math.floor(Math.random() * ids.length)];
+    const ids = ['quiz', 'chess', 'reflex', 'memory', 'wheel'], id = ids[Math.floor(Math.random() * ids.length)];
     show(id); tabs.closest('.section').scrollIntoView({ behavior: 'smooth' });
   });
   const paintRecords = () => {
     $('#recReflex', root).textContent = local.get('jx-reflex') ? `${local.get('jx-reflex')} ms` : '—';
     $('#recMemory', root).textContent = local.get('jx-mem') || '—';
     $('#recWheel', root).textContent = local.get('jx-wheel') || '—';
+    const q = local.get('jx-quiz-best');
+    $('#recQuiz', root).textContent = q ? `${q}/20` : '—';
+    $('#quizBest', root).textContent = `Mejor nota: ${q ? `${q}/20` : '—'}`;
   };
   paintRecords();
+
+  /* ---------- Quiz de cultura ---------- */
+  off.push(mountQuiz($('[data-quiz]', root)));
+  on(window, 'jx:quiz', paintRecords);
 
   /* ---------- Reflejos ---------- */
   {

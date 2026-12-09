@@ -49,6 +49,7 @@ def layout(slug, body, title, desc, page):
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>try{{var h=document.documentElement;if(sessionStorage.getItem('jx-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('sin-intro');else h.classList.add('con-intro')}}catch(e){{document.documentElement.classList.add('sin-intro')}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -68,6 +69,30 @@ def layout(slug, body, title, desc, page):
 <script type="module" src="/assets/js/core.js?v={VERSION}"></script>
 </head>
 <body data-page="{page}">
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX">
+  <canvas class="intro__lluvia" aria-hidden="true"></canvas>
+  <div class="intro__puertas" aria-hidden="true"><i></i><i></i></div>
+  <div class="intro__escena">
+    <div class="intro__centro">
+      <svg class="intro__anillo" viewBox="-110 -110 220 220" aria-hidden="true">
+        <defs><path id="introOrbita" d="M0 -96a96 96 0 1 1 0 192a96 96 0 1 1 0 -192"/></defs>
+        <g class="intro__texto"><text textLength="598" lengthAdjust="spacing"><textPath href="#introOrbita" textLength="598" lengthAdjust="spacing">JINFAX ✦ BACKSTAGE ✦ LIMA — AREQUIPA ✦ MÚSICA ✦ FILOSOFÍA ✦ ARTE ✦ </textPath></text></g>
+        <circle class="intro__marcas" r="80"/>
+        <circle class="intro__pista" r="72"/>
+        <circle class="intro__arco" r="72" data-intro-arco/>
+        <g class="intro__mira"><path d="M0 -62V-52M0 52V62M-62 0H-52M52 0H62"/></g>
+      </svg>
+      <img class="intro__logo" src="/assets/img/logo.webp" alt="" width="120" height="158">
+    </div>
+    <p class="intro__marca" aria-label="JinfaX"><span data-l="J" style="--k:0">J</span><span data-l="I" style="--k:1">I</span><span data-l="N" style="--k:2">N</span><span data-l="F" style="--k:3">F</span><span data-l="A" style="--k:4">A</span><span data-l="X" style="--k:5">X</span></p>
+    <p class="intro__lema">backstage, no en el escritorio</p>
+    <div class="intro__carga"><span><b data-intro-pct>000</b>%</span><i><b data-intro-barra></b></i><small data-intro-msg>afinando la frecuencia</small></div>
+    <div class="intro__acc">
+      <button class="intro__entrar" type="button" data-intro-entrar><span>Entrar</span><small>con sonido ♪</small></button>
+      <button class="intro__silencio" type="button" data-intro-silencio>Entrar en silencio</button>
+    </div>
+  </div>
+</div>
 {read('partials/sprite.svg')}
 <a class="skip" href="#app">Saltar al contenido</a>
 <div class="progress" aria-hidden="true"></div>

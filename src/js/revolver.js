@@ -77,11 +77,16 @@ export function bindRevolver(root = document) {
   // entrada: balas que se cargan una a una y el tambor que se cierra girando
   const primera = vivas[0];
   aplicar(-primera * 60 + 300);
+  const cargar = () => {
   if (reduced) { el.classList.add('is-cargado'); aplicar(-primera * 60); }
   else {
     recs.forEach((r, i) => setTimeout(() => capa(i).forEach((n) => n.classList.add('is-cargada')), 650 + i * 120));
     setTimeout(() => { el.classList.add('is-cargado'); ir(-primera * 60, 1500, ease.giro); }, 650 + 6 * 120 + 150);
   }
+  };
+  // si la intro está en pantalla, las balas se cargan cuando se abre la puerta
+  if (document.documentElement.classList.contains('con-intro')) addEventListener('jx:intro', () => setTimeout(cargar, 250), { once: true });
+  else cargar();
 
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; });
   io.observe(el);

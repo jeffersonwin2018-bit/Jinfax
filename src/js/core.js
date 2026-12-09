@@ -1,4 +1,5 @@
 // Núcleo de JinfaX: se carga en todas las páginas.
+import './intro.js';
 import './loop.js';
 import { openFromHash, syncUI } from './player.js';
 import './island.js';

@@ -1,12 +1,12 @@
-<header class="pl-hero" id="bajeHero" style="--h-tint: 40, 70, 120">
+<header class="pl-hero" id="bajeHero" style="--h-tint: 200, 150, 30">
   <div class="pl-hero__bg" aria-hidden="true"></div>
   <div class="pl-hero__in">
-    <div class="pl-hero__cover"><img src="/assets/inspiracion/neon.webp" alt="" width="900" height="900"></div>
+    <div class="pl-hero__cover cover-vivo cover-vivo--comic"><img src="/assets/arte/comic-relajo.webp" alt="Viñeta de cómic: ¡Baje de pepa!, un caballo de ajedrez, un dado y un ¡POW!" width="900" height="900"></div>
     <div class="pl-hero__meta">
       <span class="eyebrow">// 03 — modo relajo</span>
       <h1 class="pl-hero__title">Baje de <em>pepa.</em></h1>
-      <p class="pl-hero__lead">Juegos rápidos, memes y una ruleta para cuando no sabes qué hacer. Cero estrés, puro relajo.</p>
-      <p class="pl-hero__stats"><span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>Ajedrez con Elo · 3 juegos · ruleta · memes</span></p>
+      <p class="pl-hero__lead">Un quiz que mide cuánto sabes, juegos rápidos, memes y una ruleta para cuando no sabes qué hacer. Cero estrés, puro relajo.</p>
+      <p class="pl-hero__stats"><span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span><span>Quiz con ranking · ajedrez con Elo · 3 juegos · ruleta · memes</span></p>
     </div>
   </div>
   <div class="pl-actions">
@@ -17,7 +17,8 @@
 
 <section class="section music" aria-label="Juegos">
   <div class="lib-bar"><div class="chips" role="tablist" aria-label="Elegir juego" id="gameTabs">
-    <button class="chip" role="tab" type="button" data-tab="chess" aria-selected="true">♞ Ajedrez</button>
+    <button class="chip chip--quiz" role="tab" type="button" data-tab="quiz" aria-selected="true">✦ Quiz de cultura</button>
+    <button class="chip" role="tab" type="button" data-tab="chess" aria-selected="false">♞ Ajedrez</button>
     <button class="chip" role="tab" type="button" data-tab="reflex" aria-selected="false">Reflejos</button>
     <button class="chip" role="tab" type="button" data-tab="memory" aria-selected="false">Memoria</button>
     <button class="chip" role="tab" type="button" data-tab="wheel" aria-selected="false">¿Qué hago hoy?</button>
@@ -26,7 +27,12 @@
 
   <div class="arcade">
     <div class="arcade__stage">
-      <article class="game game--chess" data-panel="chess" role="tabpanel" aria-label="Ajedrez" id="ajedrez">
+      <article class="game game--quiz" data-panel="quiz" role="tabpanel" aria-label="Quiz de cultura" id="quiz">
+        <div class="game__head"><div><h3>Quiz de cultura</h3><p>Historia, arte, música, filosofía, ciencia, geografía y cine</p></div><span class="game__pill" id="quizBest">Mejor nota: —</span></div>
+        <div class="qz" data-quiz></div>
+      </article>
+
+      <article class="game game--chess" data-panel="chess" role="tabpanel" aria-label="Ajedrez" id="ajedrez" hidden>
         <div class="game__head"><div><h3>Ajedrez</h3><p>Juega contra la máquina y mide tu Elo</p></div><span class="game__pill" id="chessElo">Tu Elo: 1000</span></div>
         <div class="game__body">
           <div class="chess__setup" id="chessSetup">
@@ -95,6 +101,7 @@
     <aside class="arcade__side" aria-label="Tus récords">
       <div class="shelf__head"><div><h3>Tus récords</h3><p>Se guardan en este dispositivo</p></div></div>
       <ul class="records">
+        <li><span class="records__ic"><svg><use href="#i-quote"/></svg></span><span>Quiz<small>Mejor nota /20</small></span><b id="recQuiz">—</b></li>
         <li><span class="records__ic"><svg><use href="#i-wave"/></svg></span><span>Reflejos<small>Mejor promedio</small></span><b id="recReflex">—</b></li>
         <li><span class="records__ic"><svg><use href="#i-grid"/></svg></span><span>Memoria<small>Menos movimientos</small></span><b id="recMemory">—</b></li>
         <li><span class="records__ic"><svg><use href="#i-shuffle"/></svg></span><span>Ruleta<small>Último resultado</small></span><b id="recWheel">—</b></li>

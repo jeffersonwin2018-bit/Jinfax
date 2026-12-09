@@ -114,3 +114,9 @@ añade su ficha en `laminas.py` y corre `python build.py`.
 - Las 6 redes son las balas del tambor: nombre, enlace, usuario y color se editan en la lista `REDES` de `revolver.py`.
 - Para que el tambor marque la red de origen como «estás aquí», comparte el enlace con `?utm_source=facebook` (o instagram, tiktok…).
 - La música de arriba usa el adelanto de 30 s de Spotify (`PREVIEW` en `src/js/island.js`) y el ritmo real de la canción mueve la lluvia de código y el tambor.
+
+## Intro, quiz y homenaje
+- Intro «JINFAX»: sale una vez por sesión (`src/js/intro.js`, `src/css/intro.css`, marcado en `layout()` de `build.py`). «Entrar» suena un golpe sintetizado y arranca la música de arriba.
+- Quiz de cultura (Amenidades): preguntas en `src/js/quiz.js` (lista `BANCO`). Cada partida se guarda en la tabla `quiz_results` de Neon mediante `api/quiz.js`; nota sobre 20.
+- Homenaje a Michael Jackson: sección `#mj` en `src/pages/musica.html`; estilos en `src/css/homenaje.css`.
+- Portadas: Música usa la portada de «Bad» servida por Spotify; Amenidades, `sitio/assets/arte/comic-relajo.webp` (se regenera con `python tools/portada_comic.py`); Inspira, la Venus de Milo (foto de dominio público de Wikimedia Commons, en `sitio/assets/inspiracion/venus-de-milo.webp`).

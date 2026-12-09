@@ -124,6 +124,8 @@ export function initHero(root) {
     rain?.impulso();
   };
   componer(frase, slides[0].dataset.frase);
+  // tras la intro, la primera frase se vuelve a descifrar a la vista
+  if (document.documentElement.classList.contains('con-intro')) addEventListener('jx:intro', () => { componer(frase, slides[i].dataset.frase); t0 = performance.now(); }, { once: true });
   barras.forEach((b, j) => b.addEventListener('click', () => mostrar(j, true)));
 
   const cv = $('.hx__matrix', hero);
