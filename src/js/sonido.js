@@ -1,4 +1,4 @@
-// Efectos sintetizados (sin archivos). Solo suenan si la visita eligió la esfera roja (con música).
+// Efectos sintetizados (sin archivos). Suenan en la entrada, y luego solo si la visita eligió la píldora roja (con música).
 import { session } from './util.js';
 
 let ctx = null, ruidoBuf = null;
@@ -14,6 +14,7 @@ function audio() {
   }
   return ctx;
 }
+export const contexto = () => { try { return audio(); } catch { return null; } };
 function ruido(a, t, dur, vol, f0, f1, tipo = 'lowpass') {
   const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   n.buffer = ruidoBuf; f.type = tipo;

@@ -1,0 +1,19 @@
+[
+  { "id": "h1", "q": "claude", "t": "¡Hola! Soy *Claude*. ¡Te doy la bienvenida a *JinfaX*!", "dice": "¡Hola! Soy Clod. ¡Te doy la bienvenida a Yínfax!", "g": "is-saluda" },
+  { "id": "h2", "q": "codex", "t": "Y yo soy *Codex*. Te estábamos esperando.", "dice": "Y yo soy Códex. Te estábamos esperando.", "g": "is-saluda" },
+  { "id": "f1", "fiesta": true, "q": "claude", "t": "Te deseo una muy *feliz Navidad*.", "g": "is-baila", "fx": "claude" },
+  { "id": "f2", "fiesta": true, "q": "codex", "t": "Y yo, un *próspero Año Nuevo*.", "g": "is-baila", "fx": "ambos" },
+  { "id": "h3", "q": "claude", "t": "Y ahora, te contamos una historia." },
+  { "id": "cita", "cita": true, "e": "cita" },
+  { "id": "s1", "q": "codex", "e": "simio", "eco": 0.08, "t": "Bajo el manto helado del invierno, donde las luces navideñas desafían la noche más larga del año, comienza *la verdadera partida*." },
+  { "id": "s2", "q": "codex", "eco": 0.08, "t": "Durante siglos, la humanidad ha luchado por alejarse de _el Simio_: el peso de _lo carnal_, la _esclavitud del instinto básico_," },
+  { "id": "s3", "q": "codex", "eco": 0.08, "t": "la _comodidad mediocre_ de quien solo busca sobrevivir un día más sin dejar huella. Es la _cadena primitiva_ que nos ata a la tierra." },
+  { "id": "a1", "q": "claude", "e": "angel", "eco": 0.07, "t": "Pero en lo más alto de la tormenta de nieve se alza *el Ángel*: la idealización máxima del *Superhombre*." },
+  { "id": "a2", "q": "claude", "eco": 0.07, "t": "No es solo un ser alado, es el *Creador*, *lo divino*, el *arte puro*, la *belleza implacable* y el *genio* que se atreve a *trascender* sus propios límites." },
+  { "id": "a3", "q": "claude", "eco": 0.07, "t": "Es la *chispa* que toma el caos del mundo y lo esculpe a su voluntad." },
+  { "id": "u1", "q": "codex", "e": "final", "eco": 0.08, "t": "El _hombre común_ vive atrapado a mitad de camino, mirando hacia arriba con miedo y hacia abajo con _vergüenza_." },
+  { "id": "u2", "q": "claude", "eco": 0.07, "t": "Aquí no nos conformamos con ser espectadores de la *evolución*." },
+  { "id": "u3", "q": "claude", "eco": 0.07, "t": "Bienvenido a *Jinfax*. Un santuario digital forjado entre el *fuego de la creación* y el *hielo de la estrategia*.", "dice": "Bienvenido a Yínfax. Un santuario digital forjado entre el fuego de la creación y el hielo de la estrategia." },
+  { "id": "u4", "q": "codex", "eco": 0.08, "t": "Un universo donde dejamos atrás _lo primitivo_ para dar paso al *ingenio*, el *código*, el *arte* y la *ambición sin límites*." },
+  { "id": "u5", "q": "claude", "eco": 0.1, "t": "La era del _hombre común_ termina hoy. Bienvenido a la *trascendencia*.", "fin": true }
+]

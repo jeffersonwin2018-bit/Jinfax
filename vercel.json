@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/assets/(img|inspiracion|memes)/(.*)",
+      "source": "/assets/(img|inspiracion|memes|epica|peli)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

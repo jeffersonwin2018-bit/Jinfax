@@ -116,7 +116,10 @@ añade su ficha en `laminas.py` y corre `python build.py`.
 - La música de arriba usa el adelanto de 30 s de Spotify (`PREVIEW` en `src/js/island.js`) y el ritmo real de la canción mueve la lluvia de código y el tambor.
 
 ## Intro, quiz y homenaje
-- Entrada: sale una vez por sesión. Claude y Codex saludan, cuentan la historia del Simio y el Ángel y dan a elegir píldora (roja = con música y efectos; azul = en silencio). El texto está en `GUION` y `CITA`, en `src/js/intro.js`; las escenas 3D, en `src/js/cine.js`; el marcado, en `layout()` de `build.py`. «Ver la historia otra vez», en Inicio, la repite.
+- Entrada: sale una vez por sesión y es una película. Claude y Codex saludan con su propia voz; luego corre la historia narrada (la cita de Nietzsche, el Simio, el Ángel y el santuario) y al final se elige píldora (roja = con música y efectos; azul = en silencio). «Ver la historia otra vez», en Inicio, la repite.
+- Sonido de la entrada: arranca encendido y se apaga con el botón de arriba. Si el navegador no deja sonar nada antes del primer toque (pasa mucho en celular), el botón dice «Toca y suena» y el sonido entra solo con el primer toque o tecla.
+- Archivos de la entrada: `sitio/assets/peli/` (`intro-h.mp4` para pantallas anchas, `intro-v.mp4` para celular, y los saludos en mp3). Los subtítulos y su segundo exacto están en `SALUDO` e `HISTORIA`, en `src/js/intro.js`; el saludo y las píldoras en 3D, en `src/js/cine.js`; el marcado, en `layout()` de `build.py`. Si reemplazas un video, sube el número de `?v=` en `intro.js`.
+- Para rehacer la película: el texto hablado está en `tools/guion_intro.json`, las voces salen de `tools/voces_intro.py` (Kokoro, en tu equipo), la música y la mezcla de `tools/banda_intro.py`, y las escenas 3D y el montaje de `tools/peli/`.
 - Pinturas y mascotas de la entrada: `sitio/assets/epica/`, generadas con `tools/arte_epica.py` a partir de las imágenes originales.
 - Escenas en 3D: portada (`src/js/hero3d.js`), revólver (`src/js/revolver3d.js`) y efecto de los cuadros (`src/js/cuadro3d.js`), con three.js. Si el equipo no puede con 3D, quedan las imágenes y el revólver dibujado.
 - Mascotas Claude y Codex: armado en `mascotas.py`, conducta y frases en `src/js/mascotas.js`. Cada visita puede apagarlas desde el menú.
