@@ -1,4 +1,4 @@
-// HOME: portada (escenas + lluvia de código + tambor de redes), índice, teaser de música, mapa y reloj.
+// HOME: portada (el Caminante), ruleta de redes, índice, teaser de música, mapa y reloj.
 import { getPosts, postHTML, bindCarousels } from '../posts.js';
 import { $, $$, reduced, finePointer, lerp, buzz, session } from '../util.js';
 import { onFrame } from '../loop.js';
@@ -14,7 +14,7 @@ export function init(root) {
   const on = (el, ev, fn, opt) => { el.addEventListener(ev, fn, opt); off.push(() => el.removeEventListener(ev, fn, opt)); };
   session.set('jx-boot', '1');
 
-  /* ---------- Portada: escenas, frases, lluvia de código y tambor de redes ---------- */
+  /* ---------- Portada (el Caminante) y ruleta de redes ---------- */
   off.push(initHero(root));
   bindRevolver(root);
   off.push(initFiesta(root));

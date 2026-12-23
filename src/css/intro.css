@@ -52,12 +52,17 @@ html.con-intro .cursor { display: none; }
 .intro.es-fin .intro__marca span { text-shadow: none; animation-name: marca-sube; }
 @keyframes marca-sube { 0% { opacity: 0; transform: translateY(30%) scale(1.25); filter: blur(12px); } 100% { opacity: 1; transform: none; } }
 
-/* ---------- Letras que aparecen con la voz ---------- */
-.intro s { text-decoration: none; opacity: 0; }
-.intro s.on { opacity: 1; transition: opacity .28s; }
-.intro s.oro { color: #FFD36E; font-weight: 600; text-shadow: 0 0 18px rgba(255,196,80,.55); }
-.intro s.ceniza { color: #D3695C; font-weight: 600; }
-.intro span:has(> s) { white-space: nowrap; }
+/* ---------- Subtítulos: la frase entera, con una sola entrada suave ---------- */
+.intro .oro { color: #FFD36E; font-weight: 600; }
+.intro .ceniza { color: #E98475; font-weight: 600; }
+.dlg__txt.entra { animation: dlg-entra .45s ease-out; }
+@keyframes dlg-entra { from { opacity: 0; } }
+/* capas propias: el texto y el botón se dibujan siempre por encima del video, también en celulares */
+.dlg, .intro__iniciar, .intro__cab { transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.intro__peli { transform: translateZ(0); }
+.intro__final { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; } .es-quieta .intro__final { visibility: visible; } .es-quieta .intro__peli { visibility: hidden !important; }
+.intro__espera { position: absolute; z-index: 7; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 3px solid rgba(255,255,255,.22); border-top-color: #FFD36E; opacity: 0; visibility: hidden; transition: opacity .3s; } .es-espera .intro__espera { opacity: 1; visibility: visible; animation: gira-espera 1s linear infinite; }
+@keyframes gira-espera { to { transform: rotate(360deg); } }
 
 /* ---------- Actores ---------- */
 .intro__actores { position: absolute; z-index: 5; inset: 0; pointer-events: none; transition: opacity .7s; }
@@ -91,8 +96,8 @@ html.con-intro .cursor { display: none; }
 /* ---------- Iniciar partida: hielo con brillo que lo cruza ---------- */
 .intro__iniciar { position: absolute; z-index: 8; left: 50%; bottom: calc(15svh + var(--safe-b)); transform: translate(-50%, 24px) scale(.9); opacity: 0; visibility: hidden; overflow: hidden; height: 64px; padding: 0 38px; border-radius: 6px; white-space: nowrap;
   font: 700 21px var(--display); color: #062038; background: linear-gradient(180deg, #fff, #CBEBFF 45%, #6FBBF5 52%, #D7F1FF); box-shadow: 0 0 0 3px rgba(255,255,255,.35), 0 0 50px rgba(120,200,255,.65), inset 0 -6px 14px rgba(20,90,170,.35); transition: opacity .5s, transform .6s var(--ease), box-shadow .3s; }
-.intro__iniciar::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); transform: skewX(-20deg); animation: hielo-cruza 2.4s ease-in-out infinite; }
-@keyframes hielo-cruza { 0%, 35% { left: -45%; } 80%, 100% { left: 125%; } }
+.intro__iniciar::after { content: ""; position: absolute; inset: -20% auto -20% 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); transform: translateX(-140%) skewX(-20deg); animation: hielo-cruza 2.4s ease-in-out infinite; }
+@keyframes hielo-cruza { 0%, 35% { transform: translateX(-140%) skewX(-20deg); } 80%, 100% { transform: translateX(380%) skewX(-20deg); } }
 .intro.es-fin .intro__iniciar { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .intro__iniciar:hover, .intro__iniciar:focus-visible { transform: translate(-50%, 0) scale(1.05) !important; box-shadow: 0 0 0 4px #fff, 0 0 90px rgba(150,215,255,.95), inset 0 -6px 14px rgba(20,90,170,.35); }
 

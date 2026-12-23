@@ -44,13 +44,13 @@ def layout(slug, body, title, desc, page):
     nav = ''.join(f'<a href="{h}" style="--i:{k}"{cur if h == path else ""}><small>{n}</small><span>{t}</span><em>{d}</em></a>' for k, (h, n, t, d) in enumerate(NAV))
     tabs = ''.join(f'<a href="{h}"{cur if h == path else ""}><svg><use href="#i-{i}"/></svg><span>{t}</span></a>' for h, i, t in TABS)
     foot_nav = ''.join(f'<a href="{h}">{t}</a>' for h, _, t, _ in NAV)
-    preload = ('<link rel="preload" as="image" type="image/webp" href="/assets/img/hero-dark-720.webp" '
-               'imagesrcset="/assets/img/hero-dark-480.webp 480w, /assets/img/hero-dark-720.webp 720w, /assets/img/hero-dark-1080.webp 1080w" imagesizes="(min-width: 900px) 64vw, 100vw">') if page == 'home' else ''
+    preload = ('<link rel="preload" as="image" type="image/webp" href="/assets/hero/nubes-h.webp" media="(min-aspect-ratio: 1/1)">'
+               '<link rel="preload" as="image" type="image/webp" href="/assets/hero/nubes-v.webp" media="(max-aspect-ratio: 999/1000)">') if page == 'home' else ''
     return f'''<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script>try{{var h=document.documentElement,d=new Date(Date.now()-18e6),m=d.getUTCMonth(),q=/[?&]fiesta=([01])/.exec(location.search);if(q?q[1]==='1':m===11||(m===0&&d.getUTCDate()<7))h.classList.add('fiesta');if(sessionStorage.getItem('jx-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('sin-intro');else h.classList.add('con-intro')}}catch(e){{document.documentElement.classList.add('sin-intro')}}</script>
+<script>try{{var h=document.documentElement,d=new Date(Date.now()-18e6),m=d.getUTCMonth(),q=/[?&]fiesta=([01])/.exec(location.search);if(q?q[1]==='1':m===11||(m===0&&d.getUTCDate()<7))h.classList.add('fiesta');if(sessionStorage.getItem('jx-intro')==='1'||location.hash==='#mj'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('sin-intro');else h.classList.add('con-intro')}}catch(e){{document.documentElement.classList.add('sin-intro')}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -74,6 +74,8 @@ def layout(slug, body, title, desc, page):
   <div class="intro__respaldo" aria-hidden="true"></div>
   <canvas class="intro__cine" aria-hidden="true"></canvas>
   <video class="intro__peli" data-intro-peli playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+  <img class="intro__final" data-intro-final alt="">
+  <i class="intro__espera" aria-hidden="true"></i>
   <div class="intro__sombra" aria-hidden="true"></div>
   <i class="intro__franja" aria-hidden="true"></i><i class="intro__franja" aria-hidden="true"></i>
   <div class="intro__cab"><button class="intro__op" type="button" data-intro-son aria-pressed="true">Sonido: sí</button><button class="intro__op" type="button" data-intro-saltar>Saltar historia</button></div>
@@ -284,5 +286,13 @@ if __name__ == '__main__':
     ah = hashlib.sha1(open(os.path.join(ROOT, 'sitio/assets/js/admin.js'), 'rb').read() + open(os.path.join(ROOT, 'sitio/assets/css/admin.css'), 'rb').read()).hexdigest()[:8]
     os.makedirs(os.path.join(OUT, 'admin'), exist_ok=True)
     open(os.path.join(OUT, 'admin', 'index.html'), 'w', encoding='utf-8').write(read('admin.html').replace('{VERSION}', ah).replace('<!--SPRITE-->', read('partials/sprite.svg')))
+    # /mj/: enlace corto para compartir el homenaje, con su propia vista previa; lleva directo a la sección
+    os.makedirs(os.path.join(OUT, 'mj'), exist_ok=True); tmj, dmj = 'Michael Jackson, el Rey del Pop — JinfaX', 'Una mirada, su nombre en oro y lo que significa para mí. Mi homenaje a Michael Jackson.'
+    open(os.path.join(OUT, 'mj', 'index.html'), 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{tmj}</title><meta name="description" content="{dmj}">
+<link rel="canonical" href="{SITE}/musica/"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}/mj/"><meta property="og:title" content="{tmj}"><meta property="og:description" content="{dmj}">
+<meta property="og:image" content="{SITE}/assets/mj/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=/musica/#mj"><script>location.replace('/musica/#mj')</script><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#050304;color:#E9BE63;font:600 18px system-ui}}a{{color:inherit}}</style></head>
+<body><a href="/musica/#mj">Ver el homenaje a Michael Jackson</a></body></html>''')
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(layout('404', nf, 'Página no encontrada — JinfaX', 'Esta página no existe.', 'notfound'))
     print('OK · versión', VERSION)

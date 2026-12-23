@@ -1,32 +1,26 @@
-<section class="hx" id="inicio" aria-label="Portada">
-  <div class="hx__slides">
-    <figure class="hx__slide is-on" data-frase="Lo que no me mata me hace más fuerte." data-autor="Nietzsche" style="--pos:50% 30%"><img src="/assets/img/hero-dark-1080.webp" fetchpriority="high" srcset="/assets/img/hero-dark-720.webp 720w, /assets/img/hero-dark-1080.webp 1080w" sizes="100vw" alt="JinfaX de espaldas frente al escenario de un festival" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="El hombre es algo que debe ser superado." data-autor="Nietzsche" style="--pos:34% 34%"><img data-src="/assets/epica/angel.webp" alt="El ángel caído, de Alexandre Cabanel" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Si miras largo tiempo al abismo, el abismo también mira dentro de ti." data-autor="Nietzsche" style="--pos:50% 30%"><img data-src="/assets/universo/caminante-niebla.webp" alt="Caminante sobre un mar de niebla" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Hay que llevar caos dentro para dar a luz una estrella danzante." data-autor="Nietzsche" style="--pos:50% 35%"><img data-src="/assets/inspiracion/neon.webp" alt="Retrato a contraluz con luces de neón" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Todo lo que es profundo ama la máscara." data-autor="Nietzsche" style="--pos:72% 50%"><img data-src="/assets/epica/simio.webp" alt="Nabucodonosor, de William Blake" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Sin música, la vida sería un error." data-autor="Nietzsche" style="--pos:50% 40%"><img data-src="/assets/inspiracion/escenario.webp" alt="Escenario de concierto" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Quien tiene un porqué para vivir soporta casi cualquier cómo." data-autor="Nietzsche" style="--pos:50% 40%"><img data-src="/assets/universo/la-partida.webp" alt="Un hombre frente a una partida de ajedrez" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Llega a ser el que eres." data-autor="Píndaro" style="--pos:50% 30%"><img data-src="/assets/inspiracion/noir.webp" alt="Retrato en blanco y negro" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Los detalles no son los detalles: son el diseño." data-autor="Charles Eames" style="--pos:50% 40%"><img data-src="/assets/inspiracion/cobre-detalle.webp" alt="Detalle de tatuaje en tono cobre" decoding="async"></figure>
-    <figure class="hx__slide" data-frase="Backstage, no en el escritorio." data-autor="JinfaX" style="--pos:50% 50%"><img data-src="/assets/universo/figura-de-luz.webp" alt="Una figura de luz en la oscuridad" decoding="async"></figure>
+<section class="hx" id="inicio" data-h="nubes" aria-label="Portada">
+  <h1 class="sr-only">JinfaX: música, filosofía y arte</h1>
+  <div class="hx__escena">
+    <picture class="hx__fondo is-on" data-h="nubes" data-obra="El caminante sobre el mar de nubes. Caspar David Friedrich, 1818"><source media="(min-aspect-ratio: 1/1)" srcset="/assets/hero/nubes-h.webp"><img src="/assets/hero/nubes-v.webp" alt="" fetchpriority="high" decoding="async"></picture>
+    <picture class="hx__fondo" data-h="ola" data-obra="La novena ola. Iván Aivazovski, 1850"><source media="(min-aspect-ratio: 1/1)" data-srcset="/assets/hero/ola-h.webp"><img data-src="/assets/hero/ola-v.webp" alt="" decoding="async"></picture>
+    <picture class="hx__fondo" data-h="noche" data-obra="Noche estrellada sobre el Ródano. Vincent van Gogh, 1888"><source media="(min-aspect-ratio: 1/1)" data-srcset="/assets/hero/noche-h.webp"><img data-src="/assets/hero/noche-v.webp" alt="" decoding="async"></picture>
+    <picture class="hx__fondo" data-h="angel" data-obra="El ángel caído. Alexandre Cabanel, 1847"><source media="(min-aspect-ratio: 1/1)" data-srcset="/assets/hero/angel-h.webp"><img data-src="/assets/hero/angel-v.webp" alt="" decoding="async"></picture>
+    <div class="hx__velo" aria-hidden="true"></div>
+    <canvas class="hx__niebla" aria-hidden="true"></canvas>
+    <picture class="hx__hombre"><source media="(min-aspect-ratio: 1/1)" data-nieve="/assets/hero/caminante-nieve-h.webp" data-seco="/assets/hero/caminante-h.webp"><img data-nieve="/assets/hero/caminante-nieve-v.webp" data-seco="/assets/hero/caminante-v.webp" alt="Un hombre de espaldas, de pie sobre una roca, contempla el horizonte. Pintura de Caspar David Friedrich" decoding="async"></picture>
   </div>
-  <canvas class="hx__gl" aria-hidden="true"></canvas>
-  <canvas class="hx__matrix" aria-hidden="true"></canvas>
-  <div class="hx__velo" aria-hidden="true"></div>
-  <div class="hx__marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hx__body">
-    <div class="hx__texto">
-      <span class="hx__eyebrow"><b>JinfaX</b> · escena <b data-hx-n>01</b>/10</span>
-      <h1 class="sr-only">JinfaX — música, filosofía y redes</h1>
-      <p class="hx__frase" data-hx-frase aria-live="polite">Lo que no me mata me hace más fuerte.</p>
-      <p class="hx__autor" data-hx-autor>— Nietzsche</p>
-      <div class="hx__barras" role="tablist" aria-label="Escenas"><button class="hx__barra is-on" type="button" role="tab" aria-selected="true" aria-label="Escena 1: festival"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 2: ángel"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 3: niebla"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 4: neón"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 5: simio"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 6: escenario"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 7: ajedrez"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 8: noir"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 9: cobre"><i></i></button><button class="hx__barra" type="button" role="tab" aria-selected="false" aria-label="Escena 10: luz"><i></i></button></div>
-    </div>
-    <!--REVOLVER-->
+  <div class="hx__pie" aria-hidden="true"></div>
+  <div class="hx__arbol hx__arbol--i" data-hx-fiesta data-arbol aria-hidden="true"><img src="/assets/hero/abeto.webp" alt="" decoding="async"><img src="/assets/hero/abeto-luz1.webp" alt="" decoding="async"><img src="/assets/hero/abeto-luz2.webp" alt="" decoding="async"></div>
+  <div class="hx__arbol hx__arbol--d" data-hx-fiesta data-arbol aria-hidden="true"><img src="/assets/hero/abeto.webp" alt="" decoding="async"><img src="/assets/hero/abeto-luz1.webp" alt="" decoding="async"><img src="/assets/hero/abeto-luz2.webp" alt="" decoding="async"></div>
+  <div class="hx__cita"><p class="hx__frase" data-hx-frase>Lo que no me mata me hace más fuerte.</p><p class="hx__autor" data-hx-autor>Nietzsche</p></div>
+  <div class="hx__abajo">
+    <p class="hx__obra" data-hx-obra aria-live="polite"></p>
+    <button class="hx__cambiar" type="button" data-hx-cambiar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 18h19M5 14.500l4.500-6 3.200 4 2.300-2.700 4 4.700"/><circle cx="17" cy="6" r="1.800"/></svg>Cambiar horizonte</button>
   </div>
-  <a class="hx__scroll" href="#index" aria-label="Bajar"><span>Explorar</span><i></i></a>
+  <script type="application/json" data-hx-frases>[["Lo que no me mata me hace más fuerte.", "Nietzsche"], ["Si miras largo tiempo al abismo, el abismo también mira dentro de ti.", "Nietzsche"], ["El hombre es algo que debe ser superado.", "Nietzsche"], ["Hay que llevar caos dentro para dar a luz una estrella danzante.", "Nietzsche"], ["Llega a ser el que eres.", "Píndaro"], ["Sin música, la vida sería un error.", "Nietzsche"], ["Todo lo que es profundo ama la máscara.", "Nietzsche"], ["Quien tiene un porqué para vivir soporta casi cualquier cómo.", "Nietzsche"], ["Los detalles no son los detalles: son el diseño.", "Charles Eames"]]</script>
 </section>
+
+<!--REVOLVER-->
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">

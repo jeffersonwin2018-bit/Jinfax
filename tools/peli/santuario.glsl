@@ -1,4 +1,4 @@
-// Santuario: puerta colosal, izquierda fuego / derecha hielo; se abre y deja salir la luz. Un hombre diminuto delante.
+// Santuario (T0 = figura del Ángel, asomada detrás de la puerta): puerta colosal, izquierda fuego / derecha hielo; se abre y deja salir la luz. Un hombre diminuto delante.
 uniform float P0;
 float abre(){return smoothstep(.8,D*.78,T);}
 float cx(vec3 p){return 0.;}
@@ -21,7 +21,7 @@ vec2 mapa(vec3 p){vec2 o=vec2(p.y-.25*fb2(p.xz*.35)*smoothstep(1.5,7.,abs(p.x)),
 void main(){vec2 q=(gl_FragCoord.xy+J)/R,uv=(gl_FragCoord.xy+J-.5*R)/R.y;float por=step(R.x,R.y);float k=T/D;
  vec3 ro_=vec3(0,2.1+1.1*k,-17.+4.2*k);if(por>.5)ro_.z-=9.;vec3 f=normalize(vec3(0,8.3-1.*k-por*.6,10.)-ro_),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);vec3 rd=normalize(uv.x*r+uv.y*u+1.02*f);
  float A=abre(),bri=.18+1.25*A;float t=.3;vec2 m;bool hit=false;for(int i=0;i<170;i++){m=mapa(ro_+rd*t);if(m.x<.0009*t){hit=true;break;}t+=m.x*.85;if(t>75.)break;}
- float tr=.5+.5*fb2(uv*3.+vec2(0,-T*.2));vec3 fon=mix(vec3(1.,.6,.24),vec3(1.,.9,.7),smoothstep(.5,.05,length((uv-vec2(0,.05))*vec2(1.6,1.))))*bri*(.75+1.*fb2(uv*vec2(5.,3.)+vec2(0,-T*.25)));{vec3 pl=ro_+rd*((26.-ro_.z)/max(rd.z,.05));vec2 w=vec2(pl.x/44.+.475,(pl.y-11.2)/24.75+.64);vec4 an=(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.)?textureLod(T0,w,1.):vec4(0);vec3 ac=pow(an.rgb,vec3(1.7))*vec3(1.,.72,.4);float bo=sat(an.a-textureLod(T0,w+vec2(0,.006),2.).a);fon=mix(fon,ac*bri*.62+vec3(1.,.8,.5)*bo*bri,an.a*.93*smoothstep(.25,.75,A));}vec3 cie=mix(vec3(.12,.045,.02),vec3(.02,.05,.12),smoothstep(-.5,.5,uv.x))*(.5+fb2(uv*2.5+T*.04));
+ float tr=.5+.5*fb2(uv*3.+vec2(0,-T*.2));vec3 fon=mix(vec3(1.,.6,.24),vec3(1.,.9,.7),smoothstep(.5,.05,length((uv-vec2(0,.05))*vec2(1.6,1.))))*bri*(.75+1.*fb2(uv*vec2(5.,3.)+vec2(0,-T*.25)));{vec3 pl=ro_+rd*((26.-ro_.z)/max(rd.z,.05));float hx=pl.x/47.+.352,hy=.300-(pl.y-14.6-.25*sin(T*.5))/32.1;vec2 w=vec2(hx,1.-hy);vec4 an=(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.)?textureLod(T0,w,.6):vec4(0);float nb=fb2(vec2(hx*7.-T*.05,hy*9.+T*.03));an.a*=smoothstep(.58,.44,hy+(nb-.5)*.16);vec3 ac=pow(an.rgb,vec3(1.75))*vec3(1.08,.80,.50);float bo=sat(an.a-textureLod(T0,w+vec2(.004,.010),1.5).a);fon=mix(fon,ac*bri*.86+vec3(1.,.8,.5)*bo*bri*.8,an.a*.95*smoothstep(.18,.62,A));}vec3 cie=mix(vec3(.12,.045,.02),vec3(.02,.05,.12),smoothstep(-.5,.5,uv.x))*(.5+fb2(uv*2.5+T*.04));
  vec3 c=fon;bool dentro=false;if(hit){vec3 p=ro_+rd*t;vec2 h=vec2(.0015,-.0015)*max(1.,t*.25);vec3 n=normalize(h.xyy*mapa(p+h.xyy).x+h.yyx*mapa(p+h.yyx).x+h.yxy*mapa(p+h.yxy).x+h.xxx*mapa(p+h.xxx).x);
   float ao=1.;{float o=0.,w=1.;for(int i=1;i<5;i++){float e=.32*float(i);o+=(e-mapa(p+n*e).x)*w;w*=.6;}ao=sat(1.-.62*o);}
   float L=smoothstep(.6,-.6,p.x);vec3 lu=vec3(0,6.5,11.)-p;float dl=length(lu);lu/=dl;vec3 lf=vec3(-9,3.,-1)-p,lh=vec3(9,7.,-2)-p;float df=length(lf),dh=length(lh);lf/=df;lh/=dh;float fl=.86+.14*sin(T*9.)*sin(T*5.3);

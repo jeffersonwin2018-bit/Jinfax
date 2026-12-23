@@ -108,19 +108,17 @@ else {
 
   /* ---------- Diálogo ---------- */
   const escapar = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const componer = (t) => { // cada letra es un span; las palabras no se parten
-    let clase = '', n = 0;
-    return t.split(' ').map((p) => { let out = ''; for (const ch of p) { if (ch === '*') clase = clase ? '' : 'oro'; else if (ch === '_') clase = clase ? '' : 'ceniza'; else out += `<s${clase ? ` class="${clase}"` : ''} data-n="${n++}">${escapar(ch)}</s>`; } return `<span>${out}</span>`; }).join(' ');
-  };
-  let i = -1, letras = [], hechas = 0, hablando = null, t0L = 0, linea = null, reloj = 0, sinPeli = false, quieto = 0, antes = -1;
+  // La frase entra entera y se queda hasta la siguiente: nada de letras sueltas (en celular se perdían sobre el video)
+  const componer = (t) => escapar(t).replace(/\*([^*]+)\*/g, '<b class="oro">$1</b>').replace(/_([^_]+)_/g, '<b class="ceniza">$1</b>');
+  let i = -1, hablando = null, t0L = 0, linea = null, reloj = 0, sinPeli = false, quieto = 0, antes = -1;
   const callar = () => { if (hablando) { hablando.el.classList.remove('is-habla'); hablando = null; } };
-  const poner = (l) => { // escribe una frase; las letras aparecen al ritmo de la voz
-    callar(); linea = l; dlg.classList.remove('is-lista'); dlg.dataset.q = l.q; quien.textContent = NOMBRES[l.q]; txt.innerHTML = componer(l.t); voz.textContent = l.t.replace(/[*_]/g, '');
-    letras = [...txt.querySelectorAll('s')]; hechas = 0; t0L = performance.now();
+  const poner = (l) => {
+    callar(); linea = l; dlg.classList.remove('is-lista'); dlg.dataset.q = l.q; quien.textContent = NOMBRES[l.q]; txt.innerHTML = componer(l.t); txt.classList.remove('entra'); void txt.offsetWidth; txt.classList.add('entra'); voz.textContent = l.t.replace(/[*_]/g, '');
+    t0L = performance.now();
     const a = actores[l.q]; if (a) { hablando = a; a.el.classList.add('is-habla'); if (l.g) gesto(a, l.g, 2300); else saltarA(a, 420); }
     if (l.e) { escena = l.e; intro.dataset.escena = l.e; if (sinPeli) cine?.escena(l.e); } // el respaldo sin video cambia de cuadro
   };
-  const letrear = (seg) => { const n = Math.min(letras.length, Math.ceil(letras.length * Math.max(0, seg) / (linea.d * 0.93))); while (hechas < n) letras[hechas++].classList.add('on'); if (seg > linea.d) callar(); };
+  const alHablar = (seg) => { if (seg > linea.d) callar(); };
 
   /* ---------- Sonido: encendido desde el inicio ---------- */
   const buf = {}; let fuente = null, volumen = null;
@@ -132,8 +130,8 @@ else {
   // Los navegadores suelen exigir un gesto antes de sonar: el primer toque, clic o tecla en cualquier parte lo destraba
   const destrabar = () => {
     if (!trabado || !sonido || salida) return false; trabado = false; letrero(); const a = contexto(); a?.resume();
-    if (acto === 'peli') { mudo(false); peli.play().catch(() => {}); }
-    else if (acto === 'saludo') { mudo(false); peli.play().then(() => { if (acto === 'saludo') { peli.pause(); peli.currentTime = 0; } }).catch(() => {}); // iOS pide que el video también nazca de un gesto
+    if (acto === 'peli') { mudo(false); if (!sinPeli && !acabo) peli.play().catch(() => {}); }
+    else if (acto === 'saludo') { mudo(false); if (!sinPeli) peli.play().then(() => { if (acto === 'saludo') { peli.pause(); peli.currentTime = 0; } }).catch(() => {}); // iOS pide que el video también nazca de un gesto
       ambiente(true); const l = linea; if (l) { setTimeout(() => { if (linea === l && acto === 'saludo') { poner(l); decir(l); } }, 60); } }
     return true;
   };
@@ -149,31 +147,39 @@ else {
 
   /* ---------- Película ---------- */
   const aPeli = () => {
-    acto = 'peli'; i = -1; linea = null; letras = []; hechas = 0; callar(); intro.dataset.acto = acto; dlg.classList.add('is-vacio'); dlg.dataset.q = 'nietzsche'; quien.textContent = ''; txt.textContent = ''; ambiente(false); try { fuente?.stop(); } catch { /* ya paró */ } piso();
+    acto = 'peli'; i = -1; linea = null; callar(); intro.dataset.acto = acto; dlg.classList.add('is-vacio'); dlg.dataset.q = 'nietzsche'; quien.textContent = ''; txt.textContent = ''; ambiente(false); try { fuente?.stop(); } catch { /* ya paró */ } piso();
     mudo(!sonido || trabado); peli.currentTime = 0;
     peli.play().catch((e) => { if (e.name !== 'NotAllowedError') return; trabado = sonido; mudo(true); letrero(); peli.play().catch(caer); });
   };
   const ahora = () => (sinPeli ? reloj : peli.currentTime);
-  const correr = (dt) => {
-    if (sinPeli) reloj += dt; const t = ahora(); if (!sinPeli && !document.hidden && t < FIN) { quieto = t === antes ? quieto + dt : 0; antes = t; if (quieto > 8) caer(); } let k = -1; while (k + 1 < HISTORIA.length && HISTORIA[k + 1].a <= t) k++;
-    if (k !== i) { i = k; if (k >= 0) { dlg.classList.remove('is-vacio'); poner(HISTORIA[k]); } }
-    if (linea) { letrear(t - linea.a); dlg.classList.toggle('is-vacio', t > linea.a + linea.d + 0.7); }
-    if (t > FIN && !intro.classList.contains('es-fin')) { callar(); intro.classList.add('es-fin'); lista.forEach((a) => gesto(a, 'is-baila', 2000)); iniciar.focus({ preventScroll: true }); }
+  // Al llegar al final ya no se vuelve atrás: el botón se queda pase lo que pase con el video
+  let acabo = false;
+  const acabar = () => {
+    if (acabo || acto !== 'peli') return; acabo = true; callar(); esperar(false); intro.classList.add('es-fin'); lista.forEach((a) => gesto(a, 'is-baila', 2000)); iniciar.focus({ preventScroll: true });
   };
-  const saltarFrase = () => { const n = HISTORIA[i + 1]; if (!n) return; if (sinPeli) reloj = n.a; else peli.currentTime = n.a - 0.05; };
+  const esperar = (si) => intro.classList.toggle('es-espera', si);
+  peli.addEventListener('ended', () => { acabar(); intro.classList.add('es-quieta'); }); // queda la última imagen, sin video debajo
+  const correr = (dt) => {
+    if (acabo) return;
+    if (sinPeli) reloj += dt; const t = ahora(); if (!sinPeli && !document.hidden && t < FIN) { quieto = t === antes ? quieto + dt : 0; antes = t; esperar(quieto > 0.9); if (quieto > 8) caer(); } let k = -1; while (k + 1 < HISTORIA.length && HISTORIA[k + 1].a <= t) k++;
+    if (k !== i) { i = k; if (k >= 0) { dlg.classList.remove('is-vacio'); poner(HISTORIA[k]); } }
+    if (linea) { alHablar(t - linea.a); dlg.classList.toggle('is-vacio', !HISTORIA[k + 1] ? t > linea.a + linea.d + 0.8 : HISTORIA[k + 1].a - linea.a - linea.d > 5 && t > linea.a + linea.d + 2.2); } // solo se retira en los silencios largos
+    if (t > FIN) acabar();
+  };
+  const saltarFrase = () => { if (acabo) return; const n = HISTORIA[i + 1]; if (!n) return; if (sinPeli) reloj = n.a; else peli.currentTime = n.a - 0.05; };
   // Sin video, o atascado 8 s por una conexión lenta: la historia sigue con subtítulos sobre las pinturas
-  const caer = () => { if (!vivo || salida || sinPeli) return; reloj = acto === 'peli' ? peli.currentTime || 0 : 0; sinPeli = true; peli.pause(); intro.classList.add('sin-peli'); intro.classList.remove('con-peli'); if (acto === 'peli') cine?.escena(escena); };
+  const caer = () => { if (!vivo || salida || sinPeli) return; reloj = acto === 'peli' ? peli.currentTime || 0 : 0; sinPeli = true; esperar(false); peli.pause(); intro.classList.add('sin-peli'); intro.classList.remove('con-peli'); if (acto === 'peli') cine?.escena(escena); };
   peli.addEventListener('error', caer);
 
   const hablar = (dt) => {
     if (acto === 'peli') { correr(dt); return; }
-    if (acto !== 'saludo' || !linea) return; const s = (performance.now() - t0L) / 1000; letrear(s); if (s > linea.d + 0.35) { if (!dlg.classList.contains('is-lista')) dlg.classList.add('is-lista'); if (s > linea.d + 0.6) siguiente(); }
+    if (acto !== 'saludo' || !linea) return; const s = (performance.now() - t0L) / 1000; alHablar(s); if (s > linea.d + 0.35) { if (!dlg.classList.contains('is-lista')) dlg.classList.add('is-lista'); if (s > linea.d + 0.6) siguiente(); }
   };
   const avanzar = () => { if (salida || i < 0) return; if (acto === 'saludo') siguiente(); else if (acto === 'peli') saltarFrase(); };
 
   /* ---------- Píldoras ---------- */
   const aPildoras = () => {
-    if (acto === 'pildoras') return; callar(); try { fuente?.stop(); } catch { /* ya paró */ } peli.pause(); acto = 'pildoras'; intro.dataset.acto = acto; intro.classList.remove('es-fin'); cine?.escena('pildoras'); sonar('latigo');
+    if (acto === 'pildoras') return; callar(); try { fuente?.stop(); } catch { /* ya paró */ } peli.pause(); acto = 'pildoras'; intro.dataset.acto = acto; intro.classList.remove('es-fin', 'es-quieta'); cine?.escena('pildoras'); sonar('latigo');
     lista.forEach((a) => { gesto(a, ''); saltarA(a, 640); }); piso(); ambiente(false); setTimeout(() => pildoras[0].focus({ preventScroll: true }), 900);
   };
   const entrar = (b, conMusica) => {
@@ -197,10 +203,8 @@ else {
     cine?.mirar(e.clientX, e.clientY);
     lista.forEach((a) => { const dx = e.clientX - a.x, dy = e.clientY - (innerHeight - suelo - ancho * 0.4), d = Math.max(60, Math.hypot(dx, dy)); a.ojos.style.setProperty('--mx', `${(dx / d * ancho * 0.022).toFixed(1)}px`); a.ojos.style.setProperty('--my', `${(dy / d * ancho * 0.018).toFixed(1)}px`); });
   }, { passive: true });
-  // el primer gesto destraba el sonido; después, tocar solo adelanta el saludo (la película no se salta por accidente)
-  ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, (e) => { if (vivo && trabado && navigator.userActivation?.isActive !== false && !e.target.closest?.('[data-intro-son]')) { if (destrabar()) recien = performance.now(); } }, true));
-  let recien = 0;
-  intro.addEventListener('click', (e) => { if (!e.target.closest('button') && acto === 'saludo' && performance.now() - recien > 700) avanzar(); });
+  // el primer gesto destraba el sonido; tocar la pantalla nunca salta frases (para eso está la flecha)
+  ['pointerdown', 'pointerup', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, (e) => { if (vivo && trabado && navigator.userActivation?.isActive !== false && !e.target.closest?.('[data-intro-son]')) destrabar(); }, true));
   $('[data-intro-sig]').addEventListener('click', avanzar);
   iniciar.addEventListener('click', () => { buzz([10, 30, 20]); aPildoras(); }); saltar.addEventListener('click', aPildoras);
   bSon.addEventListener('click', () => {
@@ -215,9 +219,10 @@ else {
   addEventListener('keydown', tecla);
   const medir = () => { cine?.medir(); piso(); }; addEventListener('resize', medir);
 
-  peli.src = `${PELI}intro-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.mp4?v=1`; peli.addEventListener('playing', () => intro.classList.add('con-peli'));
+  peli.addEventListener('playing', () => { const f = $('[data-intro-final]'); if (acto === 'peli' && !f.src) f.src = `${PELI}final-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.webp`; });
+  peli.src = `${PELI}intro-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.mp4?v=2`; peli.addEventListener('playing', () => intro.classList.add('con-peli'));
   session.set('jx-son', '1'); piso(); suelo = metaSuelo; letrero(); voces(); contexto()?.addEventListener('statechange', () => { if (vivo && trabado && suena() && acto === 'saludo') { probar(); if (linea) decir(linea, (performance.now() - t0L) / 1000); } }); setTimeout(() => { if (vivo && !salida) probar(); }, 450);
-  document.addEventListener('visibilitychange', () => { if (!vivo || acto !== 'peli' || sinPeli) return; if (document.hidden) peli.pause(); else peli.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!vivo || acto !== 'peli' || sinPeli || acabo) return; if (document.hidden) peli.pause(); else peli.play().catch(() => {}); });
   let prev = performance.now(), t0 = prev;
   const frame = (t) => {
     if (!vivo) return; requestAnimationFrame(frame);

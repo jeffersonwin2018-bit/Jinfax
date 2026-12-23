@@ -1,6 +1,6 @@
 // Pintura viva en WebGL: un cuadro a pantalla completa con relieve (se mueve con el mouse o el dedo),
 // fundidos que «queman» en oro y escarcha en los bordes que se derrite donde tocas.
-// La usan la entrada (cine.js) y la portada (hero3d.js).
+// La usan la entrada (cine.js) y la portada (antes, hero3d.js).
 import { CanvasTexture, DataTexture, LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, RGBAFormat, RepeatWrapping, Scene, ShaderMaterial, Texture, Vector2, Vector4, WebGLRenderer } from 'three';
 
 export function crearRender(cv, { alfa = false, tope = 1.5, suave = alfa } = {}) {

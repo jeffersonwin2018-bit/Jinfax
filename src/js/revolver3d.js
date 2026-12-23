@@ -37,7 +37,12 @@ function culata(id, rgb) {
   return t;
 }
 
-export function crearRevolver(cv, { datos, movil, fiesta }) {
+/* acero cepillado: vetas finas que rompen el reflejo */
+const cepillo = (h) => { const t = new CanvasTexture(lienzo(256, 256, (c) => { c.fillStyle = '#8c8c8c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 130; c.fillStyle = `rgba(${v},${v},${v},.3)`; const l = 12 + Math.random() * 90; if (h) c.fillRect(Math.random() * 256, Math.random() * 256, l, 0.8); else c.fillRect(Math.random() * 256, Math.random() * 256, 0.8, l); } })); t.wrapS = t.wrapT = 1000; t.repeat.set(1.6, 1.6); return t; };
+/* la bala misteriosa de la ruleta */
+const incognita = () => { const t = new CanvasTexture(lienzo(256, 256, (c) => { const g = c.createRadialGradient(100, 90, 10, 128, 128, 128); g.addColorStop(0, '#ffe9b8'); g.addColorStop(0.55, '#d59a45'); g.addColorStop(1, '#8a5a20'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.fillStyle = '#0b0d12'; c.beginPath(); c.arc(128, 128, 90, 0, 7); c.fill(); c.fillStyle = '#ffd98a'; c.font = '700 138px "Space Grotesk", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 128, 137); })); t.colorSpace = SRGBColorSpace; return t; };
+
+export function crearRevolver(cv, { datos, movil, fiesta, alCaer }) {
   const ren = crearRender(cv, { alfa: true, tope: movil ? 2 : 1.75 }); ren.toneMapping = 4; ren.toneMappingExposure = 1.12;
   const sc = new Scene(), cam = new PerspectiveCamera(28, 1.447, 0.1, 60); cam.position.set(0, 0.25, 9.6); cam.lookAt(0, 0, 0);
   /* estudio de fotos para los reflejos */
@@ -46,7 +51,7 @@ export function crearRevolver(cv, { datos, movil, fiesta }) {
   const pm = new PMREMGenerator(ren); sc.environment = pm.fromScene(est, 0.012).texture; pm.dispose();
 
   const M = (c, r, m = 1, o = {}) => new MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
-  const pavon = M('#6d7d93', 0.25), oscuro = M('#46515f', 0.34), niquel = M('#c3ccd6', 0.17), oro = M('#e9ad5c', 0.24), negro = M('#030406', 0.8, 0.2), cobre = M('#cc7a48', 0.28), laton = M('#dca650', 0.25);
+  const pavon = M('#74849a', 0.42, 1, { roughnessMap: cepillo(true) }), oscuro = M('#46515f', 0.34), niquel = M('#cbd4de', 0.3, 1, { roughnessMap: cepillo(false) }), oro = M('#e9ad5c', 0.24), negro = M('#030406', 0.8, 0.2), cobre = M('#cc7a48', 0.28), laton = M('#dca650', 0.25);
   const tMad = new CanvasTexture(nogal()); tMad.colorSpace = SRGBColorSpace; tMad.wrapS = tMad.wrapT = 1000; tMad.repeat.set(0.55, 0.45);
   const madera = new MeshPhysicalMaterial({ map: tMad, roughness: 0.42, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.22 });
   const gun = new Group(), cuerpo = new Group(); gun.add(cuerpo); sc.add(gun); cuerpo.position.set(-0.78, 0.68, 0);
@@ -96,8 +101,9 @@ export function crearRevolver(cv, { datos, movil, fiesta }) {
     const b = new Group(), a = (k * Math.PI) / 3; b.position.set(0, Math.cos(a) * 0.4, Math.sin(a) * 0.4); cil.add(b);
     const v = pon(new CylinderGeometry(0.146, 0.146, 0.9, 30), laton, -0.12, 0, 0, b); v.rotation.z = Math.PI / 2; const r = pon(new CylinderGeometry(0.176, 0.176, 0.05, 36), laton, -0.622, 0, 0, b); r.rotation.z = Math.PI / 2;
     const t = culata(d.icono, d.c), c = pon(new CircleGeometry(0.172, 40), new MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#fff', emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.35 }), -0.649, 0, 0, b); c.rotation.y = -Math.PI / 2;
-    const p = pon(new SphereGeometry(0.128, 24, 16), cobre, 0.44, 0, 0, b); p.scale.x = 1.25; return { b, c };
+    const p = pon(new SphereGeometry(0.128, 24, 16), cobre, 0.44, 0, 0, b); p.scale.x = 1.25; return { b, c, t, y0: b.position.y, z0: b.position.z, libre: null, entra: 1 };
   });
+  let tapa = null;
   /* hielo que cuelga del cañón y foquitos */
   if (fiesta) {
     const hielo = new MeshPhysicalMaterial({ color: '#d9f0ff', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.62, clearcoat: 1, envMapIntensity: 1.8, emissive: '#6fb8ff', emissiveIntensity: 0.12 });
@@ -110,28 +116,46 @@ export function crearRevolver(cv, { datos, movil, fiesta }) {
   const spr = (t, b = AdditiveBlending) => { const s = new Sprite(new SpriteMaterial({ map: t, blending: b, transparent: true, depthWrite: false, opacity: 0 })); sc.add(s); return s; };
   const tB = new CanvasTexture(brillo()), tL = new CanvasTexture(llama()), tH = new CanvasTexture(humoTex()), f1 = spr(tL), f2 = spr(tB), humo = Array.from({ length: 12 }, () => ({ s: spr(tH, 1), t: 9, vx: 0, vy: 0, g: 0 }));
 
-  const boca = new Vector3(), v = new Vector3(), e = { abierto: 0, meta: 0, ang: 0, amart: 0, amartM: 0, retro: 0, vr: 0, fuego: 0, rx: 0, ry: 0, mx: 0, my: 0, casq: 0 };
+  const boca = new Vector3(), v = new Vector3(), e = { abierto: 0, meta: 0, ang: 0, amart: 0, amartM: 0, retro: 0, vr: 0, fuego: 0, rx: 0, ry: 0, mx: 0, my: 0, va: 0, sac: 0, ay: 0, az: 0, ax: 0, es: 1, px: 0, py: 0 };
+  /* hacia dónde apunta: libre · a la visita (de frente) · al rival */
+  const POSE = { libre: [0, 0, 0, movil ? 0.93 : 1, movil ? -0.12 : 0, 0], tu: [-1.02, 0.04, 0.1, 0.92, 0.1, 0.1], rival: movil ? [0.14, 0.5, 0, 0.74, -0.2, 0.1] : [0.16, 0.1, 0, 0.9, -0.4, -0.05] }; let pose = POSE.libre;
   const medir = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   medir(); const ro = new ResizeObserver(medir); ro.observe(cv);
   const S = (x) => x * x * (3 - 2 * x), L = MathUtils.lerp;
   return {
     abrir: (si) => { e.meta = si ? 1 : 0; }, angulo: (g) => { e.ang = (g * Math.PI) / 180; }, amartillar: (si) => { e.amartM = si ? 1 : 0; },
     color: (c) => marca.color.set(`rgb(${c.replace(/\s/g, '')})`), mirar: (x, y) => { e.mx = x; e.my = y; }, perdido: () => ren.getContext().isContextLost(),
-    disparar() { e.amart = 0; e.amartM = 0; e.vr = 9; e.fuego = 1; f1.material.rotation = Math.random() * 6; humo.forEach((h, i) => { h.t = -i * 0.05; h.vx = 0.5 + Math.random() * 1.5; h.vy = 0.3 + Math.random() * 0.7; h.g = Math.random() * 6; }); },
+    apuntar: (q) => { pose = POSE[q] || POSE.libre; },
+    /* las balas salen del tambor por su propio peso; queda la k, sin rostro */
+    vaciar(k) {
+      tapa = tapa || incognita(); let n = 0;
+      balas.forEach((q, i) => { if (i === k) { q.c.material.map = q.c.material.emissiveMap = tapa; return; } sc.attach(q.b); q.libre = { t: -n++ * 0.13, vx: (Math.random() - 0.5) * 2.6, vy: 1.6 + Math.random() * 1.5, vz: 1.9 + Math.random() * 1.6, wx: (Math.random() - 0.5) * 9, wy: (Math.random() - 0.5) * 9, wz: (Math.random() - 0.5) * 12, b: 0 }; });
+    },
+    llenar() { balas.forEach((q, i) => { q.c.material.map = q.c.material.emissiveMap = q.t; if (q.libre) { q.libre = null; cil.add(q.b); q.b.rotation.set(0, 0, 0); q.b.scale.setScalar(1); q.b.visible = true; } q.b.position.set(0, q.y0, q.z0); q.entra = -i * 0.12; }); },
+    disparar() { e.sac = 1; e.amart = 0; e.amartM = 0; e.vr = 9; e.fuego = 1; f1.material.rotation = Math.random() * 6; humo.forEach((h, i) => { h.t = -i * 0.05; h.vx = 0.5 + Math.random() * 1.5; h.vy = 0.3 + Math.random() * 0.7; h.g = Math.random() * 6; }); },
     boca() { const r = cv.getBoundingClientRect(); v.copy(boca).project(cam); return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (0.5 - v.y * 0.5) * r.height }; },
     /* dónde cae cada bala en el lienzo (0..1) y su radio: los botones reales se ponen encima */
     puntos() { return balas.map(({ c }) => { c.getWorldPosition(v); v.project(cam); return [v.x * 0.5 + 0.5, 0.5 - v.y * 0.5]; }); },
-    get quieto() { return e.abierto === e.meta && e.fuego < 0.01 && Math.abs(e.retro) < 0.001; },
+    get quieto() { return Math.abs(e.abierto - e.meta) < 0.002 && Math.abs(e.va) < 0.01 && Math.abs(pose[0] - e.ay) < 0.004 && !balas.some((q) => q.libre?.b < 9 || q.entra < 1) && e.fuego < 0.01 && Math.abs(e.retro) < 0.001; },
     pintar(dt, t) {
-      e.abierto += Math.sign(e.meta - e.abierto) * Math.min(Math.abs(e.meta - e.abierto), dt * 1.55); const o = S(e.abierto), gira = S(Math.min(1, e.abierto * 1.5)), saca = S(Math.max(0, Math.min(1, (e.abierto - 0.18) * 1.5)));
+      e.va += ((e.meta - e.abierto) * 46 - e.va * 9.5) * dt; e.abierto += e.va * dt; const exc = e.abierto - Math.max(0, Math.min(1, e.abierto)), ab = e.abierto - exc, o = S(ab), gira = S(Math.min(1, ab * 1.5)), saca = S(Math.max(0, Math.min(1, (ab - 0.18) * 1.5))) + exc * 0.7;
       e.amart += (e.amartM - e.amart) * Math.min(1, dt * 16); mar.rotation.z = e.amart * 0.62; gat.rotation.z = -e.amart * 0.3 - (e.fuego > 0.4 ? 0.34 : 0);
       e.vr += (-e.retro * 190 - e.vr * 15) * dt; e.retro += e.vr * dt;
       const k = Math.min(1, dt * 5); e.rx += (e.my - e.rx) * k; e.ry += (e.mx - e.ry) * k;
-      cil.rotation.x = e.ang - saca * 1.72; balas.forEach(({ b }) => { b.rotation.x = -e.ang; });
+      cil.rotation.x = e.ang - saca * 1.72; balas.forEach((q) => {
+        const { b, libre: l } = q;
+        if (!l) { b.rotation.x = -e.ang; if (q.entra < 1) { q.entra = Math.min(1, q.entra + dt * 3.4); const f = 1 - Math.max(0, q.entra); b.position.x = -f * f * 1.7; b.visible = q.entra > 0; } return; }
+        if (l.b > 9) return; l.t += dt; if (l.t < 0) return;
+        l.vy -= 10.5 * dt; b.position.x += l.vx * dt; b.position.y += l.vy * dt; b.position.z += l.vz * dt; b.rotation.x += l.wx * dt; b.rotation.y += l.wy * dt; b.rotation.z += l.wz * dt;
+        if (b.position.y < -1.75 && l.vy < 0) { l.b++; b.position.y = -1.75; l.vy *= -0.42; l.vx *= 0.7; l.vz *= 0.4; l.wx *= 0.6; l.wz *= 0.5; alCaer?.(l.b); }
+        if (l.t > 1.15) { const f = Math.max(0, 1 - (l.t - 1.15) * 2.2); b.scale.setScalar(Math.max(0.001, f)); if (!f) { b.visible = false; l.b = 10; } }
+      });
       grua.rotation.x = saca * 1.72; grua.position.z = 0.1 + saca * 0.42;
-      const esc = L(0.94, 1.72, o); gun.scale.setScalar(esc);
-      gun.rotation.set(L(0.05 + e.rx * 0.14 + Math.sin(t * 0.8) * 0.015, 0.03, o), L(-0.3 + e.ry * 0.3 + Math.sin(t * 0.55) * 0.06, 1.36 + e.ry * 0.1, gira), L(0.035 + Math.sin(t * 1.1) * 0.012, 0, o) + e.retro * 0.9);
-      gun.position.set(-e.retro * 0.55, Math.sin(t * 1.3) * 0.035 * (1 - o) + e.retro * 0.25, 0); gun.updateMatrixWorld(true);
+      const kp = Math.min(1, dt * 4.2); e.ay += (pose[0] - e.ay) * kp; e.az += (pose[1] - e.az) * kp; e.ax += (pose[2] - e.ax) * kp; e.es += (pose[3] - e.es) * kp; e.px += (pose[4] - e.px) * kp; e.py += (pose[5] - e.py) * kp; e.sac *= Math.exp(-dt * 7);
+      cam.position.x = (Math.random() - 0.5) * 0.22 * e.sac; cam.position.y = 0.25 + (Math.random() - 0.5) * 0.22 * e.sac;
+      const esc = L(0.94 * e.es, 1.72, o); gun.scale.setScalar(esc);
+      gun.rotation.set(L(0.05 + e.ax + e.rx * 0.14 + Math.sin(t * 0.8) * 0.015, 0.03, o), L(-0.3 + e.ay + e.ry * 0.3 + Math.sin(t * 0.55) * 0.06, 1.36 + e.ry * 0.1, gira), L(0.035 + e.az + Math.sin(t * 1.1) * 0.012, 0, o) + e.retro * 1.15);
+      gun.position.set(-e.retro * 0.7 + e.px * (1 - o), Math.sin(t * 1.3) * 0.035 * (1 - o) + e.retro * 0.25 + e.py * (1 - o), 0); gun.updateMatrixWorld(true);
       if (o > 0) { cil.getWorldPosition(v); gun.position.x -= v.x * o; gun.position.y -= (v.y - 0.1) * o; gun.updateMatrixWorld(true); }
       boca.set(3.66, 0.42, 0); cuerpo.localToWorld(boca);
       e.fuego = Math.max(0, e.fuego - dt * 6.5); f1.position.copy(boca); f1.position.x += 0.35; f2.position.copy(boca); f1.scale.setScalar(1.2 + (1 - e.fuego) * 2.4); f2.scale.setScalar(2.4 + (1 - e.fuego) * 3); f1.material.opacity = e.fuego > 0 ? Math.min(1, e.fuego * 1.6) : 0; f2.material.opacity = e.fuego * 0.95; fog.position.copy(boca); fog.position.z += 1.2; fog.intensity = e.fuego * 90;

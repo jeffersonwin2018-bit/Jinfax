@@ -1,7 +1,8 @@
-// Homenaje a Michael Jackson (Música): el escenario y la vitrina en 3D, las palabras que se encienden
+// Homenaje a Michael Jackson (Música): la mirada que se abre, la vitrina en 3D, las palabras que se encienden
 // al leer y el tema favorito, «Liberian Girl». El texto vive en src/pages/musica.html.
 import { $, $$, reduced, finePointer, buzz } from './util.js';
 import { onFrame } from './loop.js';
+import { crearMirada } from './mirada.js';
 
 const ADELANTO = 'https://p.scdn.co/mp3-preview/7940e1d06e78e1de9ab3bc82539f42fda95df313'; // 30 s oficiales de Spotify
 let audio = null;
@@ -9,12 +10,12 @@ let audio = null;
 export function homenaje(root, on) {
   const rey = $('#mj', root), off = [];
   if (!rey) return () => {};
-  let escena = null, vitrina = null, vivo = true;
+  let mirada = null, vitrina = null, vivo = true;
 
   /* ---------- Liberian Girl ---------- */
   const botones = $$('[data-rey-play]', rey);
   const pintar = (si) => {
-    rey.classList.toggle('is-playing', si); escena?.sonar(si);
+    rey.classList.toggle('is-playing', si);
     botones.forEach((b) => { b.classList.toggle('is-playing', si); $('use', b).setAttribute('href', si ? '#i-pause' : '#i-play'); b.setAttribute('aria-label', si ? 'Pausar Liberian Girl' : 'Escuchar 30 segundos de Liberian Girl'); });
   };
   const barra = $('.rey-tema__barra', rey), avance = () => { if (audio?.duration) barra.style.setProperty('--p', String(audio.currentTime / audio.duration)); };
@@ -42,26 +43,35 @@ export function homenaje(root, on) {
   const paso = new IntersectionObserver((es) => document.documentElement.classList.toggle('en-rey', es[0].isIntersecting), { rootMargin: '-45% 0px -45% 0px' });
   paso.observe(rey); off.push(() => { paso.disconnect(); document.documentElement.classList.remove('en-rey'); });
 
-  /* ---------- 3D: se carga cuando hace falta y solo pinta si se ve ---------- */
-  const cE = $('[data-rey-escena]', rey), cV = $('[data-rey-vitrina]', rey), cajaE = cE.parentElement, cajaV = cV.parentElement, ve = { e: false, v: false };
-  const montar = (cual) => import('./mj3d.js').then((m) => {
-    if (!vivo) return;
-    if (cual === 'e' && !escena) { escena = m.crearEscenario(cE, { movil: !finePointer }); cajaE.classList.add('is-gl'); if (!audio.paused) escena.sonar(true); }
-    if (cual === 'v' && !vitrina) { vitrina = m.crearVitrina(cV, { movil: !finePointer }); cajaV.classList.add('is-gl'); if (cajaV.classList.contains('is-ver')) vitrina.encender(); if (reduced) { vitrina.encender(); vitrina.pintar(9, 0); } }
-    if (cual === 'e' && reduced) escena.pintar(0.01, 0);
-  }).catch(() => { (cual === 'e' ? cajaE : cajaV).classList.remove('is-gl'); }); // sin WebGL quedan los dibujos
-  const io = new IntersectionObserver((es) => es.forEach((x) => { const k = x.target === cajaE ? 'e' : 'v'; ve[k] = x.isIntersecting; if (x.isIntersecting && !(k === 'e' ? escena : vitrina)) montar(k); }), { rootMargin: '200px' });
+  /* ---------- Compartir: el enlace corto trae directo aquí, sin pasar por la entrada ---------- */
+  const comp = $('[data-rey-comparte]', rey), letra = $('span', comp); let relojC = 0;
+  on(comp, 'click', async () => {
+    buzz(10); const url = `${location.origin}/mj/`;
+    if (navigator.share && !finePointer) { try { await navigator.share({ title: 'Michael Jackson, en JinfaX', text: 'Mira este homenaje a Michael Jackson.', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    let bien = true; try { await navigator.clipboard.writeText(url); } catch { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); bien = document.execCommand('copy'); t.remove(); }
+    if (!bien) { prompt('Copia el enlace:', url); return; }
+    letra.textContent = 'Enlace copiado'; comp.classList.add('is-listo'); clearTimeout(relojC); relojC = setTimeout(() => { letra.textContent = 'Compartir'; comp.classList.remove('is-listo'); }, 2200);
+  });
+  off.push(() => clearTimeout(relojC));
+
+  /* ---------- La mirada y la vitrina: solo pintan si se ven ---------- */
+  const cE = $('[data-rey-mirada]', rey), cV = $('[data-rey-vitrina]', rey), cajaE = $('.rey-esc', rey), cajaV = cV.parentElement, ve = { e: false, v: false };
+  const montar = (cual) => {
+    if (cual === 'e') { mirada = crearMirada(cE, { quieta: reduced }); cajaE.classList.toggle('is-gl', !!mirada); if (reduced) mirada?.fija(); else { const abre = () => setTimeout(() => mirada?.abrir(), 700); if (document.documentElement.classList.contains('con-intro')) addEventListener('jx:intro', abre, { once: true }); else abre(); } return; } // sin WebGL queda la imagen
+    import('./mj3d.js').then((m) => { if (!vivo || vitrina) return; vitrina = m.crearVitrina(cV, { movil: !finePointer }); cajaV.classList.add('is-gl'); if (cajaV.classList.contains('is-ver')) vitrina.encender(); if (reduced) { vitrina.encender(); vitrina.pintar(9, 0); } }).catch(() => cajaV.classList.remove('is-gl')); // sin WebGL quedan los dibujos
+  };
+  const visto = new Set(), io = new IntersectionObserver((es) => es.forEach((x) => { const k = x.target === cajaE ? 'e' : 'v'; ve[k] = x.isIntersecting; if (x.isIntersecting && !visto.has(k)) { visto.add(k); montar(k); } }), { rootMargin: '200px' });
   io.observe(cajaE); io.observe(cajaV); off.push(() => io.disconnect());
   const ver = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('is-ver'); if (x.target === cajaV) vitrina?.encender(); ver.unobserve(x.target); } }), { threshold: 0.35 });
   [cajaV, ...$$('.rey-hito, .rey-cine__sala', rey)].forEach((x) => ver.observe(x)); off.push(() => ver.disconnect());
-  if (finePointer) on(rey, 'pointermove', (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; escena?.mirar(x, y); vitrina?.mirar(x); });
+  if (finePointer) on(rey, 'pointermove', (e) => { const x = (e.clientX / innerWidth) * 2 - 1; const q = cE.getBoundingClientRect(); mirada?.mirar(Math.max(-1, Math.min(1, (e.clientX - q.left - q.width / 2) / (innerWidth * 0.42))), Math.max(-1, Math.min(1, (q.top + q.height / 2 - e.clientY) / (innerHeight * 0.42)))); vitrina?.mirar(x); });
 
   let prev = 0;
   if (!reduced) off.push(onFrame((t) => {
     leer(); const dt = Math.min(0.05, (t - prev) / 1000); if (dt < 0.011) return; prev = t;
-    if (escena && ve.e) { if (escena.perdido()) { cajaE.classList.remove('is-gl'); escena = null; } else escena.pintar(dt, t / 1000, Math.min(1, Math.max(0, -cajaE.getBoundingClientRect().top / innerHeight))); }
+    if (mirada && ve.e) { if (mirada.perdido()) { cajaE.classList.remove('is-gl'); mirada = null; } else mirada.pintar(dt, t / 1000); }
     if (vitrina && ve.v) { if (vitrina.perdido()) { cajaV.classList.remove('is-gl'); vitrina = null; } else vitrina.pintar(dt, t / 1000); }
   }));
   if (!audio.paused) pintar(true);
-  return () => { vivo = false; off.forEach((f) => f()); escena?.tirar(); vitrina?.tirar(); escena = vitrina = null; };
+  return () => { vivo = false; off.forEach((f) => f()); mirada?.tirar(); vitrina?.tirar(); mirada = vitrina = null; };
 }

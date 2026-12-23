@@ -41,6 +41,16 @@
 @keyframes t-arriba { from { transform: rotate(18deg); } to { transform: rotate(34deg); } }
 .is-aire .tit__p1, .is-aire .tit__p2, .is-aire .tit__p3, .is-aire .tit__p4 { animation: t-pata .12s linear infinite alternate; }
 
+/* trepa, se sienta en la rama, y en la ruleta tiembla */
+.is-trepa .tit__todo { animation: t-trepa .3s ease-in-out infinite alternate; }
+@keyframes t-trepa { from { transform: rotate(-9deg) scale(.96, 1.05); } to { transform: rotate(9deg) scale(1.02, .98); } }
+.is-trepa .tit__b1, .is-trepa .tit__b2 { animation: t-arriba .3s ease-in-out infinite alternate; } .is-trepa .tit__p1, .is-trepa .tit__p2, .is-trepa .tit__p3, .is-trepa .tit__p4 { animation: t-pata .3s linear infinite alternate; }
+.masc.is-trepa::before, .masc.is-rama::before { opacity: 0; }
+.is-rama .tit__p1, .is-rama .tit__p2, .is-rama .tit__p3, .is-rama .tit__p4 { animation: t-cuelga 1.5s ease-in-out infinite alternate; }
+@keyframes t-cuelga { from { transform: rotate(-9deg); } to { transform: rotate(12deg); } }
+.is-tiembla .tit__todo { animation: t-tiembla .09s linear infinite alternate; }
+@keyframes t-tiembla { from { transform: translateX(-1.6%) scale(1.03, .95); } to { transform: translateX(1.6%) scale(1.03, .95); } }
+
 /* ---------- Pandilla que corre por el sitio ---------- */
 .pandilla { position: fixed; left: 0; right: 0; bottom: var(--dock); height: 0; z-index: 108; pointer-events: none; transition: opacity .3s, transform .4s var(--ease); }
 .masc { position: absolute; left: 0; bottom: 0; width: 70px; pointer-events: auto; will-change: transform; -webkit-user-select: none; user-select: none; touch-action: manipulation; }

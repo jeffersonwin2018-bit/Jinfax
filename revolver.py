@@ -1,10 +1,12 @@
 """Revólver de las redes: un arma de perfil, grabada y con adornos, que dispara redes sociales.
-El tambor se abre, se elige la bala (cada red es una) y el gatillo la dispara contra la pantalla.
+Las redes solo salen del tambor: se abre, se elige la bala y el gatillo la dispara. O se juega a la ruleta rusa
+contra Claude o Codex: queda una sola bala, nadie sabe de qué red es, y se turnan hasta que suena.
 build.py lo inserta en <!--REVOLVER-->. Todo es SVG generado aquí, sin imágenes.
 La animación vive en src/js/revolver.js y src/css/revolver.css.
 """
 import math
 from html import escape as e
+from mascotas import titere
 
 # (red, url, nombre, usuario, color de marca en RGB)
 REDES = [
@@ -81,9 +83,9 @@ def tambor():
     muescas = ''.join(f'<path d="M-13 -151C-11 -128 11 -128 13 -151Z" transform="rotate({k * 60 + 30})" fill="#050608" stroke="rgba(233,155,99,.5)"/>' for k in range(6))
     estrella = ' '.join(f'{f(pol(30 if i % 2 == 0 else 16, i * 30)[0])},{f(pol(30 if i % 2 == 0 else 16, i * 30)[1])}' for i in range(12))
     balas = ''
-    for k, (red, _, nombre, usuario, color) in enumerate(REDES):
+    for k, (red, url, nombre, usuario, color) in enumerate(REDES):
         x, y = pol(31, k * 60)
-        balas += (f'<button class="bala" type="button" data-bala="{k}" style="--c:{color};left:{f(50 + x)}%;top:{f(50 + y)}%" aria-label="Cargar {e(nombre)}, {e(usuario)}">'
+        balas += (f'<button class="bala" type="button" data-bala="{k}" data-url="{e(url)}" data-nombre="{e(nombre)}" data-user="{e(usuario)}" data-icono="#i-{red}" style="--c:{color};left:{f(50 + x)}%;top:{f(50 + y)}%" aria-label="Cargar {e(nombre)}, {e(usuario)}">'
                   f'<span class="bala__cara"><svg aria-hidden="true"><use href="#i-{red}"/></svg></span></button>')
     return f'''<div class="tam" data-rev-tambor aria-hidden="true"><div class="tam__gira" data-rev-cil>
 <svg class="tam__svg" viewBox="-156 -156 312 312" aria-hidden="true"><defs><radialGradient id="tCuerpo" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#77828f"/><stop offset=".4" stop-color="#323841"/><stop offset="1" stop-color="#0b0d10"/></radialGradient></defs>
@@ -92,25 +94,22 @@ def tambor():
 
 
 def revolver():
-    r0 = REDES[0]
-    chips = ''.join(f'<li><a class="rchip" data-chip="{k}" href="{u}" target="_blank" rel="noopener" style="--c:{c}" aria-label="Disparar {e(n)}, {e(h)}"><svg aria-hidden="true"><use href="#i-{r}"/></svg></a></li>' for k, (r, u, n, h, c) in enumerate(REDES))
-    return f'''<div class="rev" data-rev style="--c:{r0[4]}">
-  <div class="rev__escena">
-    <canvas class="rev__gl" data-rev-gl aria-hidden="true"></canvas>
-    <div class="gun" data-rev-gun><div class="gun__espejo">{arma()}
-      <span class="gun__fuego" aria-hidden="true"><i></i><i></i></span><span class="gun__humo" aria-hidden="true"><i></i><i></i><i></i></span>
-      <button class="gun__abrir" type="button" data-rev-abrir aria-label="Abrir el tambor y elegir una red"></button>
-      <button class="gun__gatillo" type="button" data-rev-disparar aria-label="Apretar el gatillo"></button></div>
+    rivales = ''.join(f'''<button class="rr__rival rr__rival--{n}" type="button" data-rival="{n}" aria-label="Jugar a la ruleta contra {n.capitalize()}"><span class="masc__globo" aria-hidden="true"></span><span class="rr__cuerpo">{titere(n)}</span></button>''' for n in ('claude', 'codex'))
+    return f'''<section class="rev rr" id="revolver" data-rev data-fase="libre" aria-labelledby="rr-title">
+  <div class="rr__fondo" aria-hidden="true"><i class="rr__luz"></i><i class="rr__mesa"></i><canvas class="rr__humo"></canvas></div>
+  <h2 class="rr__tit" id="rr-title">Seis balas, seis redes.</h2>
+  <div class="rr__mesa-juego">
+    {rivales}
+    <div class="rev__escena">
+      <canvas class="rev__gl" data-rev-gl aria-hidden="true"></canvas>
+      <div class="gun" data-rev-gun><div class="gun__espejo">{arma()}
+        <span class="gun__fuego" aria-hidden="true"><i></i><i></i></span><span class="gun__humo" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button class="gun__abrir" type="button" data-rev-abrir aria-label="Abrir el tambor"></button>
+        <button class="gun__gatillo" type="button" data-rev-gatillo aria-label="Apretar el gatillo"></button></div>
+      </div>
+      {tambor()}
     </div>
-    {tambor()}
   </div>
-  <div class="rev__info">
-    <p class="rev__ficha" aria-live="polite"><strong data-rev-nombre>{e(r0[2])}</strong><span data-rev-user>{e(r0[3])}</span></p>
-    <div class="rev__acc">
-      <button class="rev__btn rev__btn--fuego" type="button" data-rev-disparar><span>Disparar</span></button>
-      <button class="rev__btn" type="button" data-rev-abrir aria-expanded="false"><span data-rev-abrir-txt>Abrir tambor</span></button>
-      <button class="rev__btn rev__btn--azar" type="button" data-rev-azar aria-label="Girar el tambor y dejarlo a la suerte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
-    <ul class="rev__chips" aria-label="Mis redes">{chips}</ul>
-  </div>
-</div>'''
+  <div class="rr__panel"><p class="rr__msg" aria-live="polite"><strong data-rr-msg>Abre el tambor.</strong><span data-rr-sub>Cada bala es una de mis redes.</span></p><div class="rr__acc" data-rr-acc></div></div>
+  <div class="rr__carta" data-rr-carta role="dialog" aria-label="Resultado de la ruleta" hidden></div>
+</section>'''
