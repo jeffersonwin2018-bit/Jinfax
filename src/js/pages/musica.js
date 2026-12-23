@@ -4,6 +4,7 @@ import { PLAYLISTS, cardHTML, rowHTML, tileHTML, coverHTML, getTint, syncUI, pla
 import { MOODS, ARTISTS, ALBUMS, PROFILE_URL } from '../library.js';
 import { hueOf } from '../util.js';
 import { FAVORITES, playFav, toggleFav, favState, syncFavUI } from '../favs.js';
+import { homenaje } from '../rey.js';
 
 const idx = PLAYLISTS.map((p, i) => [p, i]);
 const inMood = (m) => idx.filter(([p]) => m === 'all' || p.mood === m);
@@ -125,7 +126,7 @@ export function init(root) {
     <li class="artist${a.saved ? ' is-saved' : ''}${a.name === 'Michael Jackson' ? ' is-rey' : ''}"><a href="https://open.spotify.com/artist/${a.id}" target="_blank" rel="noopener" data-cursor="OPEN">
       <div class="artist__img">${a.img ? `<img src="${a.img}" alt="" loading="lazy" decoding="async">` : `<span class="artist__fb" style="--h:${hueOf(a.name)}" data-sp="artist/${a.id}">${escapeHTML(a.name[0])}</span>`}</div>
       <div class="artist__name">${escapeHTML(a.name)}</div><div class="artist__role">${a.name === 'Michael Jackson' ? '♛ Nº 1 · Rey del Pop' : 'Artista'}</div></a></li>`).join('');
-  off.push(bindMJ(root, on));
+  off.push(homenaje(root, on));
   $('#albums', root).innerHTML = ALBUMS.map((a) => `
     <li class="alb"><a href="https://open.spotify.com/album/${a.id}" target="_blank" rel="noopener" data-cursor="OPEN" aria-label="${escapeHTML(`${a.name}, de ${a.artist}: abrir en Spotify`)}">
       <div class="alb__art">${a.cover ? `<img src="${a.cover.l}" alt="" loading="lazy" decoding="async">` : `<span class="gen-cover" style="--h:${hueOf(a.name)}" data-sp="album/${a.id}">${escapeHTML(a.name)}</span>`}</div>
@@ -133,31 +134,4 @@ export function init(root) {
   hydrateCovers(root);
   syncUI();
   return () => off.forEach((f) => f());
-}
-
-/* ---------- Homenaje a Michael Jackson: 30 s de «Bad» ---------- */
-const BAD_PREVIEW = 'https://p.scdn.co/mp3-preview/ee488cdb1b62704c5f7e330d4573b852755032ba';
-let mjAudio = null;
-function bindMJ(root, on) {
-  const btn = $('#mjPlay', root), card = $('.mj__card', root);
-  if (!btn) return () => {};
-  const pintar = (sonando) => {
-    btn.classList.toggle('is-playing', sonando); card.classList.toggle('is-playing', sonando);
-    btn.querySelector('use').setAttribute('href', sonando ? '#i-pause' : '#i-play');
-    btn.setAttribute('aria-label', sonando ? 'Pausar Bad' : 'Escuchar 30 segundos de Bad');
-  };
-  on(btn, 'click', () => {
-    buzz(10);
-    if (!mjAudio) {
-      mjAudio = new Audio(BAD_PREVIEW); mjAudio.preload = 'auto';
-      mjAudio.addEventListener('play', () => { dispatchEvent(new CustomEvent('jx:audio', { detail: 'mj' })); pintar(true); });
-      mjAudio.addEventListener('pause', () => pintar(false));
-      mjAudio.addEventListener('ended', () => pintar(false));
-    }
-    if (mjAudio.paused) mjAudio.play().catch(() => {}); else mjAudio.pause();
-  });
-  const otro = (e) => { if (e.detail !== 'mj' && mjAudio && !mjAudio.paused) mjAudio.pause(); };
-  on(window, 'jx:audio', otro);
-  if (mjAudio && !mjAudio.paused) pintar(true);
-  return () => { if (mjAudio && !mjAudio.paused) mjAudio.pause(); };
 }

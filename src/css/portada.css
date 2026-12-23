@@ -33,6 +33,9 @@
 .hx__slide.is-on::after { animation: hx-scan 1.5s var(--ease-io) .1s both; }
 @keyframes hx-scan { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 1; } 88% { opacity: .8; } 100% { opacity: 0; transform: translateY(var(--vh)); } }
 
+.hx__gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -4; opacity: 0; transition: opacity 1s; }
+.hx.is-gl .hx__gl { opacity: 1; } .hx.is-gl .hx__slides { opacity: 0; transition: opacity .2s 1s; }
+
 /* ---------- Lluvia de código ---------- */
 .hx__matrix {
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; opacity: .32;

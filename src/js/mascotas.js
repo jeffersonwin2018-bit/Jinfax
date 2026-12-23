@@ -1,4 +1,4 @@
-// Kipu y Bit corren por la pantalla: pasean, se persiguen, se tiran bolas de nieve, siguen el
+// Claude y Codex corren por la pantalla: pasean, se persiguen, se tiran bolas de nieve, siguen el
 // scroll y, en PC, van a mirar el cursor. Al tocarlos saltan y hablan. Se apagan desde el menú.
 import { $, $$, reduced, finePointer, buzz, local } from './util.js';
 import { onFrame } from './loop.js';
@@ -7,11 +7,11 @@ import { sonar } from './sonido.js';
 const zona = $('#pandilla'), html = document.documentElement;
 const fiesta = html.classList.contains('fiesta');
 const DICE = {
-  home: ['¡Abre el tambor y elige una red!', 'Desliza, hay más abajo', '¿Ya probaste el gatillo?'],
+  home: ['¡Abre el tambor y elige una red!', 'Desliza, hay más abajo', '¿Ya probaste el gatillo?', 'Pasa el dedo por la escarcha'],
   musica: ['¡Sube el volumen!', 'Esta la bailo yo', 'Dale play a una favorita'],
   inspiracion: ['Di «whisky»', 'Esa luz está brutal'],
   baje: ['Te gano en ajedrez', '¿Una partidita?'],
-  filosofia: ['Pienso, luego corro', 'Guárdate una frase'],
+  filosofia: ['Pienso, luego compilo', 'Guárdate una frase'],
   universo: ['Me quedaría a vivir aquí'],
   feed: ['¿Qué hay de nuevo?'],
 };

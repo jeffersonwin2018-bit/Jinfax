@@ -96,6 +96,7 @@ def revolver():
     chips = ''.join(f'<li><a class="rchip" data-chip="{k}" href="{u}" target="_blank" rel="noopener" style="--c:{c}" aria-label="Disparar {e(n)}, {e(h)}"><svg aria-hidden="true"><use href="#i-{r}"/></svg></a></li>' for k, (r, u, n, h, c) in enumerate(REDES))
     return f'''<div class="rev" data-rev style="--c:{r0[4]}">
   <div class="rev__escena">
+    <canvas class="rev__gl" data-rev-gl aria-hidden="true"></canvas>
     <div class="gun" data-rev-gun><div class="gun__espejo">{arma()}
       <span class="gun__fuego" aria-hidden="true"><i></i><i></i></span><span class="gun__humo" aria-hidden="true"><i></i><i></i><i></i></span>
       <button class="gun__abrir" type="button" data-rev-abrir aria-label="Abrir el tambor y elegir una red"></button>

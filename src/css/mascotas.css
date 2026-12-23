@@ -1,44 +1,65 @@
 /* ==========================================================================
-   MASCOTAS — Kipu (llamita-robot) y Bit (cuy-robot). Solo transform/opacity.
+   MASCOTAS — Claude y Codex como títeres de piezas. Solo transform/opacity.
    ========================================================================== */
+.tit { position: relative; display: block; width: 100%; --vel: .28s; --mx: 0px; --my: 0px; }
+.tit__todo { position: absolute; inset: 0; transform-origin: 50% 96%; animation: t-respira 2.1s ease-in-out infinite; }
+.tit--codex .tit__todo { animation-delay: -.9s; }
+.tit__p { position: absolute; background-repeat: no-repeat; }
+.tit--claude .tit__p { background-image: url(/assets/epica/claude.webp); } .tit--codex .tit__p { background-image: url(/assets/epica/codex.webp); }
+@keyframes t-respira { 50% { transform: scale(1.018, .965); } }
+.tit__o1, .tit__o2 { translate: var(--mx) var(--my); animation: t-parpadeo 4.4s infinite; }
+.tit--codex .tit__o1, .tit--codex .tit__o2 { animation-delay: -1.7s; }
+@keyframes t-parpadeo { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+.tit__cur { animation: t-cursor 1.1s steps(1) infinite; }
+@keyframes t-cursor { 50% { opacity: 0; } }
+.tit__b1 { animation: t-brazo 2.1s ease-in-out infinite; } .tit__b2 { animation: t-brazo 2.1s ease-in-out -.6s infinite reverse; }
+@keyframes t-brazo { 50% { transform: rotate(7deg); } }
+.tit .tit__gorro { display: none; position: absolute; height: auto; aspect-ratio: 64 / 46; overflow: visible; filter: drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
+.fiesta .tit .tit__gorro { display: block; }
+.tit.tit--claude .tit__gorro { left: 34%; top: -29%; width: 50%; transform: rotate(5deg); } .tit.tit--codex .tit__gorro { left: 28%; top: -24%; width: 42%; transform: rotate(-4deg); }
+
+/* corre */
+.is-corre .tit__todo { animation: t-trote var(--vel) ease-in-out infinite alternate; }
+@keyframes t-trote { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8%) rotate(3deg); } }
+.is-corre .tit__p1, .is-corre .tit__p3 { animation: t-pata var(--vel) ease-in-out infinite alternate; }
+.is-corre .tit__p2, .is-corre .tit__p4 { animation: t-pata var(--vel) ease-in-out infinite alternate-reverse; }
+@keyframes t-pata { from { transform: rotate(34deg); } to { transform: rotate(-34deg); } }
+.is-corre .tit__b1, .is-corre .tit__b2 { animation: t-braceo var(--vel) ease-in-out infinite alternate; }
+@keyframes t-braceo { from { transform: rotate(-16deg); } to { transform: rotate(20deg); } }
+/* saluda, habla, salta, baila, celebra */
+.is-saluda .tit__b2 { animation: t-saluda .32s ease-in-out infinite alternate; }
+@keyframes t-saluda { from { transform: rotate(-38deg); } to { transform: rotate(16deg); } }
+.is-saluda .tit--codex .tit__todo { animation: t-mece .4s ease-in-out infinite alternate; }
+@keyframes t-mece { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.is-habla .tit__todo { animation: t-habla .24s ease-in-out infinite alternate; }
+@keyframes t-habla { to { transform: scale(1.03, .94); } }
+.is-salta .tit { animation: t-salto .72s var(--ease) both; }
+@keyframes t-salto { 0% { transform: scale(1.14, .82); } 40% { transform: translateY(-78%) rotate(-14deg) scale(.95, 1.08); } 80% { transform: translateY(0) scale(1.12, .86); } 100% { transform: none; } }
+.is-baila .tit { transform-origin: 50% 100%; animation: t-baila .5s ease-in-out 4 alternate; }
+@keyframes t-baila { from { transform: rotate(-10deg); } to { transform: rotate(10deg) translateY(-12%); } }
+.is-salta .tit__b1, .is-baila .tit__b1, .is-aire .tit__b1 { animation: t-arriba .2s ease-in-out infinite alternate; }
+@keyframes t-arriba { from { transform: rotate(18deg); } to { transform: rotate(34deg); } }
+.is-aire .tit__p1, .is-aire .tit__p2, .is-aire .tit__p3, .is-aire .tit__p4 { animation: t-pata .12s linear infinite alternate; }
+
+/* ---------- Pandilla que corre por el sitio ---------- */
 .pandilla { position: fixed; left: 0; right: 0; bottom: var(--dock); height: 0; z-index: 108; pointer-events: none; transition: opacity .3s, transform .4s var(--ease); }
-.masc { position: absolute; left: 0; bottom: 0; width: 62px; aspect-ratio: 100 / 88; pointer-events: auto; will-change: transform; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-.masc--bit { width: 54px; }
-.masc__svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
-.masc__giro { display: block; width: 100%; height: 100%; transition: transform .22s var(--ease); }
+.masc { position: absolute; left: 0; bottom: 0; width: 70px; pointer-events: auto; will-change: transform; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.masc--codex { width: 62px; }
+.masc__giro { display: block; width: 100%; transition: transform .22s var(--ease); }
 .masc.is-izq .masc__giro { transform: scaleX(-1); }
+.masc::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -5px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,120,30,.6), transparent); }
+.masc--codex::before { background: radial-gradient(closest-side, rgba(50,150,255,.6), transparent); }
 .pandilla .masc { opacity: 0; transition: opacity .5s; }
 .pandilla.is-viva .masc { opacity: 1; }
-html:not(.fiesta) .m-gorro { display: none; }
-
-.m-ojos { animation: m-parpadeo 4.2s infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes m-parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-.m-cuerpo { animation: m-respira 1.9s ease-in-out infinite; transform-origin: 50px 80px; }
-@keyframes m-respira { 50% { transform: scaleY(.965); } }
-.is-corre .m-cuerpo { animation: m-trote .3s ease-in-out infinite alternate; }
-@keyframes m-trote { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-5px) rotate(3deg); } }
-.is-corre .m-pata { animation: m-pata .3s ease-in-out infinite alternate; }
-.is-corre .m-pata--2, .is-corre .m-pata--3 { animation-direction: alternate-reverse; }
-@keyframes m-pata { from { transform: rotate(36deg); } to { transform: rotate(-36deg); } }
-.is-corre .m-cabeza { animation: m-cabeza .3s ease-in-out infinite alternate; }
-@keyframes m-cabeza { to { transform: rotate(5deg); } }
-.is-corre .m-bufanda { animation: m-bufanda .24s ease-in-out infinite alternate; transform-origin: 62px 45px; }
-@keyframes m-bufanda { from { transform: rotate(46deg); } to { transform: rotate(68deg); } }
-.masc.is-salta .masc__svg { animation: m-salto .72s var(--ease) both; }
-@keyframes m-salto { 0% { transform: scale(1.12, .84); } 40% { transform: translateY(-62px) rotate(-14deg) scale(.96, 1.06); } 80% { transform: translateY(0) scale(1.1, .88); } 100% { transform: none; } }
-.masc.is-baila .masc__svg { animation: m-baila .5s ease-in-out 4 alternate; }
-@keyframes m-baila { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-9px); } }
-
 .masc__globo {
-  position: absolute; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: 190px; padding: 8px 11px; border-radius: 14px 14px 14px 4px;
-  background: #F7F3EA; color: #17191E; font: 500 11.5px/1.35 var(--mono); text-align: left; box-shadow: 0 10px 26px rgba(0,0,0,.4);
+  position: absolute; left: 50%; bottom: calc(100% + 14px); width: max-content; max-width: 190px; padding: 8px 11px; border-radius: 14px 14px 14px 4px;
+  background: #F7F9FC; color: #17191E; font: 500 12px/1.35 var(--mono); text-align: left; box-shadow: 0 10px 26px rgba(0,0,0,.4);
   opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 0 100%; transition: opacity .25s, transform .35s var(--ease); pointer-events: none;
 }
 .masc__globo.is-der { left: auto; right: 30%; border-radius: 14px 14px 4px 14px; transform-origin: 100% 100%; }
 .masc__globo.is-on { opacity: 1; transform: none; }
 .bola-nieve { position: fixed; left: 0; top: 0; z-index: 109; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #BFD6DC); pointer-events: none; }
-
 body.has-mini .pandilla { transform: translateY(-68px); }
 .fdock:not([hidden]) ~ .pandilla, body.chat-open .pandilla, body.menu-open .pandilla, body.is-locked .pandilla, html.sin-mascotas .pandilla { opacity: 0; visibility: hidden; }
-@media (min-width: 900px) { .pandilla { bottom: 0; } .pandilla .masc { width: 84px; } .pandilla .masc--bit { width: 72px; } }
-@media (prefers-reduced-motion: reduce) { .masc * { animation: none !important; } }
+@media (min-width: 900px) { .pandilla { bottom: 4px; } .pandilla .masc { width: 104px; } .pandilla .masc--codex { width: 92px; } }
+@media (prefers-reduced-motion: reduce) { .tit * { animation: none !important; } }

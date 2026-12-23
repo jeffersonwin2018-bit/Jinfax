@@ -9,7 +9,8 @@
     "@fontsource/ibm-plex-mono": "^5",
     "@fontsource/space-grotesk": "^5",
     "chess.js": "^1.4.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

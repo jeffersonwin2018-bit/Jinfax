@@ -40,7 +40,7 @@ async function go(href, push = true) {
   const url = new URL(href, location.href);
   const path = norm(url.pathname);
   if (busy) return;
-  if (path === norm(location.pathname)) { // misma página → arriba
+  if (path === norm(currentPath)) { // misma página → arriba (en «atrás» la dirección ya cambió: se compara con la página puesta)
     setMenu(false);
     if (url.hash && document.querySelector(url.hash)) document.querySelector(url.hash).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     else scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
@@ -72,7 +72,7 @@ async function go(href, push = true) {
   await initPage(next);
   curtain.classList.remove('is-in');
   curtain.classList.add('is-out');
-  setTimeout(() => { curtain.classList.remove('is-out'); busy = false; }, reduced ? 0 : 720);
+  setTimeout(() => { curtain.classList.remove('is-out'); busy = false; if (norm(location.pathname) !== norm(currentPath)) go(location.href, false); }, reduced ? 0 : 720);
   next.focus?.({ preventScroll: true });
 }
 

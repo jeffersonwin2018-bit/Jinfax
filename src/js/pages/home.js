@@ -19,6 +19,16 @@ export function init(root) {
   bindRevolver(root);
   off.push(initFiesta(root));
 
+  /* ---------- Del simio al ángel ---------- */
+  const evo = $('[data-evo]', root);
+  if (evo) {
+    const rango = $('.evo__rango', evo), poner = (v) => evo.style.setProperty('--v', v); let tocado = false;
+    on(rango, 'input', () => { tocado = true; poner(rango.value); });
+    on($('[data-evo-historia]', evo), 'click', (e) => { e.preventDefault(); e.stopPropagation(); session.set('jx-intro', '0'); location.assign('/'); });
+    const eo = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; eo.disconnect(); if (reduced) return; const t0 = performance.now(), fin = onFrame((t) => { const p = (t - t0) / 2600; if (tocado || p >= 1) { fin(); return; } const v = 32 + Math.sin(p * Math.PI * 2) * 30 * (1 - p); rango.value = v; poner(v.toFixed(1)); }); off.push(fin); }, { threshold: 0.45 }); // se mueve sola una vez para invitar
+    eo.observe(evo); off.push(() => eo.disconnect());
+  }
+
   /* ---------- Índice: imagen flotante que sigue al cursor ---------- */
   const float = $('#indexFloat', root);
   if (finePointer && float) {

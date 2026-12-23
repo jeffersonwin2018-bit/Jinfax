@@ -116,9 +116,11 @@ añade su ficha en `laminas.py` y corre `python build.py`.
 - La música de arriba usa el adelanto de 30 s de Spotify (`PREVIEW` en `src/js/island.js`) y el ritmo real de la canción mueve la lluvia de código y el tambor.
 
 ## Intro, quiz y homenaje
-- Entrada: sale una vez por sesión. Duelo de personajes propios, Kuntur (guerrero-cóndor) contra Ukhu (bestia del abismo), en `src/js/duelo.js`; la lógica en `src/js/intro.js` y el marcado en `layout()` de `build.py`. Esfera roja = con música y efectos; azul = todo en silencio.
-- Mascotas Kipu (llamita-robot) y Bit (cuy-robot): dibujo en `mascotas.py`, conducta y frases en `src/js/mascotas.js`. Cada visita puede apagarlas desde el menú.
+- Entrada: sale una vez por sesión. Claude y Codex saludan, cuentan la historia del Simio y el Ángel y dan a elegir píldora (roja = con música y efectos; azul = en silencio). El texto está en `GUION` y `CITA`, en `src/js/intro.js`; las escenas 3D, en `src/js/cine.js`; el marcado, en `layout()` de `build.py`. «Ver la historia otra vez», en Inicio, la repite.
+- Pinturas y mascotas de la entrada: `sitio/assets/epica/`, generadas con `tools/arte_epica.py` a partir de las imágenes originales.
+- Escenas en 3D: portada (`src/js/hero3d.js`), revólver (`src/js/revolver3d.js`) y efecto de los cuadros (`src/js/cuadro3d.js`), con three.js. Si el equipo no puede con 3D, quedan las imágenes y el revólver dibujado.
+- Mascotas Claude y Codex: armado en `mascotas.py`, conducta y frases en `src/js/mascotas.js`. Cada visita puede apagarlas desde el menú.
 - Fiestas (luces, nieve, gorros, cuenta regresiva, fuegos): se encienden solas del 1 de diciembre al 6 de enero, hora de Lima. Para probar: `?fiesta=1` o `?fiesta=0`. Código en `src/js/fiesta.js` y `src/css/fiesta.css`.
 - Quiz de cultura (Amenidades): preguntas en `src/js/quiz.js` (lista `BANCO`). Cada partida se guarda en la tabla `quiz_results` de Neon mediante `api/quiz.js`; nota sobre 20.
-- Homenaje a Michael Jackson: sección `#mj` en `src/pages/musica.html`; enlaza a MJ's Story (`https://jeffersonwin2018-bit.github.io/mjs-story/`); estilos en `src/css/homenaje.css`.
+- Homenaje a Michael Jackson: es lo primero de Música (`#mj` en `src/pages/musica.html`; estilos en `src/css/rey.css`, conducta en `src/js/rey.js`, sombrero, guante y gramófonos 3D en `src/js/mj3d.js`). Cuando haya fecha oficial de la segunda película, cámbiala en `.rey-boleto`. «Liberian Girl» va primera en `FAVORITES`.
 - Portadas: Música usa la portada de «Bad» servida por Spotify; Amenidades, `sitio/assets/arte/comic-relajo.webp` (se regenera con `python tools/portada_comic.py`); Inspira, la Venus de Milo (foto de dominio público de Wikimedia Commons, en `sitio/assets/inspiracion/venus-de-milo.webp`).

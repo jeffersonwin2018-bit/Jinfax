@@ -1,93 +1,182 @@
-// ENTRADA de JinfaX (una vez por sesión): el duelo de Kuntur y Ukhu de fondo, código y nieve que caen,
-// y dos esferas para elegir: roja = con música, azul = en silencio. Se puede elegir desde el primer
-// segundo; la barra (donde corren Kipu y Bit) mide la carga real y nunca bloquea el mouse.
-import { crearDuelo } from './duelo.js';
-import { sonar } from './sonido.js';
+// ENTRADA de JinfaX, como una película jugable (una vez por sesión):
+// 1) Claude y Codex llegan corriendo, se presentan y desean felices fiestas. 2) La cita de Nietzsche.
+// 3) La historia del Simio y el Ángel. 4) «Iniciar partida». 5) Píldora roja (con música) o azul (en silencio).
+// Tocar avanza; «Saltar historia» lleva directo a las píldoras. A las mascotas se las puede tocar, agarrar y lanzar.
+import { sonar, ambiente } from './sonido.js';
 import { session, buzz } from './util.js';
 
 const html = document.documentElement;
 const intro = document.getElementById('intro');
-const SIGNOS = '0123456789{}<>/=+*#$;:✦';
+const fiesta = html.classList.contains('fiesta');
 
-if (!intro || !html.classList.contains('con-intro')) {
-  intro?.remove();
-} else {
+const CITA = '«¿Qué es el mono para el hombre? Una irrisión o una vergüenza dolorosa. Y justo eso es lo que el hombre debe ser para el superhombre: una irrisión o una vergüenza dolorosa.»';
+// *dorado* = el Ángel · _ceniza_ = el Simio
+const GUION = [
+  { q: 'claude', t: '¡Hola! Soy *Claude*. ¡Te doy la bienvenida a *JinfaX*!', g: 'is-saluda' },
+  { q: 'codex', t: 'Y yo soy *Codex*. Te estábamos esperando.', g: 'is-saluda' },
+  ...(fiesta ? [{ q: 'claude', t: 'Te deseo una muy *feliz Navidad*.', g: 'is-baila', fx: 'claude' }, { q: 'codex', t: 'Y yo, un *próspero Año Nuevo*.', g: 'is-baila', fx: 'ambos' }] : []),
+  { q: 'claude', t: 'Tócanos, agárranos, lánzanos: aquí se juega. Y ahora, te contamos una historia.' },
+  { cita: true, e: 'cita' },
+  { q: 'claude', e: 'noche', t: 'Bajo el manto helado del invierno, donde las luces navideñas desafían la noche más larga del año, comienza *la verdadera partida*.' },
+  { q: 'codex', e: 'simio', t: 'Durante siglos, la humanidad ha luchado por alejarse de _el Simio_: el peso de _lo carnal_, la _esclavitud del instinto básico_,' },
+  { q: 'codex', t: 'la _comodidad mediocre_ de quien solo busca sobrevivir un día más sin dejar huella. Es la _cadena primitiva_ que nos ata a la tierra.' },
+  { q: 'claude', e: 'angel', t: 'Pero en lo más alto de la tormenta de nieve se alza *el Ángel*: la idealización máxima del *Superhombre*.' },
+  { q: 'claude', t: 'No es solo un ser alado, es el *Creador*, *lo divino*, el *arte puro*, la *belleza implacable* y el *genio* que se atreve a *trascender* sus propios límites.' },
+  { q: 'claude', t: 'Es la *chispa* que toma el caos del mundo y lo esculpe a su voluntad.' },
+  { q: 'codex', e: 'ambos', t: 'El _hombre común_ vive atrapado a mitad de camino, mirando hacia arriba con miedo y hacia abajo con _vergüenza_.' },
+  { q: 'claude', t: 'Aquí no nos conformamos con ser espectadores de la *evolución*.' },
+  { q: 'claude', e: 'final', t: 'Bienvenido a *Jinfax*. Un santuario digital forjado entre el *fuego de la creación* y el *hielo de la estrategia*.' },
+  { q: 'codex', t: 'Un universo donde dejamos atrás _lo primitivo_ para dar paso al *ingenio*, el *código*, el *arte* y la *ambición sin límites*.' },
+  { q: 'claude', t: 'La era del _hombre común_ termina hoy. Bienvenido a la *trascendencia*.', fin: true },
+];
+
+if (!intro || !html.classList.contains('con-intro')) intro?.remove();
+else {
   intro.classList.add('intro--js'); // apaga el seguro CSS que la oculta si el JS fallara
   const $ = (s) => intro.querySelector(s);
-  const pctEl = $('[data-intro-pct]'), pista = $('.intro__pista'), msg = $('[data-intro-msg]');
-  const letras = [...intro.querySelectorAll('[data-l]')], pildoras = [...intro.querySelectorAll('[data-pil]')];
-  const MENSAJES = [[0, 'despertando a las bestias'], [35, 'cargando el tambor'], [60, 'colgando las luces'], [85, 'casi, casi'], [100, 'todo listo, elige']];
+  const dlg = $('[data-intro-dlg]'), quien = $('[data-intro-quien]'), txt = $('[data-intro-txt]'), voz = $('[data-intro-voz]'), cita = $('[data-intro-cita]');
+  const pildoras = [...intro.querySelectorAll('[data-pil]')], iniciar = $('[data-intro-iniciar]'), saltar = $('[data-intro-saltar]'), bSon = $('[data-intro-son]');
+  const resto = [...document.body.children].filter((n) => n !== intro); resto.forEach((n) => { n.inert = true; }); // el foco no se escapa detrás
+  const movil = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let cine = null, acto = 'saludo', vivo = true, salida = false, escena = 'noche';
 
-  /* ---------- progreso real ---------- */
-  const tareas = [];
-  const esperar = (p) => { tareas.push(false); const k = tareas.length - 1; Promise.resolve(p).catch(() => {}).finally(() => { tareas[k] = true; }); };
-  esperar(document.fonts?.ready);
-  esperar(new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))));
-  document.querySelectorAll('#app img').forEach((im) => {
-    if (!im.getAttribute('src') || im.loading === 'lazy' || tareas.length > 13) return;
-    esperar(im.complete ? null : new Promise((r) => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }));
-  });
-  setTimeout(() => tareas.fill(true), 9000); // nunca más de 9 s esperando
+  import('./cine.js').then((m) => m.crearCine($('.intro__cine'), { movil })).then((c) => {
+    if (!vivo) { c.tirar(); return; }
+    cine = c; piso(); c.escena(acto === 'pildoras' ? 'pildoras' : escena); intro.classList.add('con-cine');
+  }).catch(() => intro.classList.add('sin-cine')); // sin WebGL queda la versión en CSS
 
-  const duelo = crearDuelo($('.intro__duelo'));
-  addEventListener('resize', duelo.medir);
-  const t0 = performance.now();
-  let mostrado = 0, prev = t0, vivo = true, salida = false, listo = false, lentos = 0;
-  const frame = (t) => {
-    if (!vivo) return;
-    requestAnimationFrame(frame);
-    if (t - prev < 20) return; // tope de fotogramas: fluido sin calentar el celular
-    const dt = Math.min(0.05, (t - prev) / 1000); prev = t;
-    lentos = dt > 0.036 ? lentos + 1 : Math.max(0, lentos - 0.5); if (lentos > 14) { lentos = 0; duelo.aligerar(); }
-    duelo.pintar(dt * (salida ? 0.45 : 1)); // cámara lenta al elegir
-    const real = tareas.filter(Boolean).length / tareas.length;
-    const meta = Math.min(real, (t - t0) / 2600) * 100;
-    mostrado += (meta - mostrado) * 0.1; if (meta >= 100 && mostrado > 99.3) mostrado = 100;
-    const p = Math.floor(mostrado);
-    pctEl.textContent = `${p}%`; pista.style.setProperty('--p', (mostrado / 100).toFixed(3));
-    const m = MENSAJES.filter(([n]) => p >= n).pop()[1]; if (msg.textContent !== m) msg.textContent = m;
-    if (p >= 100 && !listo) { listo = true; intro.classList.add('is-listo'); }
-    letras.forEach((l, i) => {
-      if (l.dataset.fija) return;
-      const e = t - t0 - 150 - i * 130; if (e < 0) return;
-      if (e > 560) { l.textContent = l.dataset.l; l.dataset.fija = '1'; l.classList.add('is-fija'); }
-      else if (Math.random() < 0.5) { l.textContent = SIGNOS[Math.floor(Math.random() * SIGNOS.length)]; l.classList.add('is-on'); }
+  /* ---------- Actores: títeres con física de videojuego ---------- */
+  const actores = Object.fromEntries([...intro.querySelectorAll('[data-actor]')].map((el, i) => [el.dataset.actor, { el, i, x: i ? innerWidth + 260 : -300, y: 0, vx: 0, vy: 0, a: 0, va: 0, meta: 0, corre: null, aire: false, pega: null, ojos: el.querySelector('.tit'), reloj: 0 }]));
+  const lista = Object.values(actores); let suelo = 0, metaSuelo = 0, ancho = 100, escalaA = 1;
+  const piso = () => {
+    const W = innerWidth, H = innerHeight, mov = W < 900, top = dlg.offsetTop;
+    ancho = lista[0].el.offsetWidth; escalaA = acto === 'saludo' ? (mov ? 1.5 : 1.62) : 1;
+    metaSuelo = acto === 'pildoras' ? (mov ? 14 : 26) : H - top - (mov ? 3 : 5);
+    if (acto === 'saludo') { metaSuelo += mov ? 26 : 40; const c = Math.min(W * 0.25, 300); lista[0].meta = W / 2 - c; lista[1].meta = W / 2 + c; }
+    else if (acto === 'pildoras') { lista[0].meta = mov ? ancho * 0.62 : W * 0.14; lista[1].meta = mov ? W - ancho * 0.62 : W * 0.86; }
+    else { const m = mov ? ancho * 0.68 : Math.max(ancho * 0.7, (W - 980) / 2 + ancho * 0.55); lista[0].meta = m; lista[1].meta = W - m; }
+    if (!suelo) suelo = metaSuelo;
+    cine?.suelo((metaSuelo + 8) / H);
+  };
+  const gesto = (a, c, ms = 900) => { a.el.classList.remove('is-saluda', 'is-baila', 'is-salta'); void a.el.offsetWidth; if (!c) return; a.el.classList.add(c); clearTimeout(a.reloj); a.reloj = setTimeout(() => a.el.classList.remove(c), ms); };
+  const saltarA = (a, v = 720) => { if (a.y < 4) { a.vy = v; a.va = (Math.random() - 0.5) * 60; sonar('salto'); } };
+  const chispas = (x, y, colores, n = 14, r = 120) => {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i'), an = (i / n) * 6.28 + Math.random() * 0.4, d = r * (0.5 + Math.random() * 0.7); s.className = 'intro__chispa'; s.style.background = colores[i % colores.length]; intro.append(s);
+      s.animate([{ transform: `translate(${x}px, ${y}px) scale(1.3)`, opacity: 1 }, { transform: `translate(${x + Math.cos(an) * d}px, ${y + Math.sin(an) * d + 40}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 600, easing: 'cubic-bezier(.1, .7, .3, 1)' }).onfinish = () => s.remove();
+    }
+  };
+  const FUEGO = ['#FF7A1A', '#FFD25E', '#FFF3D0'], HIELO = ['#2F9BFF', '#9BE1FF', '#FFFFFF'];
+  const centro = (a) => { const r = a.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const mover = (dt) => {
+    suelo += (metaSuelo - suelo) * Math.min(1, dt * 5);
+    lista.forEach((a) => {
+      if (a.pega) { a.vx = (a.pega.x - a.x) * 14; a.vy = (a.pega.y - a.y) * 14; a.x += a.vx * dt; a.y += a.vy * dt; a.va += (a.vx * 0.05 - a.a) * dt * 40; a.va *= 0.9; a.a += a.va * dt * 6; } else {
+        if (a.y > 0 || a.vy > 0) { a.vy -= 2400 * dt; a.y += a.vy * dt; a.x += a.vx * dt; a.a += a.va * dt; if (a.y <= 0) { // aterriza y rebota
+          a.y = 0; const g = -a.vy; if (g > 500) { chispas(a.x, innerHeight - suelo, a.i ? HIELO : FUEGO, 9, 60 + g * 0.05); buzz(10); a.el.classList.add('is-plaf'); setTimeout(() => a.el.classList.remove('is-plaf'), 180); } a.vy = g > 420 ? g * 0.38 : 0; a.vx *= 0.6; a.va = -a.a * 5; } } else {
+          a.a += (0 - a.a) * Math.min(1, dt * 12); const d = a.meta - a.x, q = Math.abs(d) < 4 ? 0 : Math.sign(d) * Math.min(innerWidth < 900 ? 420 : 760, 60 + Math.abs(d) * 3.4); a.vx += (q - a.vx) * Math.min(1, dt * 9); a.x += a.vx * dt;
+        }
+        const m = ancho * 0.4; if (a.y > 0 && (a.x < m || a.x > innerWidth - m)) { a.x = Math.max(m, Math.min(innerWidth - m, a.x)); a.vx *= -0.7; } // rebota en los bordes
+      }
+      const corre = a.y === 0 && !a.pega && Math.abs(a.vx) > 45, aire = a.y > 6 || !!a.pega;
+      if (corre !== a.corre) { a.corre = corre; a.el.classList.toggle('is-corre', corre); } if (aire !== a.aire) { a.aire = aire; a.el.classList.toggle('is-aire', aire); }
+      a.el.style.transform = `translate3d(${(a.x - ancho / 2).toFixed(1)}px, ${(-suelo - a.y).toFixed(1)}px, 0) rotate(${a.a.toFixed(1)}deg) scale(${escalaA})`;
     });
+    cine?.luz(actores.claude.x / innerWidth, actores.codex.x / innerWidth);
   };
-  requestAnimationFrame(frame);
-
-  /* ---------- interacción: la escena sigue el dedo o el mouse, y tocarla lanza un rayo ---------- */
-  intro.addEventListener('pointermove', (e) => duelo.apuntar(e.clientX, e.clientY), { passive: true });
-  intro.addEventListener('pointerdown', (e) => {
-    if (salida || e.target.closest('button')) return;
-    duelo.golpe(e.clientX, Math.min(e.clientY, duelo.suelo())); buzz(15);
+  lista.forEach((a) => {
+    const el = a.el; let ini = null;
+    el.addEventListener('pointerdown', (e) => { if (salida) return; e.stopPropagation(); el.setPointerCapture(e.pointerId); ini = { x: e.clientX, y: e.clientY, ax: a.x, ay: a.y, t: performance.now() }; });
+    el.addEventListener('pointermove', (e) => { if (!ini) return; const dx = e.clientX - ini.x, dy = ini.y - e.clientY; if (!a.pega && Math.hypot(dx, dy) < 7) return; a.pega = { x: ini.ax + dx, y: Math.max(0, ini.ay + dy) }; el.classList.add('is-pega'); });
+    const fin = () => {
+      if (!ini) return; const volo = !!a.pega; ini = null; a.pega = null; el.classList.remove('is-pega');
+      if (volo) { a.vx = Math.max(-1500, Math.min(1500, a.vx)); a.vy = Math.max(-900, Math.min(1500, a.vy)); a.y = Math.max(1, a.y); a.va = a.vx * 0.25; sonar('latigo'); } else toque(a);
+    };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+    el.addEventListener('click', (e) => { e.stopPropagation(); if (e.detail === 0) toque(a); }); // teclado
   });
-  const entrar = (b, conMusica) => {
-    if (salida) return; salida = true;
-    session.set('jx-intro', '1'); session.set('jx-son', conMusica ? '1' : '0');
-    duelo.elegir(conMusica ? -1.6 : 1.6);
-    if (conMusica) { sonar('disparo'); dispatchEvent(new CustomEvent('jx:musica')); } // dentro del toque: el navegador lo permite
-    buzz([20, 40, 60]);
-    const r = b.getBoundingClientRect();
-    intro.style.setProperty('--ox', `${r.left + r.width / 2}px`); intro.style.setProperty('--oy', `${r.top + r.height * 0.32}px`);
-    b.classList.add('is-elegida'); intro.classList.add('is-saliendo'); intro.dataset.mira = b.dataset.pil;
-    setTimeout(() => { html.classList.remove('con-intro'); html.classList.add('saliendo-intro'); dispatchEvent(new CustomEvent('jx:intro')); }, 950);
-    setTimeout(() => { vivo = false; html.classList.remove('saliendo-intro'); intro.remove(); removeEventListener('resize', duelo.medir); removeEventListener('keydown', tecla); }, 1900);
+  const toque = (a) => { saltarA(a, 860); a.va = (Math.random() < 0.5 ? -1 : 1) * 520; const [x, y] = centro(a); chispas(x, y, a.i ? HIELO : FUEGO, 16, 130); buzz(14); };
+
+  /* ---------- Diálogo ---------- */
+  const escapar = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const componer = (t) => { // cada letra es un span; las palabras no se parten
+    let clase = '', n = 0;
+    return t.split(' ').map((p) => { let out = ''; for (const ch of p) { if (ch === '*') clase = clase ? '' : 'oro'; else if (ch === '_') clase = clase ? '' : 'ceniza'; else out += `<s${clase ? ` class="${clase}"` : ''} data-n="${n++}">${escapar(ch)}</s>`; } return `<span>${out}</span>`; }).join(' ');
   };
+  let i = -1, letras = [], hechas = 0, acum = 0, espera = 0, ritmo = 26, hablando = null;
+  const callar = () => { if (hablando) { hablando.el.classList.remove('is-habla'); hablando = null; } };
+  const ponerEscena = (e) => { escena = e; intro.dataset.escena = e; cine?.escena(e); sonar(e === 'angel' || e === 'final' ? 'brillo' : 'golpe'); if (e !== 'noche') { intro.classList.remove('es-tajo'); void intro.offsetWidth; intro.classList.add('es-tajo'); } };
+  const siguiente = () => {
+    if (acto === 'pildoras') return;
+    const l = GUION[++i]; if (!l) { i = GUION.length - 1; return; }
+    callar(); dlg.classList.remove('is-lista');
+    if (l.cita || (acto === 'saludo' && l.e)) { acto = l.cita ? 'cita' : 'historia'; intro.dataset.acto = acto; }
+    if (!l.cita && acto === 'cita') { acto = 'historia'; intro.dataset.acto = acto; }
+    if (l.e) ponerEscena(l.e);
+    const destino = l.cita ? cita : txt; destino.innerHTML = componer(l.t || CITA) + (l.cita ? '<cite>Friedrich Nietzsche</cite>' : '');
+    voz.textContent = (l.t || CITA).replace(/[*_]/g, '');
+    letras = [...destino.querySelectorAll('s')]; hechas = 0; acum = -(l.cita ? 1100 : l.e ? 550 : 120); ritmo = l.cita ? 44 : 25; espera = 0;
+    if (!l.cita) { const a = actores[l.q]; dlg.dataset.q = l.q; quien.textContent = l.q === 'claude' ? 'Claude' : 'Codex'; hablando = a; a.el.classList.add('is-habla'); if (l.g) gesto(a, l.g, 2300); else if (i > 4) saltarA(a, 520); }
+    if (l.fx) { const a = actores.claude, b = actores.codex; setTimeout(() => { saltarA(a, 900); chispas(...centro(a), [...FUEGO, '#E3342B', '#3BC47A'], 26, 230); if (l.fx === 'ambos') { saltarA(b, 980); chispas(...centro(b), [...HIELO, '#FFD25E'], 26, 230); } sonar('cohete'); }, 420); }
+    piso();
+  };
+  const completa = () => { letras.forEach((s) => s.classList.add('on')); hechas = letras.length; };
+  const lista2 = () => { callar(); dlg.classList.add('is-lista'); if (GUION[i].fin) { intro.classList.add('es-fin'); lista.forEach((a) => gesto(a, 'is-baila', 2000)); iniciar.focus({ preventScroll: true }); } };
+  const escribir = (dt) => {
+    if (i < 0 || acto === 'pildoras') return;
+    if (hechas < letras.length) {
+      acum += dt * 1000;
+      while (acum > ritmo && hechas < letras.length) { const s = letras[hechas++]; s.classList.add('on'); acum -= ritmo + (/[.,:?]/.test(s.textContent) ? 150 : 0); if (hechas % 3 === 0) sonar(GUION[i].q === 'codex' ? 'voz2' : 'voz1'); }
+      if (hechas >= letras.length) lista2();
+    } else if (!GUION[i].fin) { espera += dt * 1000; if (espera > 1500 + letras.length * 21) siguiente(); } // avanza solo si nadie toca
+  };
+  const avanzar = () => { if (salida || acto === 'pildoras' || i < 0) return; if (hechas < letras.length) { completa(); lista2(); } else if (!GUION[i].fin) siguiente(); };
+
+  /* ---------- Píldoras ---------- */
+  const aPildoras = () => {
+    if (acto === 'pildoras') return; callar(); acto = 'pildoras'; intro.dataset.acto = acto; intro.classList.remove('es-fin'); cine?.escena('pildoras'); sonar('latigo');
+    lista.forEach((a) => { gesto(a, ''); saltarA(a, 640); }); piso(); ambiente(false); setTimeout(() => pildoras[0].focus({ preventScroll: true }), 900);
+  };
+  const entrar = (b, conMusica) => {
+    if (salida) return; salida = true; ambiente(false);
+    session.set('jx-intro', '1'); session.set('jx-son', conMusica ? '1' : '0');
+    cine?.elegir(conMusica ? -1 : 1);
+    if (conMusica) { sonar('latigo'); dispatchEvent(new CustomEvent('jx:musica')); } // dentro del toque: el navegador lo permite
+    buzz([20, 40, 60]); intro.dataset.mira = b.dataset.pil; b.classList.add('is-elegida'); intro.classList.add('is-saliendo'); saltarA(lista[conMusica ? 0 : 1], 1100);
+    setTimeout(() => { html.classList.remove('con-intro'); html.classList.add('saliendo-intro'); resto.forEach((n) => { n.inert = false; }); dispatchEvent(new CustomEvent('jx:intro')); }, 1500);
+    setTimeout(() => { vivo = false; html.classList.remove('saliendo-intro'); cine?.tirar(); intro.remove(); removeEventListener('resize', medir); removeEventListener('keydown', tecla); }, 2500);
+  };
+  pildoras.forEach((b) => {
+    const v = b.dataset.pil === 'roja' ? -1 : 1, act = actores[v < 0 ? 'claude' : 'codex'];
+    const mirar = () => { if (!salida && acto === 'pildoras') { cine?.sobre(v); intro.dataset.mira = b.dataset.pil; } }, soltar = () => { if (!salida) { cine?.sobre(0); delete intro.dataset.mira; } };
+    b.addEventListener('pointerenter', () => { mirar(); if (acto === 'pildoras') saltarA(act, 520); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) mirar(); });
+    b.addEventListener('pointerleave', soltar); b.addEventListener('blur', soltar); b.addEventListener('click', () => entrar(b, v < 0));
+  });
+
+  /* ---------- Controles ---------- */
+  intro.addEventListener('pointermove', (e) => {
+    cine?.mirar(e.clientX, e.clientY);
+    lista.forEach((a) => { const dx = e.clientX - a.x, dy = e.clientY - (innerHeight - suelo - ancho * 0.4), d = Math.max(60, Math.hypot(dx, dy)); a.ojos.style.setProperty('--mx', `${(dx / d * ancho * 0.022).toFixed(1)}px`); a.ojos.style.setProperty('--my', `${(dy / d * ancho * 0.018).toFixed(1)}px`); });
+  }, { passive: true });
+  intro.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) avanzar(); });
+  $('[data-intro-sig]').addEventListener('click', avanzar);
+  iniciar.addEventListener('click', () => { buzz([10, 30, 20]); aPildoras(); }); saltar.addEventListener('click', aPildoras);
+  bSon.addEventListener('click', () => { const si = session.get('jx-son') !== '1'; session.set('jx-son', si ? '1' : '0'); bSon.textContent = `Sonido: ${si ? 'sí' : 'no'}`; bSon.setAttribute('aria-pressed', String(si)); ambiente(si && acto !== 'pildoras'); if (si) sonar('brillo'); });
   const tecla = (e) => {
     if (salida) return;
-    if (e.key === 'Escape') entrar(pildoras[1], false);
-    if (e.key === 'ArrowLeft') pildoras[0].focus();
-    if (e.key === 'ArrowRight') pildoras[1].focus();
-    if (e.key === 'Tab') { e.preventDefault(); pildoras[document.activeElement === pildoras[0] ? 1 : 0].focus(); } // el foco no se escapa detrás
+    if (e.key === 'Escape') { if (acto === 'pildoras') entrar(pildoras[1], false); else aPildoras(); }
+    if (acto === 'pildoras') { if (e.key === 'ArrowLeft') pildoras[0].focus(); if (e.key === 'ArrowRight') pildoras[1].focus(); } else if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest?.('button')) { e.preventDefault(); avanzar(); }
   };
   addEventListener('keydown', tecla);
-  pildoras.forEach((b) => {
-    const v = b.dataset.pil === 'roja' ? -1 : 1;
-    const mirar = () => { if (!salida) { duelo.elegir(v); intro.dataset.mira = b.dataset.pil; } };
-    const soltar = () => { if (!salida) { duelo.elegir(0); delete intro.dataset.mira; } };
-    b.addEventListener('pointerenter', mirar); b.addEventListener('focus', mirar);
-    b.addEventListener('pointerleave', soltar); b.addEventListener('blur', soltar);
-    b.addEventListener('click', () => entrar(b, v < 0));
-  });
+  const medir = () => { cine?.medir(); piso(); }; addEventListener('resize', medir);
+
+  session.set('jx-son', '0'); piso(); suelo = metaSuelo;
+  let prev = performance.now(), t0 = prev;
+  const frame = (t) => {
+    if (!vivo) return; requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (t - prev) / 1000); if (dt < 0.012) return; prev = t;
+    if (i < 0 && t - t0 > 1500) siguiente();
+    mover(dt); escribir(dt); try { if (cine?.perdido()) throw 0; cine?.pintar(dt); } catch { cine = null; intro.classList.remove('con-cine'); intro.classList.add('sin-cine'); } // si el equipo pierde el 3D, sigue en CSS
+  };
+  requestAnimationFrame(frame);
 }

@@ -77,6 +77,7 @@ export const ALBUMS = [
 
 // Canciones que me gustan (favoritas). En Spotify son privadas: por eso viven aquí y se escuchan con el reproductor de Spotify.
 export const FAVORITES = [
+  { id: "2WzQbiXKpmRNLWXbqo8Z7b", name: "Liberian Girl", artist: "Michael Jackson", cover: C("https://i.scdn.co/image/ab67616d00001e02eb2087dcd1eb61f833bdedff", "https://i.scdn.co/image/ab67616d0000b273eb2087dcd1eb61f833bdedff") },
   { id: "2alc8VZAzDgdAsL2QMk3hu", name: "Skechers", artist: "DripReport", cover: C("https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b5ff469e1ef6b450b0bd8b01", "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273b5ff469e1ef6b450b0bd8b01") },
   { id: "1BktkzhQ6rhP1jTREtUdPK", name: "(It Goes Like) Nanana - Edit", artist: "Peggy Gou", cover: C("https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b58857b06c0d9ebf76458dc1", "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273b58857b06c0d9ebf76458dc1") },
   { id: "1p7xMy97vysFjYTpiEAc92", name: "Lobster Telephone", artist: "Peggy Gou", cover: C("https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b58857b06c0d9ebf76458dc1", "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273b58857b06c0d9ebf76458dc1") },

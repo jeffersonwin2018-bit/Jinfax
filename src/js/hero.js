@@ -99,6 +99,8 @@ export function initHero(root) {
   let i = 0, t0 = performance.now(), visible = true, pausa = false, prog = 0;
 
   // carga perezosa: la siguiente imagen se pide antes de que le toque
+  let gl = null;
+  const cuadroDe = (k) => { const im = $('img', slides[k]), [x, y] = (slides[k].style.getPropertyValue('--pos') || '50% 40%').split(' ').map(parseFloat); return { url: im.currentSrc || im.dataset.src || im.src, foco: [x / 100, 1 - y / 100], zoom: 1.05 }; };
   const preparar = (k) => { const img = $('img', slides[k]); if (img && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute('data-src'); } };
   preparar(1);
 
@@ -110,6 +112,7 @@ export function initHero(root) {
     setTimeout(() => viejo.classList.remove('is-sale'), 1800);
     i = k; preparar(k); preparar((k + 1) % slides.length);
     slides[k].classList.add('is-on');
+    gl?.mostrar(cuadroDe(k), 1700); gl?.bajar(cuadroDe((k + 1) % slides.length).url).catch(() => {});
     const s = slides[k].dataset;
     frase.classList.add('is-sale');
     autor.classList.add('is-sale');
@@ -131,6 +134,17 @@ export function initHero(root) {
   const cv = $('.hx__matrix', hero);
   const rain = !reduced && cv ? lluvia(cv) : null;
 
+  /* escenas en relieve y con escarcha (WebGL) */
+  const lienzo = $('.hx__gl', hero), html = document.documentElement, abajo = () => { gl = null; hero.classList.remove('is-gl'); };
+  const montar = () => import('./hero3d.js').then(async (m) => {
+    if (!hero.isConnected) return;
+    const g = m.crearHero(lienzo, { movil: !finePointer, fiesta: html.classList.contains('fiesta') }); const k = i; await g.mostrar(cuadroDe(k), 0); gl = g; if (i !== k) g.mostrar(cuadroDe(i), 900); hero.classList.add('is-gl');
+  }).catch(abajo);
+  if (!reduced && lienzo) { if (html.classList.contains('con-intro')) addEventListener('jx:intro', montar, { once: true }); else montar(); }
+  hero.addEventListener('pointermove', (e) => { if (gl) { const r = hero.getBoundingClientRect(); gl.mirar(e.clientX - r.left, e.clientY - r.top); } }, { passive: true });
+  off.push(() => { gl?.tirar(); gl = null; });
+  let prevGl = 0;
+
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; });
   io.observe(hero); off.push(() => io.disconnect());
   const vis = () => { if (document.visibilityState === 'visible') t0 = performance.now() - prog * DURA; };
@@ -144,6 +158,7 @@ export function initHero(root) {
   off.push(onFrame((t, s) => {
     if (!visible) { t0 = t - prog * DURA; return; }
     rain?.pintar(t, s.beat);
+    if (gl && t - prevGl > 24) { const dt = Math.min(0.05, (t - prevGl) / 1000); prevGl = t; if (gl.perdido()) abajo(); else gl.pintar(dt); }
     if (pausa) { t0 = t - prog * DURA; return; }
     prog = Math.min(1, (t - t0) / DURA);
     barrasEl.style.setProperty('--p', prog.toFixed(4));

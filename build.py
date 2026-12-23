@@ -7,7 +7,7 @@ Después de compilar: git add -A && git commit && git push → Vercel publica so
 import json, os, subprocess, shutil, re
 from laminas import lamina
 from revolver import revolver
-from mascotas import corredores, pandilla
+from mascotas import actores, pandilla
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(ROOT, 'src'), os.path.join(ROOT, 'sitio')
 SITE = 'https://jinfax.vercel.app'  # cámbialo si usas otro dominio
@@ -70,20 +70,24 @@ def layout(slug, body, title, desc, page):
 <script type="module" src="/assets/js/core.js?v={VERSION}"></script>
 </head>
 <body data-page="{page}">
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX">
-  <canvas class="intro__duelo" aria-hidden="true"></canvas>
-  <div class="intro__cab">
-    <p class="intro__marca" aria-label="JinfaX"><span data-l="J">J</span><span data-l="I">I</span><span data-l="N">N</span><span data-l="F">F</span><span data-l="A">A</span><span data-l="X">X</span></p>
-    <p class="intro__lema">Kuntur contra Ukhu. Toca la escena.</p>
-  </div>
-  <div class="intro__pie">
-    <h2 class="intro__pregunta"><em>Arriba pelean. Abajo decides tú.</em>¿Cómo quieres entrar?</h2>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX" data-acto="saludo">
+  <div class="intro__respaldo" aria-hidden="true"></div>
+  <canvas class="intro__cine" aria-hidden="true"></canvas>
+  <div class="intro__sombra" aria-hidden="true"></div>
+  <i class="intro__franja" aria-hidden="true"></i><i class="intro__franja" aria-hidden="true"></i>
+  <div class="intro__cab"><button class="intro__op" type="button" data-intro-son aria-pressed="false">Sonido: no</button><button class="intro__op" type="button" data-intro-saltar>Saltar historia</button></div>
+  <p class="intro__marca" aria-hidden="true"><span>J</span><span>I</span><span>N</span><span>F</span><span>A</span><span>X</span></p>
+  <blockquote class="intro__cita" data-intro-cita></blockquote>
+  <div class="intro__elige">
+    <h2>¿Cómo quieres entrar?</h2>
     <div class="intro__pildoras">
-      <button class="pil pil--roja" type="button" data-pil="roja"><span class="pil__cap" aria-hidden="true"><i></i><i></i><b><u></u><u></u><u></u><u></u></b></span><strong>Con música</strong><small>Sube el volumen</small></button>
-      <button class="pil pil--azul" type="button" data-pil="azul"><span class="pil__cap" aria-hidden="true"><i></i><i></i><b><svg viewBox="-12 -12 24 24"><path d="M0 -10V10M-8.7 -5L8.7 5M-8.7 5L8.7 -5M-3 -8L0 -5L3 -8M-3 8L0 5L3 8M-8.4 -1.4L-4.3 -2.5L-5.4 -6.6M8.4 1.4L4.3 2.5L5.4 6.6M-8.4 1.4L-4.3 2.5L-5.4 6.6M8.4 -1.4L4.3 -2.5L5.4 -6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></b></span><strong>Sin música</strong><small>Entra en silencio</small></button>
+      <button class="pil pil--roja" type="button" data-pil="roja"><i class="pil__css" aria-hidden="true"></i><strong>Con música</strong><small>Píldora roja. Sube el volumen.</small></button>
+      <button class="pil pil--azul" type="button" data-pil="azul"><i class="pil__css" aria-hidden="true"></i><strong>Sin música</strong><small>Píldora azul. Entra en silencio.</small></button>
     </div>
-    <div class="intro__carga"><div class="intro__pista"><i></i><div class="intro__corren" aria-hidden="true">{corredores()}</div></div><p><span data-intro-msg>despertando a las bestias</span><span data-intro-pct>0%</span></p></div>
   </div>
+  <div class="intro__actores">{actores()}</div>
+  <div class="dlg" data-intro-dlg><span class="dlg__quien" data-intro-quien></span><p class="dlg__txt" data-intro-txt></p><p class="sr-only" aria-live="polite" data-intro-voz></p><button class="dlg__sig" type="button" data-intro-sig aria-label="Continuar"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M2 2L10 12L18 2Z" fill="currentColor"/></svg></button></div>
+  <button class="intro__iniciar" type="button" data-intro-iniciar><span>Iniciar partida</span></button>
   <i class="intro__luz" aria-hidden="true"></i>
 </div>
 {read('partials/sprite.svg')}

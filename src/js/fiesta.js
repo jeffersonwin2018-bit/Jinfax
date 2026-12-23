@@ -55,6 +55,18 @@ if (enFiesta && !reduced) {
     c.globalAlpha = 1;
   });
 }
+/* ---------- Carámbanos: cuelgan de la barra, del cuadro y del pie ---------- */
+export function carambanos(root = document) {
+  if (!enFiesta) return;
+  $$('.topbar, .evo__cuadro, .noc, .footer', root).forEach((el) => {
+    if ($(':scope > .hielo', el)) return;
+    const W = 1200, esc = Math.max(0.5, Math.min(1, el.clientWidth / 1200)), paso = 15 / esc; let d = 'M0 0', b = '', x = 0, k = 0;
+    while (x < W) { const w = paso * (0.6 + Math.random() * 0.9), l = 7 + Math.random() ** 2.4 * 44; d += `L${x.toFixed(0)} 4Q${(x + w * 0.42).toFixed(1)} 6 ${(x + w / 2).toFixed(1)} ${l.toFixed(1)}Q${(x + w * 0.58).toFixed(1)} 6 ${(x + w).toFixed(1)} 4`; if (k++ % 2) b += `M${(x + w * 0.4).toFixed(1)} 4L${(x + w * 0.48).toFixed(1)} ${(l * 0.72).toFixed(1)}`; x += w; }
+    el.insertAdjacentHTML('beforeend', `<svg class="hielo" viewBox="0 0 ${W} 54" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gHielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6FBFF" stop-opacity=".95"/><stop offset=".25" stop-color="#BFE2FA" stop-opacity=".8"/><stop offset="1" stop-color="#7FC0F2" stop-opacity=".25"/></linearGradient></defs><path d="${d}L${W} 0Z" fill="url(#gHielo)"/><path d="${b}" stroke="#fff" stroke-width="1.4" opacity=".7"/></svg>`);
+  });
+}
+if (enFiesta) requestAnimationFrame(() => carambanos());
+
 export const fuegos = (n) => { lanzar(n); dispatchEvent(new CustomEvent('jx:fuegos')); };
 
 /* ---------- Árbol hecho de código ---------- */
@@ -72,6 +84,7 @@ function arbol(el) {
 export function initFiesta(root) {
   const sec = $('[data-fiesta]', root);
   if (!sec || !enFiesta) return () => {};
+  requestAnimationFrame(() => carambanos(root));
   sec.hidden = false;
   arbol($('.arbol', sec));
   const lima = () => new Date(Date.now() - LIMA); // leer con getUTC*

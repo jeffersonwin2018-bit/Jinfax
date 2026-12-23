@@ -20,7 +20,7 @@
 .icon-btn--ghost:hover { color: var(--paper); background: rgba(237,234,227,.06); }
 
 /* ---------- Cabecera tipo playlist ---------- */
-.pl-hero { position: relative; isolation: isolate; padding: calc(84px + var(--safe-t)) var(--gutter) 0; max-width: none; --h-tint: 201, 122, 69; }
+.pl-hero { position: relative; isolation: isolate; padding: calc(84px + var(--safe-t)) var(--gutter) 0; max-width: none; overflow-x: clip; --h-tint: 201, 122, 69; }
 .pl-hero__bg { position: absolute; inset: 0 0 -140px; z-index: -1; pointer-events: none;
   background: linear-gradient(to bottom, rgba(var(--h-tint), .55), rgba(var(--h-tint), .18) 55%, transparent); transition: background .8s var(--ease); }
 .pl-hero__in { max-width: 1280px; margin: 0 auto; display: grid; justify-items: center; gap: 22px; }

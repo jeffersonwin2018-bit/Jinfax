@@ -92,6 +92,18 @@ html:not(.fiesta) .gun-fiesta { display: none; }
 .tiro.is-golpe .tiro__bala { opacity: 0; }
 .tiro.is-fuera { opacity: 0; transition: opacity .35s; }
 
+/* ---------- Arma en 3D (revolver3d.js): el lienzo manda y los botones reales van encima ---------- */
+.rev__gl { position: absolute; left: -14%; top: -22%; width: 128%; height: 144%; opacity: 0; transition: opacity .7s; pointer-events: none; }
+.rev.is-gl .rev__gl { opacity: 1; }
+.rev.is-gl.is-abierto .rev__gl { -webkit-mask: radial-gradient(closest-side, #000 74%, transparent 97%); mask: radial-gradient(closest-side, #000 74%, transparent 97%); }
+.rev.is-gl .gun__svg, .rev.is-gl .gun__fuego, .rev.is-gl .gun__humo, .rev.is-gl .tam__svg, .rev.is-gl .tam__marca { display: none; }
+.rev.is-gl .gun, .rev.is-gl .gun__espejo { transform: none !important; animation: none !important; opacity: 1 !important; }
+.rev.is-gl .gun__abrir { left: 22%; top: 9%; width: 27%; height: 46%; } .rev.is-gl .gun__gatillo { left: 22%; top: 56%; width: 24%; height: 24%; }
+.rev.is-gl .tam { inset: 0; width: auto; aspect-ratio: auto; margin: 0; transform: none; transition: visibility 0s .1s; } .rev.is-gl.is-abierto .tam { transition: visibility 0s .5s, opacity 0s; }
+.rev.is-gl .tam__gira { transform: none !important; }
+.rev.is-gl .bala { width: 13.5%; margin: -6.75% 0 0 -6.75%; background: none; box-shadow: none; }
+.rev.is-gl .bala__cara { background: none; } .rev.is-gl .bala__cara svg { display: none; }
+
 @media (max-width: 899px) {
   .rev__escena { margin-top: 4px; }
   .rev__info { padding-bottom: 74px; } /* sitio para que corran las mascotas */
@@ -100,7 +112,7 @@ html:not(.fiesta) .gun-fiesta { display: none; }
   .rev__escena { width: min(68vw, 40svh); }
   .rev__chips { justify-self: start; gap: 3px; } /* deja libre el botón del chat */
   .rchip { width: 42px; }
-  .pandilla .masc { width: 50px; } .pandilla .masc--bit { width: 44px; }
+  .pandilla .masc { width: 50px; } .pandilla .masc--codex { width: 44px; }
   .rev__ficha strong { font-size: 18px; } .rev__info { gap: 7px; padding-bottom: 50px; }
   .rev__btn { height: 44px; }
 }

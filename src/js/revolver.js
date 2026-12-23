@@ -37,10 +37,11 @@ export function bindRevolver(root = document) {
   const pulso = (c, ms) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); luego(() => el.classList.remove(c), ms); };
 
   let activa = 0, ang = 0, anim = null, abierto = false, ocupado = false, visible = true;
-  const girarA = (a) => { ang = a; cil.style.transform = `rotate(${a.toFixed(2)}deg)`; cil.style.setProperty('--contra', `${(-a).toFixed(2)}deg`); };
+  let gl = null; // el arma en 3D (revolver3d.js); si el equipo no puede, queda el grabado en SVG
+  const girarA = (a) => { ang = a; gl?.angulo(a); cil.style.transform = `rotate(${a.toFixed(2)}deg)`; cil.style.setProperty('--contra', `${(-a).toFixed(2)}deg`); };
   const cargar = (k, vueltas = 0, ms = 420) => {
     activa = k; const d = datos[k];
-    el.style.setProperty('--c', d.c);
+    el.style.setProperty('--c', d.c); gl?.color(d.c);
     $('[data-rev-nombre]', el).textContent = d.nombre; $('[data-rev-user]', el).textContent = d.user;
     icono.setAttribute('href', d.icono);
     chips.forEach((c, i) => c.classList.toggle('is-activa', i === k)); balas.forEach((b, i) => b.classList.toggle('is-activa', i === k));
@@ -51,7 +52,7 @@ export function bindRevolver(root = document) {
   };
   const abrir = (si) => {
     if (abierto === si) return;
-    abierto = si; el.classList.toggle('is-abierto', si); tam.setAttribute('aria-hidden', String(!si));
+    abierto = si; gl?.abrir(si); el.classList.toggle('is-abierto', si); tam.setAttribute('aria-hidden', String(!si));
     txtAbrir.textContent = si ? 'Cerrar tambor' : 'Abrir tambor';
     $('.rev__acc [data-rev-abrir]', el).setAttribute('aria-expanded', String(si));
     sonar(si ? 'abrir' : 'clic'); buzz(si ? [8, 40, 12] : 14);
@@ -61,7 +62,7 @@ export function bindRevolver(root = document) {
   const disparar = (k) => {
     if (ocupado) return; ocupado = true;
     if (k !== activa) cargar(k, 0, 200);
-    const previa = abierto ? 260 : 0; if (abierto) abrir(false);
+    const previa = abierto ? (gl ? 420 : 260) : 0; if (abierto) abrir(false);
     const d = datos[k];
     // la pestaña se pide a menos de 1 s del toque: así el navegador no la bloquea
     if (reduced) { open(d.url, '_blank', 'noopener'); ocupado = false; return; }
@@ -77,11 +78,11 @@ export function bindRevolver(root = document) {
     $('.tiro__ir', capa).addEventListener('click', () => setTimeout(cerrar, 300));
     addEventListener('keydown', esc);
 
-    setTimeout(() => el.classList.add('is-amartillado'), previa);
+    setTimeout(() => { el.classList.add('is-amartillado'); gl?.amartillar(true); }, previa);
     setTimeout(() => {
-      el.classList.remove('is-amartillado'); pulso('is-fuego', 640); pulso('is-humo', 2800);
+      el.classList.remove('is-amartillado'); pulso('is-fuego', 640); pulso('is-humo', 2800); gl?.disparar();
       sonar('disparo'); buzz([30, 30, 60]); dispatchEvent(new CustomEvent('jx:disparo'));
-      const q = gun.getBoundingClientRect(), x = q.right - q.width * 0.08, y = q.top + q.height * 0.237, cx = innerWidth / 2, cy = innerHeight / 2;
+      const q = gun.getBoundingClientRect(), b3 = gl?.boca(), x = b3 ? b3.x : q.right - q.width * 0.08, y = b3 ? b3.y : q.top + q.height * 0.237, cx = innerWidth / 2, cy = innerHeight / 2;
       document.body.append(capa);
       $('.tiro__bala', capa).animate([
         { transform: `translate(${x}px, ${y}px) scale(.16) rotate(0)` },
@@ -99,7 +100,7 @@ export function bindRevolver(root = document) {
   /* ---------- Interacción ---------- */
   $$('[data-rev-abrir]', el).forEach((b) => b.addEventListener('click', () => { if (!ocupado) abrir(!abierto); }));
   $$('[data-rev-disparar]', el).forEach((b) => b.addEventListener('click', () => disparar(activa)));
-  balas.forEach((b, k) => b.addEventListener('click', () => { if (ocupado) return; cargar(k); sonar('clic'); buzz(10); luego(() => abrir(false), 520); }));
+  balas.forEach((b, k) => b.addEventListener('click', () => { if (ocupado) return; cargar(k); sonar('clic'); buzz(10); luego(() => abrir(false), gl ? 760 : 520); }));
   chips.forEach((a, k) => a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || reduced) return; // clic especial: enlace normal
     e.preventDefault(); disparar(k);
@@ -117,13 +118,32 @@ export function bindRevolver(root = document) {
   girarA(0); cargar(de === 0 ? 1 : 0);
 
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }); io.observe(el);
+  /* ---------- Arma en 3D: se descarga cuando ya pasó la entrada ---------- */
+  const cv = $('[data-rev-gl]', el), cuna = $('.rev__escena', el), html = document.documentElement;
+  const quitar3d = () => { gl = null; el.classList.remove('is-gl'); balas.forEach((b) => b.removeAttribute('style')); datos.forEach((d, k) => { balas[k].style.cssText = estilos[k]; }); };
+  const estilos = balas.map((b) => b.style.cssText);
+  const montar3d = () => import('./revolver3d.js').then((m) => {
+    if (!el.isConnected) return; el.classList.add('is-gl');
+    gl = m.crearRevolver(cv, { datos, movil: !finePointer, fiesta: html.classList.contains('fiesta') }); gl.color(datos[activa].c); gl.angulo(ang); gl.abrir(abierto);
+  }).catch(() => { el.classList.remove('is-gl'); });
+  if (!reduced) { if (html.classList.contains('con-intro')) addEventListener('jx:intro', montar3d, { once: true }); else montar3d(); }
+  if (finePointer) addEventListener('pointermove', function seguir(e) { if (!el.isConnected) { removeEventListener('pointermove', seguir); return; } if (gl && visible) { const q = cuna.getBoundingClientRect(); gl.mirar(Math.max(-1, Math.min(1, (e.clientX - q.left - q.width / 2) / (innerWidth * 0.5))), Math.max(-1, Math.min(1, (e.clientY - q.top - q.height / 2) / (innerHeight * 0.5)))); } }, { passive: true });
+  let prev3 = 0;
+
   let mx = 0; if (finePointer) el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); mx = ((e.clientY - r.top) / r.height - 0.5) * -7; });
   el.addEventListener('pointerleave', () => { mx = 0; });
   let gz = 0, latido = 0;
   const fin = onFrame((t, st) => {
-    if (!el.isConnected) { fin(); io.disconnect(); relojes.forEach(clearTimeout); return; }
+    if (!el.isConnected) { fin(); gl?.tirar(); gl = null; io.disconnect(); relojes.forEach(clearTimeout); return; }
     if (anim) { const p = Math.min(1, (t - anim.t0) / anim.ms); girarA(anim.de + (anim.a - anim.de) * (1 - (1 - p) ** 3)); if (p >= 1) anim = null; }
     if (!visible || reduced) return;
+    if (gl) {
+      const dt = (t - prev3) / 1000; if (dt < (gl.quieto && !anim ? 0.03 : 0.012)) return; prev3 = t;
+      if (gl.perdido()) { quitar3d(); return; }
+      gl.pintar(Math.min(0.05, dt), t / 1000);
+      if (abierto || !gl.quieto) gl.puntos().forEach(([u, v], k) => { balas[k].style.left = `${(u * 128 - 14).toFixed(2)}%`; balas[k].style.top = `${(v * 144 - 22).toFixed(2)}%`; });
+      return;
+    }
     gz += (mx + Math.sin(t / 1300) * 1.5 - gz) * 0.08; // flota y apunta con el cursor
     gun.style.setProperty('--gz', `${gz.toFixed(2)}deg`);
     if (Math.abs(st.beat - latido) > 0.02) { latido = st.beat; el.style.setProperty('--beat', latido.toFixed(2)); }
