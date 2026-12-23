@@ -1,25 +1,17 @@
 <div class="philo" id="philo">
   <div class="philo__bg" id="philoBg" aria-hidden="true"></div>
-  <header class="pl-hero pl-hero--philo" id="philoHero">
-    <div class="pl-hero__bg" aria-hidden="true"></div>
-    <div class="pl-hero__in">
-      <div class="pl-hero__cover philo-cover" aria-hidden="true">
-        <div class="philo-cover__faces" id="philoFaces"></div>
-        <svg class="philo-cover__q"><use href="#i-quote"/></svg>
-        <span class="philo-cover__t">Filo<em>sofía</em></span>
-        <span class="philo-cover__s">JinfaX · para no rendirse</span>
-      </div>
-      <div class="pl-hero__meta">
-        <span class="eyebrow">// 04 — pensar para resistir</span>
-        <h1 class="pl-hero__title">Filo<em>sofía.</em></h1>
-        <p class="pl-hero__lead">Frases que sostienen. Toca una para leerla a pantalla completa y compártela en tu estado si te pega.</p>
+  <header class="esc esc--filo cg" id="philoHero" data-cg>
+    <div class="cg__rayos" aria-hidden="true"></div>
+    <div class="f-sol" aria-hidden="true"></div>
+    <div aria-hidden="true"><div class="cg__p f-tierra"><img src="/assets/collage/tierra.webp" alt="" decoding="async"></div><div class="cg__p f-angel"><img src="/assets/collage/angel.webp" alt="" decoding="async"></div><div class="cg__p f-nietzsche"><img src="/assets/collage/nietzsche.webp" alt="" decoding="async"></div><div class="cg__p f-laotse"><img src="/assets/collage/laotse.webp" alt="" decoding="async"></div></div>
+    <div class="esc__abajo">
+      <h1 class="esc__t">Filosofía</h1>
+      <p class="esc__lead">Nadie te trajo el manual. Estas son las frases que a mí me sostienen: toca una, léela en grande y llévatela.</p>
+      <div class="esc__ir">
+        <button class="play-big play-big--lg" id="philoRead" type="button" aria-label="Empezar a leer"><svg><use href="#i-play"/></svg></button>
+        <button class="icon-btn icon-btn--ghost" id="oracle" type="button" aria-label="Oráculo: una frase al azar"><svg><use href="#i-shuffle"/></svg></button>
         <p class="pl-hero__stats" id="philoStats"></p>
       </div>
-    </div>
-    <div class="pl-actions">
-      <button class="play-big play-big--lg" id="philoRead" type="button" aria-label="Empezar a leer"><svg><use href="#i-play"/></svg></button>
-      <button class="icon-btn icon-btn--ghost" id="oracle" type="button" aria-label="Oráculo: una frase al azar"><svg><use href="#i-shuffle"/></svg></button>
-      <span class="pl-actions__hint">Oráculo: deja que el azar elija</span>
     </div>
   </header>
 

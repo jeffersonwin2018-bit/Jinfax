@@ -99,17 +99,18 @@ def layout(slug, body, title, desc, page):
 <header class="topbar" id="topbar">
   <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
-    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
+    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir la música de bienvenida">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
-      <span class="island__name">Les<small>· slowed</small></span>
+      <span class="island__name" id="islandName">Música</span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
     <div class="island__panel" aria-hidden="true">
       <div class="island__cover" id="islandCover"></div>
-      <div class="island__meta"><strong>Les — Instrumental Slowed</strong><span>Fironn</span></div>
+      <div class="island__meta"><strong id="islandTitle">Música de bienvenida</strong><span id="islandArtist">JinfaX</span></div>
       <div class="island__ctrl">
         <button class="icon-btn island__play" id="islandPlay" type="button" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
-        <a class="icon-btn" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+        <button class="icon-btn" id="islandNext" type="button" aria-label="Otra canción"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" id="islandLink" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
@@ -272,7 +273,7 @@ if __name__ == '__main__':
     VERSION = h.hexdigest()[:8]
     mp = read('partials/map.svg')
     for slug, f, title, desc, page in PAGES:
-        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp).replace('<!--REVOLVER-->', revolver_html))
+        body = re.sub(r'<!--LAM:(\w+)-->', lambda m: lamina(m.group(1)), read('pages/' + f).replace('<!--MAP-->', mp).replace('<!--REVOLVER-->', revolver_html).replace('<!--PROYECTOS-->', read('partials/proyectos.html')))
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(layout(slug, body, title, desc, page))
@@ -287,11 +288,11 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'admin'), exist_ok=True)
     open(os.path.join(OUT, 'admin', 'index.html'), 'w', encoding='utf-8').write(read('admin.html').replace('{VERSION}', ah).replace('<!--SPRITE-->', read('partials/sprite.svg')))
     # /mj/: enlace corto para compartir el homenaje, con su propia vista previa; lleva directo a la sección
-    os.makedirs(os.path.join(OUT, 'mj'), exist_ok=True); tmj, dmj = 'Michael Jackson, el Rey del Pop — JinfaX', 'Una mirada, su nombre en oro y lo que significa para mí. Mi homenaje a Michael Jackson.'
+    os.makedirs(os.path.join(OUT, 'mj'), exist_ok=True); tmj, dmj = 'Michael Jackson, el Rey del Pop — JinfaX', 'El artista número 1 de mi vida y de la de muchos. Mi homenaje a Michael Jackson.'
     open(os.path.join(OUT, 'mj', 'index.html'), 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{tmj}</title><meta name="description" content="{dmj}">
 <link rel="canonical" href="{SITE}/musica/"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}/mj/"><meta property="og:title" content="{tmj}"><meta property="og:description" content="{dmj}">
-<meta property="og:image" content="{SITE}/assets/mj/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{SITE}/assets/mj/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=/musica/#mj"><script>location.replace('/musica/#mj')</script><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#050304;color:#E9BE63;font:600 18px system-ui}}a{{color:inherit}}</style></head>
 <body><a href="/musica/#mj">Ver el homenaje a Michael Jackson</a></body></html>''')
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(layout('404', nf, 'Página no encontrada — JinfaX', 'Esta página no existe.', 'notfound'))

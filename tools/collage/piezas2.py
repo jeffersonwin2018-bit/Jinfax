@@ -1,0 +1,5 @@
+import cv2,numpy as np
+O='collage/t/'
+e=cv2.imread('pinturas/tierra.jpg'); h,w=e.shape[:2]; g=cv2.GaussianBlur(cv2.cvtColor(e,cv2.COLOR_BGR2GRAY),(0,0),3); m=(g>26).astype('uint8'); n,l,s,_=cv2.connectedComponentsWithStats(m); k=1+s[1:,4].argmax(); x,y,a,b=s[k][:4]; print(w,h,x,y,a,b)
+cx,cy,r=x+a/2,y+b/2,(a+b)/4-5; Y,X=np.mgrid[:h,:w]; al=np.clip(r-np.hypot(X-cx,Y-cy),0,2)*127.5; im=np.dstack([e,al.astype('uint8')]); im=im[int(cy-r):int(cy+r)+1,int(cx-r):int(cx+r)+1]; cv2.imwrite(O+'tierra.png',cv2.resize(im,(1500,1500),interpolation=cv2.INTER_AREA))
+a=cv2.imread('recorte/adan.png',-1); h,w=a.shape[:2]; P=(np.array([(.28,.18),(.60,.10),(.74,.10),(.772,.19),(.77,.27),(.66,.27),(.52,.385),(.28,.42)])*[w,h]).astype(int); m=np.zeros((h,w),'uint8'); cv2.fillPoly(m,[P],255); X=np.arange(w)/w; a[:,:,3]=(a[:,:,3]/255.*cv2.GaussianBlur(m,(0,0),1.2)*np.clip((X-.30)/.06,0,1)).astype('uint8'); ys,xs=np.where(a[:,:,3]>10); a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]; a=cv2.resize(a,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC); cv2.imwrite(O+'brazo.png',a); print(a.shape)

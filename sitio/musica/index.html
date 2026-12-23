@@ -18,8 +18,8 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="preconnect" href="https://i.scdn.co" crossorigin>
-<link rel="stylesheet" href="/assets/css/app.css?v=081c87b7">
-<script type="module" src="/assets/js/core.js?v=081c87b7"></script>
+<link rel="stylesheet" href="/assets/css/app.css?v=28f6fda6">
+<script type="module" src="/assets/js/core.js?v=28f6fda6"></script>
 </head>
 <body data-page="musica">
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX" data-acto="saludo">
@@ -51,17 +51,18 @@
 <header class="topbar" id="topbar">
   <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
-    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
+    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir la música de bienvenida">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
-      <span class="island__name">Les<small>· slowed</small></span>
+      <span class="island__name" id="islandName">Música</span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
     <div class="island__panel" aria-hidden="true">
       <div class="island__cover" id="islandCover"></div>
-      <div class="island__meta"><strong>Les — Instrumental Slowed</strong><span>Fironn</span></div>
+      <div class="island__meta"><strong id="islandTitle">Música de bienvenida</strong><span id="islandArtist">JinfaX</span></div>
       <div class="island__ctrl">
         <button class="icon-btn island__play" id="islandPlay" type="button" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
-        <a class="icon-btn" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+        <button class="icon-btn" id="islandNext" type="button" aria-label="Otra canción"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" id="islandLink" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
@@ -81,15 +82,16 @@
 <nav class="tabbar" id="tabbar" aria-label="Navegación rápida"><a href="/"><svg><use href="#i-home"/></svg><span>Inicio</span></a><a href="/musica/" aria-current="page"><svg><use href="#i-music"/></svg><span>Música</span></a><a href="/inspiracion/"><svg><use href="#i-camera"/></svg><span>Inspira</span></a><a href="/baje-de-pepa/"><svg><use href="#i-game"/></svg><span>Relajo</span></a><a href="/filosofia/"><svg><use href="#i-quote"/></svg><span>Filosofía</span></a></nav>
 
 <main id="app" data-page="musica" data-title="Música — JinfaX" data-desc="La biblioteca de JinfaX al estilo Spotify: mis canciones favoritas, 26 playlists por vibra, adelantos de 30 s y un reproductor que se tiñe con cada portada.">
-<!-- HOMENAJE A MICHAEL JACKSON: la mirada, dedicatoria, tema favorito, premios, cine y su web -->
+<!-- HOMENAJE A MICHAEL JACKSON: su retrato con la corona, dedicatoria, tema favorito, premios, cine y su web -->
 <section class="rey" id="mj" aria-labelledby="mj-title">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="rey-sombrero" viewBox="0 0 48 48"><path d="M4 31c5 6 13 8 20 8s15-2 20-8c-4 1-7 0-9-2l-3-15c-1-4-5-4-8-1-3-3-7-3-8 1l-3 15c-2 2-5 3-9 2z"/><path d="M13 27c6 3 16 3 22 0"/></symbol><symbol id="rey-guante" viewBox="0 0 48 48"><path d="M15 44V30l-6-7c-2-3 1-5 3-3l5 4V9c0-4 4-4 4 0v10V6c0-4 5-4 5 0v13V8c0-4 5-4 5 0v13-8c0-4 4-4 4 0v17c0 4-2 6-3 8v6z"/><path d="M15 39h17M21 27h.1M26 30h.1M30 26h.1M22 33h.1"/></symbol><symbol id="rey-zapato" viewBox="0 0 48 48"><path d="M8 8h11v15c3 4 9 5 16 7 5 1 7 4 6 8H8z"/><path d="M8 32h33M19 23l-4 3M8 14h11M27 27l-2 4M44 12l-3 3M46 20h-4"/></symbol><symbol id="rey-micro" viewBox="0 0 48 48"><circle cx="31" cy="14" r="8"/><path d="M25 20 9 38l2 3 3 0 16-17M24 9l13 13M28 6.500l10 10"/></symbol><symbol id="rey-corona" viewBox="0 0 48 48"><path d="M7 37 5 15l10 9 9-15 9 15 10-9-2 22z"/><path d="M8 42h32"/><circle cx="24" cy="29" r="2"/></symbol><symbol id="rey-estrella" viewBox="0 0 48 48"><path d="m24 5 5.600 12.600L43 19l-10 9.200L36 42l-12-7-12 7 3-13.800L5 19l13.400-1.400z"/><circle cx="24" cy="25" r="4"/></symbol><symbol id="rey-disco" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="1.500"/><path d="M24 11a13 13 0 0 1 13 13M24 37a13 13 0 0 1-13-13"/></symbol><symbol id="rey-chaqueta" viewBox="0 0 48 48"><path d="m17 7-10 6-2 27h7l2-16v18h20V24l2 16h7l-2-27-10-6-7 7z"/><path d="M24 14v28M14 20l10 7 10-7M17 7l7 13 7-13"/></symbol><symbol id="rey-corazon" viewBox="0 0 48 48"><path d="M24 42C11 33 5 26 5 18c0-10 13-13 19-3 6-10 19-7 19 3 0 8-6 15-19 24z"/><path d="M6 21h36M24 15c-6 8-6 17 0 27M24 15c6 8 6 17 0 27"/></symbol><symbol id="rey-gramofono" viewBox="0 0 48 48"><path d="M8 43h28v-7H8zM12 36v-4h20v4M27 32c5-3 4-9-1-10"/><path d="M26 22 9 19C7 11 14 4 22 6z"/><path d="M9 19C14 17 20 11 22 6"/></symbol><symbol id="rey-templo" viewBox="0 0 48 48"><path d="M5 17 24 6l19 11zM9 17v20M19 17v20M29 17v20M39 17v20M5 42h38M7 37h34"/></symbol><symbol id="rey-uno" viewBox="0 0 48 48"><circle cx="24" cy="18" r="13"/><path d="m21 14 4-3v14M16 30l-4 13 7-3 5 4 5-4 7 3-4-13"/></symbol><symbol id="rey-tele" viewBox="0 0 48 48"><rect x="5" y="13" width="38" height="25" rx="4"/><path d="m16 5 8 8 8-8M14 43h20M20 20l9 5.500-9 5.500z"/></symbol><symbol id="rey-estadio" viewBox="0 0 48 48"><ellipse cx="24" cy="20" rx="19" ry="8"/><path d="M5 20v13c0 5 9 9 19 9s19-4 19-9V20M15 27v13M24 28v14M33 27v13"/><ellipse cx="24" cy="20" rx="9" ry="3.500"/></symbol></svg>
   <div class="rey-esc">
-    <img class="rey-esc__mj" src="/assets/mj/mj.webp" alt="Monograma MJ con corona, dibujado para este homenaje" width="488" height="656" decoding="async">
-    <div class="rey-joya" role="img" aria-label="Una mirada entre filigranas de oro, en homenaje a la portada de Dangerous"><span class="rey-joya__ojos"><img src="/assets/mj/mirada.webp" alt="" width="1200" height="744" decoding="async"><canvas data-rey-mirada></canvas></span><img class="rey-joya__oro" src="/assets/mj/joya.webp" alt="" width="1600" height="992" decoding="async"></div>
+    <div class="rey-esc__foto"><img src="/assets/mj/michael.webp" alt="Michael Jackson canta con los ojos cerrados y el micrófono entre las manos, con rizos sueltos y chaqueta de lentejuelas doradas" width="1068" height="1592" decoding="async" fetchpriority="high"><canvas data-rey-brillo aria-hidden="true"></canvas></div>
     <div class="rey-esc__txt">
-      <p class="rey-esc__pre">Mi artista simbólico y <b>el más inspirador.</b></p>
+      <div class="rey-corona" aria-hidden="true"><img src="/assets/mj/corona.webp" alt="" width="720" height="480" decoding="async"><canvas data-rey-corona></canvas></div>
+      <p class="rey-esc__pre">El artista <b>número 1</b> de mi vida<br>y de la de muchos.</p>
       <h2 id="mj-title"><span class="rey-oro">Michael</span> <span class="rey-oro">Jackson</span></h2>
+      <p class="rey-esc__pos">Años después de su partida, sigue siendo el Rey.</p>
     </div>
     <div class="rey-esc__acc">
       <button class="rey-play" type="button" data-rey-play aria-label="Escuchar 30 segundos de Liberian Girl"><span class="rey-play__ic"><svg><use href="#i-play"/></svg></span><span>Liberian Girl<small>Mi tema favorito</small></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
@@ -197,6 +199,13 @@
       <ol class="favs__list" id="favList"></ol>
     </div>
   </div>
+</section>
+
+<!-- Música de bienvenida: cuáles pueden sonar al entrar -->
+<section class="section bienv" aria-labelledby="bienv-title">
+  <div class="shelf__head"><div><h3 id="bienv-title">Música de bienvenida</h3><p>Al entrar con música suena una de estas al azar. Toca las portadas para elegir las tuyas; se guardan en este equipo.</p></div></div>
+  <div class="bienv__bar"><b id="bienvCuenta" aria-live="polite"></b><button class="chip" type="button" id="bienvProbar"><svg><use href="#i-shuffle"/></svg>Probar una</button><button class="chip" type="button" id="bienvTodas">Todas</button><button class="chip" type="button" id="bienvCasa">Las de JinfaX</button></div>
+  <ul class="bienv__lista" id="bienvLista"></ul>
 </section>
 
 <section class="section lam-wrap" aria-label="Lámina II: Los músicos">

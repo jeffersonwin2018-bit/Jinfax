@@ -177,7 +177,7 @@ export function bindRevolver(root = document) {
   libreYa();
 
   /* ---------- Humo, 3D y bucle ---------- */
-  const humo = reduced ? null : crearNiebla($('.rr__humo', el), { modo: 1, tinte: [0.92, 0.74, 0.55, 0.3], escala: 0.22 });
+  let humo = null; const encender = () => { if (!humo && !reduced) humo = crearNiebla($('.rr__humo', el), { modo: 1, tinte: [0.92, 0.74, 0.55, 0.3], escala: 0.22 }); };
   const io = new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; }, { rootMargin: '60px' }); io.observe(el);
   const medio = new IntersectionObserver((es) => html.classList.toggle('en-ruleta', es.at(-1).isIntersecting), { rootMargin: '-45% 0px -45% 0px' }); medio.observe(el); // aquí las mascotas están sentadas a la mesa
   const cv = $('[data-rev-gl]', el), cuna = $('.rev__escena', el), estilos = balas.map((b) => b.style.cssText);
@@ -187,7 +187,7 @@ export function bindRevolver(root = document) {
     if (!el.isConnected) return; el.classList.add('is-gl');
     gl = m.crearRevolver(cv, { datos, movil: innerWidth < 900, fiesta: html.classList.contains('fiesta') }); teñir(activa >= 0 ? datos[activa].c : ORO); gl.angulo(ang); gl.abrir(abierto);
   }).catch(() => { el.classList.remove('is-gl'); }); };
-  const cerca = new IntersectionObserver((es) => { if (es.at(-1).isIntersecting) { cerca.disconnect(); montar3d(); } }, { rootMargin: '900px 0px' }); // se descarga poco antes de llegar
+  const cerca = new IntersectionObserver((es) => { if (es.at(-1).isIntersecting) { cerca.disconnect(); setTimeout(() => { if (el.isConnected) { encender(); montar3d(); } }, scrollY > 60 ? 0 : 2600); } }, { rootMargin: '900px 0px' }); // se descarga poco antes de llegar
   if (!reduced) { const ya = () => cerca.observe(el); if (html.classList.contains('con-intro')) addEventListener('jx:intro', ya, { once: true }); else ya(); }
   if (finePointer) addEventListener('pointermove', function seguir(e) { if (!el.isConnected) { removeEventListener('pointermove', seguir); return; } if (gl && visible) { const q = cuna.getBoundingClientRect(); gl.mirar(Math.max(-1, Math.min(1, (e.clientX - q.left - q.width / 2) / (innerWidth * 0.5))), Math.max(-1, Math.min(1, (e.clientY - q.top - q.height / 2) / (innerHeight * 0.5)))); } }, { passive: true });
 

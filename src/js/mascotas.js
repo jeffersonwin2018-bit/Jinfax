@@ -33,7 +33,7 @@ if (zona) {
   const poner = (m) => { m.el.style.transform = `translate3d(${m.x.toFixed(1)}px,${(-m.y).toFixed(1)}px,0)`; };
   let vivoHabla = 0; // si todavía viene entrando, espera a estar en pantalla para hablar
   const hablar = (m, txt, ms = 2600) => { if (m.x < 2) { if (vivoHabla < 12) { vivoHabla++; setTimeout(() => hablar(m, txt, ms), 500); } return; } vivoHabla = 0;
-    m.globo.textContent = txt; m.globo.classList.toggle('is-der', m.x > innerWidth * 0.45); m.globo.classList.add('is-on');
+    mm.forEach((o) => o !== m && o.globo.classList.remove('is-on')); m.globo.textContent = txt; m.globo.classList.toggle('is-der', m.x > innerWidth * 0.45); m.globo.classList.add('is-on');
     clearTimeout(m.t); m.t = setTimeout(() => m.globo.classList.remove('is-on'), ms);
   };
   const gesto = (m, c, ms) => { m.el.classList.remove('is-salta', 'is-baila'); void m.el.offsetWidth; m.el.classList.add(c); setTimeout(() => m.el.classList.remove(c), ms); };

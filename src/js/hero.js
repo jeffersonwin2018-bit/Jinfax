@@ -4,6 +4,7 @@ import { $, $$, reduced, finePointer, buzz } from './util.js';
 import { onFrame } from './loop.js';
 import { sonar } from './sonido.js';
 import { crearNiebla } from './niebla.js';
+import { crearCollage } from './collage.js';
 
 const DURA = 8200; // ms que se queda cada frase
 // tono de la niebla (rgb + fuerza) y franja que ocupa, de abajo (0) a arriba (1)
@@ -16,7 +17,7 @@ export function initHero(root) {
   const hero = $('.hx', root);
   if (!hero) return () => {};
   const html = document.documentElement, off = [], fiesta = html.classList.contains('fiesta');
-  let vivo = true, visible = true;
+  let vivo = true, visible = true, visto = 0, niebla = null;
   off.push(() => { vivo = false; });
 
   /* ---------- El Caminante y sus abetos (nevados solo en fiestas) ---------- */
@@ -24,7 +25,9 @@ export function initHero(root) {
   $$('[data-nieve]', hero).forEach((el) => { const u = fiesta ? el.dataset.nieve : el.dataset.seco; if (el.tagName === 'SOURCE') el.srcset = u; else el.src = u; });
 
   // el cielo y el Caminante aparecen juntos: nunca se ve el hueco mientras carga
-  const juntos = Promise.all(['.hx__fondo.is-on img', '.hx__hombre img'].map((q) => $(q, hero)?.decode().catch(() => {}))); const listo = () => hero.classList.add('es-listo'); juntos.then(listo); const tope = setTimeout(listo, 9000); off.push(() => clearTimeout(tope));
+  const juntos = Promise.all(['.hx__fondo.is-on img', '.hx__hombre img'].map((q) => $(q, hero)?.decode().catch(() => {}))); const listo = () => { if (hero.classList.contains('es-listo')) return; hero.classList.add('es-listo'); if (reduced || !vivo) return; const w = setTimeout(() => { niebla = crearNiebla($('.hx__niebla', hero), { tinte: NIEBLA.nubes[0], banda: NIEBLA.nubes[1] }); if (visto) niebla?.tono(...NIEBLA[hero.dataset.h]); }, 900); off.push(() => { clearTimeout(w); niebla?.tirar(); }); }; juntos.then(listo); // la niebla 3D arranca después: antes retrasaba la pintura const tope = setTimeout(listo, 9000); off.push(() => clearTimeout(tope));
+
+  off.push(crearCollage($('[data-cg]', hero))); // lo que sueña: cada horizonte trae sus propias pinturas
 
   /* ---------- Frases ---------- */
   const frases = JSON.parse($('[data-hx-frases]', hero).textContent), bloque = $('.hx__cita', hero), frase = $('[data-hx-frase]', hero), autor = $('[data-hx-autor]', hero);
@@ -36,19 +39,18 @@ export function initHero(root) {
 
   /* ---------- Horizontes: solo con el botón ---------- */
   const fondos = $$('.hx__fondo', hero), obra = $('[data-hx-obra]', hero), boton = $('[data-hx-cambiar]', hero);
-  let h = 0, visto = 0, niebla = null, relojObra = 0, turno = 0;
+  let h = 0, relojObra = 0, turno = 0;
   const cargar = (k) => { const im = $('img', fondos[k]), s = $('source', fondos[k]); if (im.dataset.src) { if (s) s.srcset = s.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; } return im.decode().catch(() => {}); };
   const rotular = () => { obra.textContent = fondos[visto].dataset.obra; obra.classList.add('is-on'); clearTimeout(relojObra); relojObra = setTimeout(() => obra.classList.remove('is-on'), 5200); };
   boton.addEventListener('click', async () => {
     const k = (h + 1) % fondos.length, yo = ++turno; h = k; buzz(10); sonar('brillo'); boton.classList.add('is-carga');
     await cargar(k); if (!vivo || yo !== turno) return; boton.classList.remove('is-carga'); visto = k;
-    fondos.forEach((f, j) => f.classList.toggle('is-on', j === k)); hero.dataset.h = fondos[k].dataset.h; niebla?.tono(...NIEBLA[fondos[k].dataset.h]); rotular(); cargar((k + 1) % fondos.length);
+    $('[data-cg]', hero)?.traer(`.en-${fondos[k].dataset.h}`); fondos.forEach((f, j) => f.classList.toggle('is-on', j === k)); hero.dataset.h = fondos[k].dataset.h; niebla?.tono(...NIEBLA[fondos[k].dataset.h]); rotular(); cargar((k + 1) % fondos.length);
   });
 
   /* ---------- Llegada: la cámara se acerca despacio ---------- */
   const llegar = () => { if (!vivo) return; hero.classList.add('is-llega'); desde = performance.now(); setTimeout(rotular, 1500); setTimeout(() => { if (vivo) cargar(1); }, 4000); };
   if (html.classList.contains('con-intro')) { addEventListener('jx:intro', llegar, { once: true }); off.push(() => removeEventListener('jx:intro', llegar)); } else requestAnimationFrame(llegar);
-  if (!reduced) { niebla = crearNiebla($('.hx__niebla', hero), { tinte: NIEBLA.nubes[0], banda: NIEBLA.nubes[1] }); off.push(() => niebla?.tirar()); }
 
   /* ---------- Profundidad: cada capa se mueve un poco distinto con el mouse y el scroll ---------- */
   let mx = 0, my = 0, x = 0, y = 0, s0 = -1;

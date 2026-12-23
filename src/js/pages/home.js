@@ -19,6 +19,10 @@ export function init(root) {
   bindRevolver(root);
   off.push(initFiesta(root));
 
+  /* ---------- Proyectos: cada foco se enciende cuando llegas a su cuadro ---------- */
+  const focos = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-ver'); focos.unobserve(e.target); } }), { threshold: 0.35 });
+  $$('.obra', root).forEach((o) => focos.observe(o)); off.push(() => focos.disconnect());
+
   /* ---------- Del simio al ángel ---------- */
   const evo = $('[data-evo]', root);
   if (evo) {

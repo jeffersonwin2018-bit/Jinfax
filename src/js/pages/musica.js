@@ -1,10 +1,11 @@
 // MÚSICA: biblioteca estilo Spotify — accesos rápidos, estantes por vibra, lista/cuadrícula y artistas.
-import { $, $$, reduced, finePointer, buzz, escapeHTML, local } from '../util.js';
+import { $, $$, reduced, finePointer, buzz, escapeHTML, local, toast } from '../util.js';
 import { PLAYLISTS, cardHTML, rowHTML, tileHTML, coverHTML, getTint, syncUI, play, openSheet, FEATURED, moodLabel, hydrateCovers } from '../player.js';
 import { MOODS, ARTISTS, ALBUMS, PROFILE_URL } from '../library.js';
 import { hueOf } from '../util.js';
 import { FAVORITES, playFav, toggleFav, favState, syncFavUI } from '../favs.js';
 import { homenaje } from '../rey.js';
+import { CANCIONES, elegidas, elegir, deCasa } from '../bienvenida.js';
 
 const idx = PLAYLISTS.map((p, i) => [p, i]);
 const inMood = (m) => idx.filter(([p]) => m === 'all' || p.mood === m);
@@ -55,6 +56,30 @@ export function init(root) {
   on(favMore, 'click', () => { setExpanded(!expanded); if (!expanded) favList.closest('.section').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
   renderNow(); syncFavUI(root);
   on(window, 'jx:fav', (e) => { if (e.detail.index >= SHOW && !expanded) setExpanded(true); renderNow(); syncFavUI(root); });
+
+  /* ---------- Música de bienvenida ---------- */
+  const bLista = $('#bienvLista', root);
+  bLista.innerHTML = CANCIONES.map((c) => `
+    <li><button class="bienv__c" type="button" data-bienv="${c.id}" aria-pressed="false" aria-label="${escapeHTML(`${c.name}, de ${c.artist}`)}">
+      <span class="bienv__art"><img src="${c.cover.s}" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></span>
+      <strong>${escapeHTML(c.corto)}</strong><small>${escapeHTML(c.artist)}</small></button></li>`).join('');
+  const pintarB = () => {
+    const ids = elegidas();
+    $$('[data-bienv]', bLista).forEach((b) => b.setAttribute('aria-pressed', ids.includes(b.dataset.bienv)));
+    $('#bienvCuenta', root).textContent = `${ids.length} de ${CANCIONES.length} en la ruleta`;
+  };
+  on(bLista, 'click', (e) => {
+    const b = e.target.closest('[data-bienv]'); if (!b) return;
+    const id = b.dataset.bienv, ids = elegidas(), estaba = ids.includes(id);
+    if (!elegir(estaba ? ids.filter((x) => x !== id) : [...ids, id])) { toast('Deja al menos una canción'); return; }
+    buzz(8);
+    if (!estaba) dispatchEvent(new CustomEvent('jx:probar', { detail: id }));
+  });
+  on($('#bienvProbar', root), 'click', () => dispatchEvent(new CustomEvent('jx:probar')));
+  on($('#bienvTodas', root), 'click', () => { buzz(8); elegir(CANCIONES.map((c) => c.id)); });
+  on($('#bienvCasa', root), 'click', () => { buzz(8); deCasa(); });
+  on(window, 'jx:bienvenida', pintarB);
+  pintarB();
 
   /* ---------- Inicio: accesos rápidos + estantes ---------- */
   $('#quick', root).innerHTML = idx.filter(([p]) => p.cover && !p.featured).slice(0, 6).map(([p, i]) => tileHTML(p, i)).join('');

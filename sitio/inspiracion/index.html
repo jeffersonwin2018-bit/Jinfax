@@ -18,8 +18,8 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="preconnect" href="https://i.scdn.co" crossorigin>
-<link rel="stylesheet" href="/assets/css/app.css?v=081c87b7">
-<script type="module" src="/assets/js/core.js?v=081c87b7"></script>
+<link rel="stylesheet" href="/assets/css/app.css?v=28f6fda6">
+<script type="module" src="/assets/js/core.js?v=28f6fda6"></script>
 </head>
 <body data-page="inspiracion">
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX" data-acto="saludo">
@@ -51,17 +51,18 @@
 <header class="topbar" id="topbar">
   <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
-    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
+    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir la música de bienvenida">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
-      <span class="island__name">Les<small>· slowed</small></span>
+      <span class="island__name" id="islandName">Música</span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
     <div class="island__panel" aria-hidden="true">
       <div class="island__cover" id="islandCover"></div>
-      <div class="island__meta"><strong>Les — Instrumental Slowed</strong><span>Fironn</span></div>
+      <div class="island__meta"><strong id="islandTitle">Música de bienvenida</strong><span id="islandArtist">JinfaX</span></div>
       <div class="island__ctrl">
         <button class="icon-btn island__play" id="islandPlay" type="button" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
-        <a class="icon-btn" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+        <button class="icon-btn" id="islandNext" type="button" aria-label="Otra canción"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" id="islandLink" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
@@ -81,21 +82,18 @@
 <nav class="tabbar" id="tabbar" aria-label="Navegación rápida"><a href="/"><svg><use href="#i-home"/></svg><span>Inicio</span></a><a href="/musica/"><svg><use href="#i-music"/></svg><span>Música</span></a><a href="/inspiracion/" aria-current="page"><svg><use href="#i-camera"/></svg><span>Inspira</span></a><a href="/baje-de-pepa/"><svg><use href="#i-game"/></svg><span>Relajo</span></a><a href="/filosofia/"><svg><use href="#i-quote"/></svg><span>Filosofía</span></a></nav>
 
 <main id="app" data-page="inspiracion" data-title="Inspiración — JinfaX" data-desc="Grades, ideas y referencias para la próxima foto.">
-<header class="pl-hero" id="inspHero" style="--h-tint: 150, 110, 60">
-  <div class="pl-hero__bg" aria-hidden="true"></div>
-  <div class="pl-hero__in">
-    <div class="pl-hero__cover cover-vivo cover-vivo--marmol"><img src="/assets/inspiracion/venus-de-milo.webp" alt="Venus de Milo, escultura griega de mármol: belleza y armonía" width="900" height="900"><span class="cover-vivo__cap">Venus de Milo · c. 150 a. C.</span></div>
-    <div class="pl-hero__meta">
-      <span class="eyebrow">// 02 — antes de disparar</span>
-      <h1 class="pl-hero__title">Inspi<em>ración.</em></h1>
-      <p class="pl-hero__lead">Grades, ideas y referencias para la próxima foto. La misma imagen puede contar historias distintas: arrastra y compara.</p>
-      <p class="pl-hero__stats" id="inspStats"><span class="by"><img src="/assets/img/logo.webp" alt="" width="20" height="26"><b>JinfaX</b></span></p>
+<header class="esc esc--insp cg" id="inspHero" data-cg>
+  <div class="i-cielo" aria-hidden="true"></div>
+  <div class="i-sol" aria-hidden="true"><div class="cg__rayos"></div></div>
+  <div aria-hidden="true"><div class="cg__p i-brazo"><img src="/assets/collage/brazo.webp" alt="" decoding="async"></div><div class="cg__p i-venus"><img src="/assets/collage/venus.webp" alt="" decoding="async"></div><div class="cg__p i-armino"><img src="/assets/collage/armino.webp" alt="" decoding="async"></div><div class="cg__p i-bar"><img src="/assets/collage/bar.webp" alt="" decoding="async"></div><div class="cg__p i-ola"><img src="/assets/collage/ola.webp" alt="" decoding="async"></div></div>
+  <div class="esc__abajo">
+    <h1 class="esc__t">Inspiración</h1>
+    <p class="esc__lead">Colores, ideas y referencias para la próxima foto. La misma imagen puede contar historias distintas: arrastra y compara.</p>
+    <div class="esc__ir">
+      <button class="play-big play-big--lg" id="inspPlay" type="button" aria-label="Ver la galería a pantalla completa"><svg><use href="#i-play"/></svg></button>
+      <button class="icon-btn icon-btn--ghost" id="inspShuffle" type="button" aria-label="Una idea al azar"><svg><use href="#i-shuffle"/></svg></button>
+      <p class="pl-hero__stats" id="inspStats"></p>
     </div>
-  </div>
-  <div class="pl-actions">
-    <button class="play-big play-big--lg" id="inspPlay" type="button" aria-label="Ver la galería a pantalla completa"><svg><use href="#i-play"/></svg></button>
-    <button class="icon-btn icon-btn--ghost" id="inspShuffle" type="button" aria-label="Una idea al azar"><svg><use href="#i-shuffle"/></svg></button>
-    <span class="pl-actions__hint">Play: galería a pantalla completa</span>
   </div>
 </header>
 

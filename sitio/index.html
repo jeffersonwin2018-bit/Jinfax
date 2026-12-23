@@ -18,8 +18,8 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="/assets/hero/nubes-h.webp" media="(min-aspect-ratio: 1/1)"><link rel="preload" as="image" type="image/webp" href="/assets/hero/nubes-v.webp" media="(max-aspect-ratio: 999/1000)">
 <link rel="preconnect" href="https://i.scdn.co" crossorigin>
-<link rel="stylesheet" href="/assets/css/app.css?v=081c87b7">
-<script type="module" src="/assets/js/core.js?v=081c87b7"></script>
+<link rel="stylesheet" href="/assets/css/app.css?v=28f6fda6">
+<script type="module" src="/assets/js/core.js?v=28f6fda6"></script>
 </head>
 <body data-page="home">
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX" data-acto="saludo">
@@ -51,17 +51,18 @@
 <header class="topbar" id="topbar">
   <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
-    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
+    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir la música de bienvenida">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
-      <span class="island__name">Les<small>· slowed</small></span>
+      <span class="island__name" id="islandName">Música</span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
     <div class="island__panel" aria-hidden="true">
       <div class="island__cover" id="islandCover"></div>
-      <div class="island__meta"><strong>Les — Instrumental Slowed</strong><span>Fironn</span></div>
+      <div class="island__meta"><strong id="islandTitle">Música de bienvenida</strong><span id="islandArtist">JinfaX</span></div>
       <div class="island__ctrl">
         <button class="icon-btn island__play" id="islandPlay" type="button" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
-        <a class="icon-btn" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+        <button class="icon-btn" id="islandNext" type="button" aria-label="Otra canción"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" id="islandLink" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
@@ -89,6 +90,14 @@
     <picture class="hx__fondo" data-h="noche" data-obra="Noche estrellada sobre el Ródano. Vincent van Gogh, 1888"><source media="(min-aspect-ratio: 1/1)" data-srcset="/assets/hero/noche-h.webp"><img data-src="/assets/hero/noche-v.webp" alt="" decoding="async"></picture>
     <picture class="hx__fondo" data-h="angel" data-obra="El ángel caído. Alexandre Cabanel, 1847"><source media="(min-aspect-ratio: 1/1)" data-srcset="/assets/hero/angel-h.webp"><img data-src="/assets/hero/angel-v.webp" alt="" decoding="async"></picture>
     <div class="hx__velo" aria-hidden="true"></div>
+    <div class="hx__sueno cg" data-cg aria-hidden="true">
+      <div class="cg__rayos hx__rayos"></div>
+      <div class="cg__p hx__p--tierra en-nubes en-noche"><img src="/assets/collage/tierra.webp" alt="" decoding="async"></div>
+      <div class="cg__p hx__p--dios en-nubes en-ola"><img src="/assets/collage/dios.webp" alt="" decoding="async"></div>
+      <div class="cg__p hx__p--babel en-nubes"><img src="/assets/collage/babel.webp" alt="" decoding="async"></div>
+      <div class="cg__p hx__p--ola en-ola"><img data-src="/assets/collage/ola.webp" alt="" decoding="async"></div>
+      <div class="cg__p hx__p--sabio en-noche"><img data-src="/assets/collage/astronomo.webp" alt="" decoding="async"></div>
+    </div>
     <canvas class="hx__niebla" aria-hidden="true"></canvas>
     <picture class="hx__hombre"><source media="(min-aspect-ratio: 1/1)" data-nieve="/assets/hero/caminante-nieve-h.webp" data-seco="/assets/hero/caminante-h.webp"><img data-nieve="/assets/hero/caminante-nieve-v.webp" data-seco="/assets/hero/caminante-v.webp" alt="Un hombre de espaldas, de pie sobre una roca, contempla el horizonte. Pintura de Caspar David Friedrich" decoding="async"></picture>
   </div>
@@ -158,6 +167,64 @@
   <div class="rr__panel"><p class="rr__msg" aria-live="polite"><strong data-rr-msg>Abre el tambor.</strong><span data-rr-sub>Cada bala es una de mis redes.</span></p><div class="rr__acc" data-rr-acc></div></div>
   <div class="rr__carta" data-rr-carta role="dialog" aria-label="Resultado de la ruleta" hidden></div>
 </section>
+
+<!-- PROYECTOS: la galería. Cada proyecto de GitHub cuelga de la pared como un cuadro, con su placa y sus enlaces -->
+<section class="gal" id="proyectos" aria-labelledby="gal-title" data-gal>
+  <div class="gal__techo" aria-hidden="true"></div>
+  <header class="gal__cab">
+    <h2 id="gal-title">Proyectos</h2>
+    <p>Todo lo que construyo termina colgado en esta pared. Entra a verlo o llévate el código.</p>
+  </header>
+  <ul class="gal__muro">
+    <li class="obra obra--g obra--oro">
+      <a class="obra__marco" href="https://jeffersonwin2018-bit.github.io/mjs-story/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/mjs-story.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>MJ's Story</h3><p>Museo digital de Michael Jackson: su vida, sus discos y su música.</p><p class="obra__tec">JavaScript, HTML y CSS</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://jeffersonwin2018-bit.github.io/mjs-story/" target="_blank" rel="noopener" aria-label="Ver MJ's Story">Ver página</a><a href="https://github.com/jeffersonwin2018-bit/mjs-story" target="_blank" rel="noopener" aria-label="Código de MJ's Story en GitHub">Código en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--m obra--negro">
+      <a class="obra__marco" href="https://xapiensys.com" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/xapiensys.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>Xapiensys</h3><p>Webs, inteligencia artificial y videos para que un negocio atienda a toda hora.</p><p class="obra__tec">Software e IA</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://xapiensys.com" target="_blank" rel="noopener" aria-label="Ver Xapiensys">Ver página</a><a href="https://github.com/jeffersonwin2018-bit/xapiensys" target="_blank" rel="noopener" aria-label="Código de Xapiensys en GitHub">Código en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--m obra--nogal">
+      <a class="obra__marco" href="https://www.infasoluciones.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/infa.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>INFA Soluciones</h3><p>Módulos de exhibición y muebles a medida, del plano a la instalación.</p><p class="obra__tec">Astro</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://www.infasoluciones.com/" target="_blank" rel="noopener" aria-label="Ver INFA Soluciones">Ver página</a><a href="https://github.com/jeffersonwin2018-bit/Infasoluciones.com" target="_blank" rel="noopener" aria-label="Código de INFA Soluciones en GitHub">Código en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--g obra--oro">
+      <a class="obra__marco" href="#inicio" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/jinfax.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>JinfaX</h3><p>El cuadro dentro del cuadro: esta misma página, con su música, su filosofía y sus juegos.</p><p class="obra__tec">JavaScript, Three.js y Python</p>
+        <div class="obra__ir"><a class="obra__ver" href="#inicio" aria-label="Volver al inicio de JinfaX">Ya estás aquí</a><a href="https://github.com/jeffersonwin2018-bit/Jinfax" target="_blank" rel="noopener" aria-label="Código de JinfaX en GitHub">Código en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--p obra--nogal">
+      <a class="obra__marco" href="https://jeffersonwin2018-bit.github.io/infamusic/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/infamusic.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>INFA Music</h3><p>Compone con tu guitarra: acordes, escalas, afinador y canciones completas.</p><p class="obra__tec">HTML y JavaScript</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://jeffersonwin2018-bit.github.io/infamusic/" target="_blank" rel="noopener" aria-label="Ver INFA Music">Ver página</a><a href="https://github.com/jeffersonwin2018-bit/infamusic" target="_blank" rel="noopener" aria-label="Código de INFA Music en GitHub">Código en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--p obra--negro">
+      <a class="obra__marco" href="https://github.com/jeffersonwin2018-bit/videos-agencia" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/videos.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>Videos Agencia</h3><p>Videos verticales hechos con código, sin abrir un editor.</p><p class="obra__tec">Remotion</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://github.com/jeffersonwin2018-bit/videos-agencia" target="_blank" rel="noopener" aria-label="Ver Videos Agencia en GitHub">Ver en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--p obra--oro">
+      <a class="obra__marco" href="https://github.com/jeffersonwin2018-bit/jinfax-backend-o-fer-api-." target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/assets/proyectos/fer.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></a>
+      <div class="obra__placa"><h3>Fer API</h3><p>El cerebro de Fer, la asistente que conversa contigo en esta página.</p><p class="obra__tec">Python y FastAPI</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://github.com/jeffersonwin2018-bit/jinfax-backend-o-fer-api-." target="_blank" rel="noopener" aria-label="Ver Fer API en GitHub">Ver en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--l obra--lienzo">
+      <a class="obra__marco" href="https://github.com/jeffersonwin2018-bit/Plantilla-xapiensys" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Lienzo en blanco</span></a>
+      <div class="obra__placa"><h3>Plantilla Xapiensys</h3><p>Una plantilla que recién empieza: por ahora, solo el nombre.</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://github.com/jeffersonwin2018-bit/Plantilla-xapiensys" target="_blank" rel="noopener" aria-label="Ver Plantilla Xapiensys en GitHub">Ver en GitHub</a></div></div>
+    </li>
+    <li class="obra obra--l obra--lienzo">
+      <a class="obra__marco" href="https://github.com/jeffersonwin2018-bit/pythonmuchachos" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span>Lienzo en blanco</span></a>
+      <div class="obra__placa"><h3>Python Muchachos</h3><p>El nombre ya está. Falta escribir la primera línea de Python.</p>
+        <div class="obra__ir"><a class="obra__ver" href="https://github.com/jeffersonwin2018-bit/pythonmuchachos" target="_blank" rel="noopener" aria-label="Ver Python Muchachos en GitHub">Ver en GitHub</a></div></div>
+    </li>
+  </ul>
+  <a class="gal__todo" href="https://github.com/jeffersonwin2018-bit?tab=repositories" target="_blank" rel="noopener">Ver mi GitHub completo <svg><use href="#i-external"/></svg></a>
+</section>
+
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">

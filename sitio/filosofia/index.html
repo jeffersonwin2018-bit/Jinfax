@@ -18,8 +18,8 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
 <link rel="preconnect" href="https://i.scdn.co" crossorigin>
-<link rel="stylesheet" href="/assets/css/app.css?v=081c87b7">
-<script type="module" src="/assets/js/core.js?v=081c87b7"></script>
+<link rel="stylesheet" href="/assets/css/app.css?v=28f6fda6">
+<script type="module" src="/assets/js/core.js?v=28f6fda6"></script>
 </head>
 <body data-page="filosofia">
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX" data-acto="saludo">
@@ -51,17 +51,18 @@
 <header class="topbar" id="topbar">
   <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
-    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
+    <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir la música de bienvenida">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
-      <span class="island__name">Les<small>· slowed</small></span>
+      <span class="island__name" id="islandName">Música</span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
     <div class="island__panel" aria-hidden="true">
       <div class="island__cover" id="islandCover"></div>
-      <div class="island__meta"><strong>Les — Instrumental Slowed</strong><span>Fironn</span></div>
+      <div class="island__meta"><strong id="islandTitle">Música de bienvenida</strong><span id="islandArtist">JinfaX</span></div>
       <div class="island__ctrl">
         <button class="icon-btn island__play" id="islandPlay" type="button" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
-        <a class="icon-btn" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
+        <button class="icon-btn" id="islandNext" type="button" aria-label="Otra canción"><svg><use href="#i-next"/></svg></button>
+        <a class="icon-btn" id="islandLink" href="https://open.spotify.com/track/1PCFkWkIq8IYxvF70RlA0E" target="_blank" rel="noopener" aria-label="Abrir en Spotify"><svg><use href="#i-spotify"/></svg></a>
       </div>
       <div class="island__bar"><i id="islandBar"></i></div>
     </div>
@@ -83,26 +84,18 @@
 <main id="app" data-page="filosofia" data-title="Filosofía — JinfaX" data-desc="Frases de Nietzsche, Marco Aurelio, Séneca y más para no rendirse. Léelas a pantalla completa y compártelas en tu estado.">
 <div class="philo" id="philo">
   <div class="philo__bg" id="philoBg" aria-hidden="true"></div>
-  <header class="pl-hero pl-hero--philo" id="philoHero">
-    <div class="pl-hero__bg" aria-hidden="true"></div>
-    <div class="pl-hero__in">
-      <div class="pl-hero__cover philo-cover" aria-hidden="true">
-        <div class="philo-cover__faces" id="philoFaces"></div>
-        <svg class="philo-cover__q"><use href="#i-quote"/></svg>
-        <span class="philo-cover__t">Filo<em>sofía</em></span>
-        <span class="philo-cover__s">JinfaX · para no rendirse</span>
-      </div>
-      <div class="pl-hero__meta">
-        <span class="eyebrow">// 04 — pensar para resistir</span>
-        <h1 class="pl-hero__title">Filo<em>sofía.</em></h1>
-        <p class="pl-hero__lead">Frases que sostienen. Toca una para leerla a pantalla completa y compártela en tu estado si te pega.</p>
+  <header class="esc esc--filo cg" id="philoHero" data-cg>
+    <div class="cg__rayos" aria-hidden="true"></div>
+    <div class="f-sol" aria-hidden="true"></div>
+    <div aria-hidden="true"><div class="cg__p f-tierra"><img src="/assets/collage/tierra.webp" alt="" decoding="async"></div><div class="cg__p f-angel"><img src="/assets/collage/angel.webp" alt="" decoding="async"></div><div class="cg__p f-nietzsche"><img src="/assets/collage/nietzsche.webp" alt="" decoding="async"></div><div class="cg__p f-laotse"><img src="/assets/collage/laotse.webp" alt="" decoding="async"></div></div>
+    <div class="esc__abajo">
+      <h1 class="esc__t">Filosofía</h1>
+      <p class="esc__lead">Nadie te trajo el manual. Estas son las frases que a mí me sostienen: toca una, léela en grande y llévatela.</p>
+      <div class="esc__ir">
+        <button class="play-big play-big--lg" id="philoRead" type="button" aria-label="Empezar a leer"><svg><use href="#i-play"/></svg></button>
+        <button class="icon-btn icon-btn--ghost" id="oracle" type="button" aria-label="Oráculo: una frase al azar"><svg><use href="#i-shuffle"/></svg></button>
         <p class="pl-hero__stats" id="philoStats"></p>
       </div>
-    </div>
-    <div class="pl-actions">
-      <button class="play-big play-big--lg" id="philoRead" type="button" aria-label="Empezar a leer"><svg><use href="#i-play"/></svg></button>
-      <button class="icon-btn icon-btn--ghost" id="oracle" type="button" aria-label="Oráculo: una frase al azar"><svg><use href="#i-shuffle"/></svg></button>
-      <span class="pl-actions__hint">Oráculo: deja que el azar elija</span>
     </div>
   </header>
 

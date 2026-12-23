@@ -1,0 +1,64 @@
+/* ==========================================================================
+   COLLAGE — pinturas de siglos distintos recortadas en papel, en capas vivas.
+   .cg = escena · .cg__p = pieza (--d mouse, --v scroll, --o orden de llegada, --g giro)
+   ========================================================================== */
+.cg { --x: 0; --y: 0; --s: 0; }
+.cg__p { --d: 10; --v: 0; --o: 0; --g: 0deg; --ey: 60px; --ex: 0px; position: absolute; pointer-events: none; transform: translate3d(calc(var(--x) * var(--d) * 1px), calc(var(--y) * var(--d) * .6px + var(--s) * var(--v) * 1px), 0); }
+.cg__p > img { display: block; width: 100%; height: auto; opacity: 0; transform: translate3d(var(--ex), var(--ey), 0) rotate(calc(var(--g) + 7deg)) scale(.9); }
+.cg.is-llega .es-lista > img { opacity: 1; transform: rotate(var(--g)); transition: opacity .35s calc(var(--o) * .16s), transform 1.1s calc(var(--o) * .16s) cubic-bezier(.2, 1.35, .36, 1); animation: cg-papel 7s calc(1.4s + var(--o) * .4s) ease-in-out infinite alternate; }
+.cg.es-quieto .cg__p > img, .cg.es-quieto .cg__rayos { animation-play-state: paused; }
+@keyframes cg-papel { to { transform: rotate(calc(var(--g) + var(--m, 1.6deg))) translate3d(0, var(--sube, -7px), 0); } }
+.cg__rayos { position: absolute; border-radius: 50%; animation: cg-gira 90s linear infinite; }
+@keyframes cg-gira { to { rotate: 360deg; } }
+
+/* ---------- Portada: lo que sueña el Caminante ---------- */
+.hx__sueno { position: absolute; inset: 0; transition: opacity 1.2s; }
+.hx__sueno .cg__p { transition: opacity 1.1s; } .hx:not([data-h="nubes"]) .cg__p.en-nubes:not(.en-ola, .en-noche), .hx[data-h="ola"] .cg__p:not(.en-ola), .hx[data-h="noche"] .cg__p:not(.en-noche), .hx[data-h="angel"] .cg__p, .hx[data-h="nubes"] .cg__p:not(.en-nubes) { opacity: 0; }
+.cg__rayos.hx__rayos { inset: 0; border-radius: 0; animation: cg-respira 6s ease-in-out infinite alternate; background: repeating-conic-gradient(from 3deg at var(--rx, 50%) var(--ry, 26%), rgba(255,226,178,.15) 0 7deg, transparent 7deg 15deg); }
+@keyframes cg-respira { from { opacity: .45; } to { opacity: 1; } }
+.hx[data-h="angel"] .hx__sueno { opacity: 0; }
+.hx__p--dios { right: -17vw; top: 33svh; width: 62vw; --d: 20; --v: 60; --o: 3; --ex: 70px; }
+.hx__p--tierra { left: 7vw; top: 34svh; width: 17vw; --d: 8; --v: 90; --o: 1; --ey: -60px; }
+.hx__p--babel { left: -15vw; top: 46svh; width: 56vw; --d: 12; --v: 40; --o: 2; --m: .4deg; --sube: 0px; } .hx__p--babel > img { -webkit-mask: linear-gradient(#000 62%, transparent 96%); mask: linear-gradient(#000 62%, transparent 96%); }
+.hx__p--ola { left: -34vw; bottom: 20svh; width: 150vw; --d: 24; --v: -30; --o: 1; --m: 3deg; --sube: -12px; }
+.hx__p--sabio { left: -9vw; top: 40svh; width: 54vw; --d: 18; --v: 30; --o: 2; }
+@media (min-aspect-ratio: 1/1) {
+  .hx__rayos { --rx: 64%; --ry: 24%; }
+  .hx__p--dios { right: -2.5vw; top: 13vh; width: min(31vw, 58vh); } .hx__p--tierra { left: 45vw; top: 10vh; width: min(9vw, 17vh); } .hx__p--babel { left: 29vw; top: 57vh; width: min(25vw, 46vh); }
+  .hx__p--ola { left: -3vw; bottom: -3vh; width: min(40vw, 66vh); --v: -10; } .hx__p--sabio { left: 30vw; top: 58vh; width: min(23vw, 42vh); }
+}
+
+/* ---------- Escenas de Filosofía e Inspiración ---------- */
+.esc { position: relative; isolation: isolate; overflow: hidden; height: max(100svh, 640px); max-height: 1100px; color: #F4EFE4; }
+.esc__abajo { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: 90px var(--gutter) calc(var(--dock) + 88px); background: linear-gradient(180deg, transparent, rgba(9,8,10,.78) 34%, var(--ink) 92%); }
+.esc__t { font: 700 clamp(58px, 18.6vw, 330px)/.8 var(--display); letter-spacing: -.065em; margin-left: -.04em; white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.25), 0 18px 50px rgba(0,0,0,.5); }
+.esc__lead { margin-top: 20px; max-width: 40ch; font: 400 16.5px/1.5 var(--display); color: rgba(244,239,228,.9); text-wrap: pretty; }
+.esc__ir { display: flex; align-items: center; gap: 16px; margin-top: 18px; } .esc__ir .pl-hero__stats { font-size: 13px; }
+.esc + .section { padding-top: 30px; }
+
+.esc--filo { background: radial-gradient(90% 70% at 56% 40%, #4a2a22, #1c1213 62%, #0d0a0c); }
+.esc--filo .cg__rayos { inset: 0; border-radius: 0; animation: cg-respira 7s ease-in-out infinite alternate; background: repeating-conic-gradient(from 4deg at 56% 38%, rgba(255,214,170,.1) 0 8deg, transparent 8deg 18deg); }
+.f-sol { position: absolute; left: -16vw; top: 41svh; width: 62vw; aspect-ratio: 1; border-radius: 50%; background: #C62F1D; box-shadow: inset 0 0 60px rgba(80,0,0,.35); transform: translate3d(calc(var(--x) * 6px), calc(var(--s) * 70px), 0); }
+.f-nietzsche { left: 27vw; top: calc(64px + var(--safe-t)); width: min(74vw, 41svh); --d: 14; --v: 30; --o: 0; --m: -1deg; } .f-laotse { left: 1vw; top: 40svh; width: min(37vw, 23svh); --d: 26; --v: -10; --o: 2; --ex: -60px; }
+.f-angel { right: -26vw; top: 45svh; width: 86vw; --d: 20; --v: 10; --o: 3; --g: -5deg; } .f-angel > img { -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.f-tierra { left: 7vw; top: calc(96px + var(--safe-t)); width: 21vw; --d: 7; --v: 90; --o: 4; --ey: -60px; }
+
+.esc--insp { background: #0b1733; }
+.esc--insp > .i-cielo { position: absolute; inset: -4% -4% 0; background: url(/assets/collage/noche.webp) 50% 30% / cover; transform: translate3d(calc(var(--x) * -9px), calc(var(--s) * 120px), 0); }
+.i-sol { position: absolute; left: 50%; top: 40svh; width: 116vw; aspect-ratio: 1; border-radius: 50%; overflow: hidden; transform: translate3d(calc(-50% + var(--x) * 5px), calc(-50% + var(--s) * 60px), 0); background: #F2A72E; box-shadow: 0 0 0 6px #F4EAD2, 0 20px 60px rgba(0,0,0,.5); } .i-sol .cg__rayos { inset: 0; background: repeating-conic-gradient(#D8431E 0 9deg, transparent 9deg 20deg); }
+.i-venus { left: 50%; margin-left: -41vw; top: calc(15svh + var(--safe-t)); width: min(82vw, 60svh); --d: 14; --v: 30; --o: 0; --m: -.8deg; } .i-armino { left: -13vw; top: 38svh; width: min(52vw, 34svh); --d: 24; --v: 6; --o: 2; --ex: -70px; --g: -5deg; } .i-bar { right: -11vw; top: 43svh; width: min(48vw, 30svh); --d: 28; --v: 0; --o: 3; --ex: 70px; --g: 5deg; }
+.i-brazo { left: -8vw; top: calc(92px + var(--safe-t)); width: 50vw; --d: 18; --v: 70; --o: 4; --ex: -90px; --g: 8deg; } .i-ola { left: -12vw; bottom: 15svh; width: 134vw; --d: 34; --v: -40; --o: 1; --m: 1.6deg; --sube: -9px; }
+
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  .esc { min-height: 620px; height: 100svh; } .esc__abajo { padding: 120px 5vw 112px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 4vw; } .esc__t { grid-column: 1 / -1; font-size: min(19.4vw, 40svh); } .esc--insp .esc__t { font-size: min(17.6vw, 38svh); } .esc__lead { margin-top: 26px; font-size: 19px; max-width: 46ch; } .esc__ir { margin: 0 200px 0 0; }
+  .f-nietzsche { left: 50%; margin-left: -24svh; top: 8svh; width: 48svh; } .f-sol { left: 7vw; top: 13svh; width: 56svh; } .f-laotse { left: calc(7vw + 11svh); top: 15svh; width: 36svh; } .f-angel { right: -5vw; top: 27svh; width: 84svh; } .f-tierra { left: auto; right: 9vw; top: 12svh; width: 17svh; }
+  .i-sol { width: 104svh; top: 50svh; } .i-venus { margin-left: -36svh; top: 9svh; width: 74svh; } .i-armino { left: 8vw; top: 25svh; width: 46svh; } .i-bar { right: 7vw; top: 28svh; width: 44svh; } .i-brazo { left: -2vw; top: 12svh; width: 34svh; } .i-ola { left: -4vw; bottom: -6svh; width: 74vw; }
+}
+@media (prefers-reduced-motion: reduce) { .cg__p > img, .cg.is-llega .es-lista > img { opacity: 1; transform: rotate(var(--g)); animation: none; transition: none; } .cg__rayos { animation: none; } }
+/* Celular bajo: el texto se compacta para que las caras queden libres */
+@media (max-width: 699px) and (max-height: 720px) {
+  .esc__abajo { padding-top: 70px; padding-bottom: calc(var(--dock) + 62px); } .esc__lead { margin-top: 12px; font-size: 15px; line-height: 1.42; } .esc__ir { margin-top: 10px; }
+  .f-nietzsche { left: 33vw; top: 52px; width: 33svh; } .f-laotse { top: 34svh; } .f-sol { top: 32svh; } .f-tierra { top: 80px; }
+  .i-sol { top: 34svh; } .i-venus { width: 41svh; margin-left: -20.5svh; top: 60px; } .i-armino { top: 30svh; width: 27svh; } .i-bar { top: 33svh; width: 26svh; } .i-brazo { top: 74px; width: 40vw; } .i-ola { bottom: 9svh; }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) { .i-ola { width: 118vw; bottom: 1svh; } .i-venus { top: 9svh; } .i-armino { left: -4vw; top: 33svh; } .i-bar { right: -2vw; top: 36svh; } .f-angel { right: -14vw; width: 74vw; } }

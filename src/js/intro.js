@@ -1,6 +1,6 @@
 // ENTRADA de JinfaX, como una película (una vez por sesión):
-// 1) Claude y Codex llegan corriendo y saludan con su propia voz. 2) La película: la cita de Nietzsche, el Simio, el Ángel y el
-// santuario, narrada de principio a fin. 3) «Iniciar partida». 4) Píldora roja (con música) o azul (en silencio).
+// 1) Claude y Codex llegan corriendo y saludan con su propia voz. 2) La película: un collage de pinturas clásicas que se
+// mueven, narrado entre los dos. 3) «Iniciar partida». 4) Píldora roja (con música) o azul (en silencio).
 // El sonido empieza encendido. Si el navegador no deja sonar nada hasta el primer toque, se engancha solo a ese toque.
 // La película es un video con su audio (sitio/assets/peli); aquí solo van los subtítulos, con su segundo exacto.
 import { sonar, ambiente, contexto } from './sonido.js';
@@ -14,30 +14,31 @@ const PELI = '/assets/peli/';
 // *dorado* = el Ángel · _ceniza_ = el Simio · d = segundos que dura la voz
 const SALUDO = [
   { id: 'h1', q: 'claude', d: 2.49, t: '¡Hola! Soy *Claude*. ¡Te doy la bienvenida a *JinfaX*!', g: 'is-saluda' },
-  { id: 'h2', q: 'codex', d: 2.54, t: 'Y yo soy *Codex*. Te estábamos esperando.', g: 'is-saluda' },
-  ...(fiesta ? [{ id: 'f1', q: 'claude', d: 1.91, t: 'Te deseo una muy *feliz Navidad*.', g: 'is-baila', fx: 'claude' }, { id: 'f2', q: 'codex', d: 1.74, t: 'Y yo, un *próspero Año Nuevo*.', g: 'is-baila', fx: 'ambos' }] : []),
-  { id: 'h3', q: 'claude', d: 1.98, t: 'Y ahora, te contamos una historia.' },
+  { id: 'h2', q: 'codex', d: 2.75, t: 'Y yo soy *Codex*. Te estábamos esperando.', g: 'is-saluda' },
+  ...(fiesta ? [{ id: 'f1', q: 'claude', d: 1.91, t: 'Te deseo una muy *feliz Navidad*.', g: 'is-baila', fx: 'claude' }, { id: 'f2', q: 'codex', d: 1.89, t: 'Y yo, un *próspero Año Nuevo*.', g: 'is-baila', fx: 'ambos' }] : []),
+  { id: 'h3', q: 'claude', d: 2.49, t: 'Antes de entrar, tenemos una pregunta para ti.' },
 ];
 // a = segundo de la película en que empieza la frase; e = escena (para el respaldo sin video)
 const HISTORIA = [
-  { q: 'nietzsche', a: 0.7, d: 1.5, e: 'cita', t: '¿Qué es el mono para el hombre?' },
-  { q: 'nietzsche', a: 2.95, d: 2.5, t: 'Una irrisión o una vergüenza dolorosa.' },
-  { q: 'nietzsche', a: 6.35, d: 3.1, t: 'Y justo eso es lo que el hombre debe ser para el superhombre:' },
-  { q: 'nietzsche', a: 9.85, d: 2.6, t: 'una irrisión o una vergüenza dolorosa.' },
-  { q: 'codex', a: 15.63, d: 7.61, e: 'noche', t: 'Bajo el manto helado del invierno, donde las luces navideñas desafían la noche más larga del año, comienza *la verdadera partida*.' },
-  { q: 'codex', a: 23.87, d: 7.24, e: 'simio', t: 'Durante siglos, la humanidad ha luchado por alejarse de _el Simio_: el peso de _lo carnal_, la _esclavitud del instinto básico_,' },
-  { q: 'codex', a: 31.5, d: 7.7, t: 'la _comodidad mediocre_ de quien solo busca sobrevivir un día más sin dejar huella. Es la _cadena primitiva_ que nos ata a la tierra.' },
-  { q: 'claude', a: 40.06, d: 5.46, e: 'angel', t: 'Pero en lo más alto de la tormenta de nieve se alza *el Ángel*: la idealización máxima del *Superhombre*.' },
-  { q: 'claude', a: 46.18, d: 7.69, t: 'No es solo un ser alado, es el *Creador*, *lo divino*, el *arte puro*, la *belleza implacable* y el *genio* que se atreve a *trascender* sus propios límites.' },
-  { q: 'claude', a: 54.52, d: 3.43, t: 'Es la *chispa* que toma el caos del mundo y lo esculpe a su voluntad.' },
-  { q: 'codex', a: 59.15, d: 6.39, e: 'ambos', t: 'El _hombre común_ vive atrapado a mitad de camino, mirando hacia arriba con miedo y hacia abajo con _vergüenza_.' },
-  { q: 'claude', a: 66.22, d: 3.22, t: 'Aquí no nos conformamos con ser espectadores de la *evolución*.' },
-  { q: 'claude', a: 70.53, d: 5.72, e: 'final', t: 'Bienvenido a *Jinfax*. Un santuario digital forjado entre el *fuego de la creación* y el *hielo de la estrategia*.' },
-  { q: 'codex', a: 76.93, d: 7.09, t: 'Un universo donde dejamos atrás _lo primitivo_ para dar paso al *ingenio*, el *código*, el *arte* y la *ambición sin límites*.' },
-  { q: 'claude', a: 84.63, d: 3.65, t: 'La era del _hombre común_ termina hoy. Bienvenido a la *trascendencia*.' },
+  { q: 'claude', a: 1.7, d: 3.71, e: 'cita', t: 'Tienes *una sola vida*. Y desde niño te hacen la misma pregunta:' },
+  { q: 'codex', a: 5.85, d: 1.72, t: '*¿qué vas a hacer con ella?*' },
+  { q: 'codex', a: 9.1, d: 7.05, t: 'Durante siglos, la respuesta bajaba *del cielo*. Hasta que aprendimos a medirlo todo… y el cielo _guardó silencio_.' },
+  { q: 'claude', a: 17.8, d: 4.99, t: 'Nietzsche miró ese vacío y no apartó la vista. Dijo: entonces, *el sentido lo creas tú*.' },
+  { q: 'codex', a: 24.4, d: 5.73, t: 'Al otro lado del mundo, Lao Tse sonreía. No empujes el río. *Aprende a fluir con él*.' },
+  { q: 'claude', a: 31.1, d: 4.63, e: 'angel', t: 'Y Kierkegaard descubrió que dentro de ti viven dos: *un ángel*, que sueña con lo infinito…' },
+  { q: 'codex', a: 36.5, d: 2.83, e: 'simio', t: 'y _un simio_, que solo quiere llegar al viernes.' },
+  { q: 'claude', a: 40.5, d: 2.49, t: 'Si gana _el simio_, te pierdes en la multitud.' },
+  { q: 'codex', a: 43.9, d: 3.54, t: 'Si gana *el ángel*, lo sueñas todo y no terminas nada.' },
+  { q: 'claude', a: 48.6, d: 5.06, e: 'ambos', t: 'Por eso, al mirar el abismo, sientes vértigo. No es miedo. Es *tu libertad*, mirándote de frente.' },
+  { q: 'codex', a: 55.6, d: 6.61, t: 'Así que busca una idea *más grande que tus miedos*. Hazla mal cien veces, hasta que un día salga bien.' },
+  { q: 'claude', a: 64.2, d: 1.49, t: 'El ángel pone *el sueño*.' },
+  { q: 'codex', a: 65.9, d: 1.74, t: 'El simio pone *las manos*.' },
+  { q: 'claude', a: 68.8, d: 4.39, e: 'final', t: 'De ahí nace *JinfaX*: música, arte y código, para seguir haciéndose la pregunta.' },
+  { q: 'codex', a: 75.4, d: 1.7, t: 'Tienes una sola vida.' },
+  { q: 'claude', a: 77.7, d: 1.48, t: '*Empieza la partida.*' },
 ];
-const FIN = 88.6; // termina la última frase: aparece «Iniciar partida»
-const NOMBRES = { claude: 'Claude', codex: 'Codex', nietzsche: 'Friedrich Nietzsche' };
+const FIN = 79.5; // termina la última frase: aparece «Iniciar partida»
+const NOMBRES = { claude: 'Claude', codex: 'Codex' };
 
 if (!intro || !html.classList.contains('con-intro')) intro?.remove();
 else {
@@ -122,7 +123,7 @@ else {
 
   /* ---------- Sonido: encendido desde el inicio ---------- */
   const buf = {}; let fuente = null, volumen = null;
-  const voces = () => { const a = contexto(); if (!a) return null; if (!volumen) { volumen = a.createGain(); volumen.connect(a.destination); SALUDO.forEach((l) => { fetch(`${PELI}${l.id}.mp3`).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).then((d) => { buf[l.id] = d; if (linea === l && acto === 'saludo' && performance.now() - t0L < 700) decir(l, (performance.now() - t0L) / 1000); }).catch(() => {}); }); } return a; };
+  const voces = () => { const a = contexto(); if (!a) return null; if (!volumen) { volumen = a.createGain(); volumen.connect(a.destination); SALUDO.forEach((l) => { fetch(`${PELI}${l.id}.mp3?v=3`).then((r) => r.arrayBuffer()).then((d) => a.decodeAudioData(d)).then((d) => { buf[l.id] = d; if (linea === l && acto === 'saludo' && performance.now() - t0L < 700) decir(l, (performance.now() - t0L) / 1000); }).catch(() => {}); }); } return a; };
   const suena = () => contexto()?.state === 'running';
   const decir = (l, desde = 0) => { try { fuente?.stop(); } catch { /* ya paró */ } fuente = null; const a = voces(); if (!a || !sonido || !suena() || !buf[l.id]) return; fuente = a.createBufferSource(); fuente.buffer = buf[l.id]; fuente.connect(volumen); fuente.start(0, desde); };
   const letrero = () => { bSon.textContent = !sonido ? 'Sonido: no' : trabado ? 'Toca y suena' : 'Sonido: sí'; bSon.setAttribute('aria-pressed', String(sonido)); bSon.classList.toggle('es-trabado', sonido && trabado); };
@@ -147,7 +148,7 @@ else {
 
   /* ---------- Película ---------- */
   const aPeli = () => {
-    acto = 'peli'; i = -1; linea = null; callar(); intro.dataset.acto = acto; dlg.classList.add('is-vacio'); dlg.dataset.q = 'nietzsche'; quien.textContent = ''; txt.textContent = ''; ambiente(false); try { fuente?.stop(); } catch { /* ya paró */ } piso();
+    acto = 'peli'; i = -1; linea = null; callar(); intro.dataset.acto = acto; dlg.classList.add('is-vacio'); dlg.dataset.q = 'claude'; quien.textContent = ''; txt.textContent = ''; ambiente(false); try { fuente?.stop(); } catch { /* ya paró */ } piso();
     mudo(!sonido || trabado); peli.currentTime = 0;
     peli.play().catch((e) => { if (e.name !== 'NotAllowedError') return; trabado = sonido; mudo(true); letrero(); peli.play().catch(caer); });
   };
@@ -219,8 +220,8 @@ else {
   addEventListener('keydown', tecla);
   const medir = () => { cine?.medir(); piso(); }; addEventListener('resize', medir);
 
-  peli.addEventListener('playing', () => { const f = $('[data-intro-final]'); if (acto === 'peli' && !f.src) f.src = `${PELI}final-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.webp`; });
-  peli.src = `${PELI}intro-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.mp4?v=2`; peli.addEventListener('playing', () => intro.classList.add('con-peli'));
+  peli.addEventListener('playing', () => { const f = $('[data-intro-final]'); if (acto === 'peli' && !f.src) f.src = `${PELI}final-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.webp?v=3`; });
+  peli.src = `${PELI}intro-${innerWidth < innerHeight * 0.85 ? 'v' : 'h'}.mp4?v=3`; peli.addEventListener('playing', () => intro.classList.add('con-peli'));
   session.set('jx-son', '1'); piso(); suelo = metaSuelo; letrero(); voces(); contexto()?.addEventListener('statechange', () => { if (vivo && trabado && suena() && acto === 'saludo') { probar(); if (linea) decir(linea, (performance.now() - t0L) / 1000); } }); setTimeout(() => { if (vivo && !salida) probar(); }, 450);
   document.addEventListener('visibilitychange', () => { if (!vivo || acto !== 'peli' || sinPeli || acabo) return; if (document.hidden) peli.pause(); else peli.play().catch(() => {}); });
   let prev = performance.now(), t0 = prev;

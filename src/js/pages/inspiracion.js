@@ -1,11 +1,14 @@
 // INSPIRACIÓN: cabecera tipo playlist, comparador antes/después con grades, carrusel de ideas y galería.
 import { getPosts, tilesHTML, autoplayVideos } from '../posts.js';
 import { $, $$, getJSON, buzz, escapeHTML } from '../util.js';
+import { crearCollage } from '../collage.js';
 import { renderMasonry, openLightbox } from '../lightbox.js';
 
 export function init(root) {
   const off = [];
   const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
+
+  off.push(crearCollage($('#inspHero', root)));
 
   /* ---------- Comparador ---------- */
   const cmp = $('#compare', root), handle = $('#compareHandle', root);

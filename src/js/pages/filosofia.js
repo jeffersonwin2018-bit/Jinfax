@@ -2,6 +2,7 @@
 // (como la vista de letras) y "compartir en mi estado" (imagen 1080×1920).
 import { $, $$, getJSON, buzz, toast, escapeHTML, reduced, lerp, hueOf } from '../util.js';
 import { onFrame } from '../loop.js';
+import { crearCollage } from '../collage.js';
 
 let logoImg = null;
 const loadLogo = () => logoImg || (logoImg = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/assets/img/logo.png'; }));
@@ -55,6 +56,7 @@ export function init(root) {
   const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); off.push(() => el.removeEventListener(ev, fn, o)); };
   const bg = $('#philoBg', root), list = $('#quotes', root), chips = $('#authorChips', root), reader = $('#reader', root);
   let quotes = [], view = [], author = 'all', cur = 0, auto = false, autoStart = 0, A = {};
+  off.push(crearCollage($('#philoHero', root)));
   const face = (a, cls = '') => (A[a]?.img ? `<img class="${cls}" src="${A[a].img}" alt="" loading="lazy" decoding="async" style="object-position:${A[a].pos || '50% 25%'}">` : '');
   const initials = (n) => n.split(' ').filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
   const AUTO_MS = 9000;
@@ -93,7 +95,6 @@ export function init(root) {
         <div class="artist__img avatar-gen" style="--h:${hueOf(a)}">${face(a) || `<span>${initials(a)}</span>`}</div>
         <div class="artist__name">${escapeHTML(a)}</div><div class="artist__role">${A[a]?.bio ? escapeHTML(A[a].bio) : `${n} frase${n === 1 ? '' : 's'}`}</div></button></li>`).join('');
     // Portada: mosaico con los retratos de todas las voces
-    $('#philoFaces', root).innerHTML = [...authors, ...authors].slice(0, Math.ceil(authors.length / 3) * 3).map(([a]) => face(a)).join('');
     renderList();
   });
 

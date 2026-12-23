@@ -1,6 +1,7 @@
 // Homenaje a Michael Jackson en 3D, modelado por código:
 //  · crearVitrina: sus trece gramófonos dorados, que se encienden uno a uno.
-import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
+//  · crearCorona: la corona del Rey, de oro con perlas y piedras, que gira despacio sobre su nombre.
+import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, IcosahedronGeometry, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
 import { crearRender } from './cuadro3d.js';
 
 const lienzo = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; };
@@ -74,6 +75,48 @@ export function crearVitrina(cv, { movil }) {
       piezas.forEach((p, i) => { const q = t0 < 0 ? 0 : sm(0, 0.8, t0 - i * 0.13), [x, y, z] = pos[i]; p.visible = q > 0; p.position.set(x, y + (1 - q) * 0.5, z); p.scale.setScalar(0.6 + q * 0.4); p.rotation.y = (1 - q) * -2.4 + Math.sin(t * 0.5 + i * 0.55) * 0.24 + rx * 0.3; });
       rayos.forEach((m, k) => { m.material.opacity = (t0 < 0 ? 0 : Math.min(1, t0 / 2)) * 0.13; m.rotation.z = Math.sin(t * 0.3 + k * 1.4) * 0.12; });
       cam.position.x = rx * 0.9; cam.lookAt(0, cam.userData.y, 0); ren.render(sc, cam);
+    },
+  };
+}
+
+/* ---------- La corona ---------- */
+export function crearCorona(cv, { movil }) {
+  const { ren, sc, cam, tirar, perdido } = base(cv, movil); ren.toneMappingExposure = 1.05;
+  sc.environment = estudio(ren, [['#fff', 9, -3, 6, 4, 6, 1.4], ['#fff', 7, -6, 1, 3, 0.8, 6], ['#ffd08a', 6, 6, 1, 3, 0.9, 6], ['#fff', 4, 1, 1.5, 7, 3.4, 0.4], ['#a8b4ff', 2, 3, 3, -6, 4, 2], ['#6a3a12', 1.5, 0, -5, 2, 12, 3]], '#0c0805');
+  const oro = new MeshStandardMaterial({ color: '#f2b84e', metalness: 1, roughness: 0.17, side: DoubleSide }), mate = new MeshStandardMaterial({ color: '#c98d34', metalness: 1, roughness: 0.38, side: DoubleSide });
+  const perla = new MeshPhysicalMaterial({ color: '#fff6e8', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 }), tela = new MeshStandardMaterial({ color: '#7c0a1c', roughness: 0.85, side: DoubleSide });
+  const piedra = (c, e) => new MeshPhysicalMaterial({ color: c, emissive: e, emissiveIntensity: 0.55, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.7, flatShading: true });
+  const rubi = piedra('#d4082a', '#5a0010'), zafiro = piedra('#1236d8', '#04105a'), esme = piedra('#0a9a52', '#003a1c'), diam = piedra('#f4f8ff', '#39414f');
+  const N = 8, TAU = Math.PI * 2, giro = new Group(); sc.add(giro);
+  const alto = (a) => { const k = Math.abs((((a * N) / TAU) % 1) - 0.5) * 2; return 0.46 + 0.62 * k ** 2.1; }, radio = (y) => 1 + 0.17 * Math.max(0, y - 0.3) ** 1.25, punto = (a, y, r = 0) => [Math.sin(a) * (radio(y) + r), y, Math.cos(a) * (radio(y) + r)];
+  const pon = (g, m, q, s = 1) => { const o = new Mesh(g, m); o.position.set(...q); if (Array.isArray(s)) o.scale.set(...s); else o.scale.setScalar(s); giro.add(o); return o; };
+  const aro = (y, r, g, m = oro) => pon(new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 96 }, (_, i) => new Vector3(...punto((i / 96) * TAU, y, r))), true), 192, g, 10, true), m, [0, 0, 0]);
+  pon(malla((u, v) => { const a = u * TAU; return punto(a, 0.3 + (alto(a) - 0.3) * v); }, N * 40, 26), mate, [0, 0, 0]);
+  pon(malla((u, v) => punto(u * TAU, 0.3 * v, 0.02 + 0.03 * Math.sin(v * Math.PI)), 160, 10), oro, [0, 0, 0]);
+  pon(new TubeGeometry(new CatmullRomCurve3(Array.from({ length: N * 26 }, (_, i) => { const a = (i / (N * 26)) * TAU; return new Vector3(...punto(a, alto(a), 0.004)); }), true), N * 60, 0.024, 8, true), oro, [0, 0, 0]);
+  aro(0, 0.03, 0.042); aro(0.3, 0.03, 0.036); pon(new SphereGeometry(0.93, 48, 20, 0, TAU, 0, Math.PI / 2), tela, [0, 0.2, 0], [1, 0.5, 1]);
+  const bola = new SphereGeometry(1, 24, 18), gema = new IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 64; i++) pon(bola, perla, punto((i / 64) * TAU, 0.375, 0.026), 0.026);
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU, b = a + TAU / N / 2;
+    pon(bola, i % 2 ? oro : perla, punto(a, 1.15, 0.012), 0.088);
+    pon(gema, i % 2 ? zafiro : rubi, punto(a, 0.68, 0.02), [0.075, 0.115, 0.05]).rotation.y = a;
+    pon(new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 24 }, (_, k) => { const t = (k / 24) * TAU; return new Vector3(Math.cos(t) * 0.088, Math.sin(t) * 0.13, 0); }), true), 48, 0.013, 6, true), oro, punto(a, 0.68, 0.02)).rotation.y = a;
+    const g = pon(gema, [rubi, esme, zafiro, esme][i % 4], [Math.sin(b) * 1.06, 0.15, Math.cos(b) * 1.06], [0.12, 0.085, 0.05]); g.rotation.y = b;
+    const d = pon(gema, diam, [Math.sin(a) * 1.06, 0.15, Math.cos(a) * 1.06], [0.058, 0.058, 0.04]); d.rotation.y = a;
+  }
+  const luz = new DirectionalLight('#fff0d0', 2.2); luz.position.set(-2, 4, 5); sc.add(luz);
+  const chispa = lienzo(128, 128, (c) => { c.translate(64, 64); const r = c.createRadialGradient(0, 0, 0, 0, 0, 26); r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = r; c.fillRect(-64, -64, 128, 128); for (const g of [0, Math.PI / 2]) { c.save(); c.rotate(g); const l = c.createLinearGradient(-62, 0, 62, 0); l.addColorStop(0, 'rgba(255,240,200,0)'); l.addColorStop(0.5, '#fff'); l.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = l; c.beginPath(); c.moveTo(-62, 0); c.lineTo(0, -2.6); c.lineTo(62, 0); c.lineTo(0, 2.6); c.fill(); c.restore(); } });
+  const brillos = [[-0.52, 1.12, 1.05], [0.28, 0.2, 1.25], [0.8, 0.95, 0.85], [-0.75, 0.34, 0.95]].map((q) => { const m = new Mesh(new PlaneGeometry(0.62, 0.62), new MeshBasicMaterial({ map: chispa, transparent: true, blending: AdditiveBlending, depthWrite: false, depthTest: false })); m.position.set(...q); sc.add(m); return m; });
+  let mx = 0, rx = 0;
+  const medir = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = 22; const tg = Math.tan((11 * Math.PI) / 180), z = Math.max(0.98 / tg, 1.42 / tg / cam.aspect) + 1; cam.position.set(0, 0.56 + z * 0.2, z); cam.lookAt(0, 0.56, 0); cam.updateProjectionMatrix(); };
+  medir(); const ro = new ResizeObserver(medir); ro.observe(cv);
+  return {
+    perdido, tirar: tirar(ro), mirar: (x) => { mx = x; },
+    pintar(dt, t) {
+      rx += (mx - rx) * Math.min(1, dt * 3); giro.rotation.y = t * 0.32 + rx * 0.5; giro.rotation.z = Math.sin(t * 0.6) * 0.025; giro.position.y = Math.sin(t * 0.9) * 0.02;
+      brillos.forEach((m, i) => { const k = Math.max(0, Math.sin(t * 1.1 + i * 1.9)) ** 8; m.scale.setScalar(0.3 + k); m.material.opacity = k; m.rotation.z = t * 0.2; });
+      ren.render(sc, cam);
     },
   };
 }

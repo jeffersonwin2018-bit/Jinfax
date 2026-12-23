@@ -7,7 +7,7 @@ import json, os, sys
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
-from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt, sosfiltfilt
 
 MOD, OUT = sys.argv[1], sys.argv[2]
 SOLO = set(sys.argv[3:])
@@ -54,17 +54,20 @@ def claude(x):
 
 
 def codex(x):
-    """Grave y fría: una segunda voz por debajo, modulación más marcada y grano digital."""
-    grave = tono(x, -12); grave = np.interp(np.linspace(0, len(grave) - 1, len(x)), np.arange(len(grave)), grave)
-    metal = filtro(anillo(x, 92), 'highpass', 250) * 0.34
-    paso = 5; grano = np.repeat(x[::paso], paso)[:len(x)]; grano = filtro(np.pad(grano, (0, len(x) - len(grano))), 'highpass', 1400) * 0.16
-    return x * 0.8 + grave * 0.2 + metal + retardo(x, 3.1) * 0.36 + grano
+    """Un asistente sereno: voz limpia, con presencia y volumen parejo. Sin capas metálicas ni voz doble."""
+    x = x + filtro(x, 'bandpass', [2200, 4800]) * 0.3 + filtro(x, 'highpass', 8000) * 0.18 - filtro(x, 'bandpass', [260, 420]) * 0.18
+    x = x / np.abs(x).max(); e = np.sqrt(np.maximum(sosfiltfilt(butter(1, 14, 'lowpass', fs=SR, output='sos'), x ** 2), 1e-7))
+    return x * (np.maximum(e, 0.03) / 0.16) ** -0.38
 
 
 VOZ = {
     'claude': dict(v='em_alex', semis=2.2, vel=1.0, fx=claude, sala=sala(0.9, 7000), mezcla=0.1),
-    'codex': dict(v='em_santa', semis=-1.6, vel=1.02, fx=codex, sala=sala(1.3, 4200), mezcla=0.13),
+    'codex': dict(v={'em_alex': 0.55, 'am_michael': 0.45}, semis=-0.6, vel=1.0, fx=codex, sala=sala(0.4, 6500), mezcla=0.035)  # mezcla de dos voces,
 }
+
+def timbre(v):
+    return sum(k.get_voice_style(n) * p for n, p in v.items()) if isinstance(v, dict) else v
+
 
 dur = {}
 for l in G:
@@ -73,12 +76,12 @@ for l in G:
     c = VOZ[l['q']]
     texto = l.get('dice') or l['t'].replace('*', '').replace('_', '')
     r = 2 ** (c['semis'] / 12)
-    x, sr = k.create(texto, voice=c['v'], speed=c['vel'] / r * l.get('vel', 1), lang='es-419')
+    x, sr = k.create(texto, voice=timbre(c['v']), speed=c['vel'] / r * l.get('vel', 1), lang='es-419')
     x = tono(resample_poly(x, SR, sr), c['semis'])
     act = np.flatnonzero(np.abs(x) > 0.012); x = x[max(0, act[0] - 1200):act[-1] + 4800]
     x = filtro(x, 'highpass', 75); seco = c['fx'](x / np.abs(x).max())
-    largo = l.get('eco', 0); m = c['mezcla'] + largo  # las frases de la historia suenan en un lugar enorme
-    ir = c['sala'] if not largo else sala(2.8, 5200)
+    largo = l.get('eco', 0); m = c['mezcla'] + largo  # las frases de la historia suenan en una sala más grande
+    ir = c['sala'] if not largo else sala(1.7, 5600)
     hum = np.stack([fftconvolve(seco, h) for h in ir]); s = np.pad(seco, (0, hum.shape[1] - len(seco)))
     y = np.stack([s, s]) + hum * m * 2.2
     y = np.tanh(y / np.sqrt((seco ** 2).mean()) * 0.17); y *= 0.89 / np.abs(y).max()
