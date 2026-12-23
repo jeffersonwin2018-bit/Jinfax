@@ -6,6 +6,8 @@ import './island.js';
 import './chat.js';
 import './lightbox.js';
 import './favs.js';
+import './fiesta.js';
+import './mascotas.js';
 import { scan } from './fx.js';
 import { initPage, warmup } from './router.js';
 import { $ } from './util.js';

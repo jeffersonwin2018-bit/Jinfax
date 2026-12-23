@@ -1,11 +1,9 @@
-"""Tambor de revólver: las 6 redes de JinfaX son 6 balas. build.py lo inserta en <!--REVOLVER-->.
-Todo es SVG generado aquí (sin imágenes). Detalles de diseño originales:
-- glifos de cazador: un anillo de símbolos hechos de trazos y puntos, inventados con una semilla fija
-- costillas biomecánicas dentro de las estrías del tambor
-- anillo de código que gira alrededor
-La animación (giro, carga de balas, láser de tres puntos) vive en src/js/revolver.js y src/css/portada.css.
+"""Revólver de las redes: un arma de perfil, grabada y con adornos, que dispara redes sociales.
+El tambor se abre, se elige la bala (cada red es una) y el gatillo la dispara contra la pantalla.
+build.py lo inserta en <!--REVOLVER-->. Todo es SVG generado aquí, sin imágenes.
+La animación vive en src/js/revolver.js y src/css/revolver.css.
 """
-import math, random
+import math
 from html import escape as e
 
 # (red, url, nombre, usuario, color de marca en RGB)
@@ -17,8 +15,6 @@ REDES = [
     ('facebook', 'https://www.facebook.com/profile.php?id=61574070666802', 'Facebook', 'JinfaX', '24, 119, 242'),
     ('x', 'https://x.com/JeffersonluneIC', 'X', '@JeffersonluneIC', '237, 234, 227'),
 ]
-RC = 96        # radio donde están las recámaras
-R_CIL = 156    # radio del tambor
 f = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')
 
 
@@ -27,128 +23,93 @@ def pol(r, grados):
     return r * math.cos(a), r * math.sin(a)
 
 
-def glifo(rnd):
-    """Un símbolo de cazador: trazos verticales, muescas y puntos en una celda de 10×16."""
-    p = []
-    cols = rnd.choice([1, 2, 2, 3])
-    for c in range(cols):
-        x = -4 + c * (8 / max(1, cols - 1)) if cols > 1 else 0
-        if rnd.random() < .75:
-            y0, y1 = sorted([rnd.choice([-8, -5, -2]), rnd.choice([2, 5, 8])])
-            p.append(f'M{f(x)} {y0}V{y1}')
-        for _ in range(rnd.randint(0, 2)):
-            y = rnd.choice([-7, -4, 0, 4, 7]); d = rnd.choice([-3, 3])
-            p.append(f'M{f(x)} {y}h{d}')
-    if rnd.random() < .5:
-        y = rnd.choice([-8, 8]); p.append(f'M-5 {y}L0 {y - (3 if y > 0 else -3)}L5 {y}')
-    puntos = ''.join(f'<circle cx="{f(rnd.uniform(-4, 4))}" cy="{rnd.choice([-6, 0, 6])}" r=".9"/>' for _ in range(rnd.randint(0, 2)))
-    return f'<path d="{"".join(p)}"/>{puntos}'
+def voluta(x, y, k=1, s=1):
+    """Un roleo de grabador para el cañón y el armazón."""
+    return (f'<g transform="translate({x} {y}) scale({k * s} {s})"><path d="M0 0C10 -12 28 -12 32 0C34 9 24 13 20 7C18 3 22 0 25 2"/>'
+            f'<path d="M4 2C16 12 34 14 46 4C52 -2 62 -4 66 2C68 7 62 10 60 6"/><path d="M14 -7C16 -13 22 -15 27 -13M38 8C42 13 48 13 52 9"/></g>')
 
 
-def anillo_glifos():
-    rnd = random.Random(1987)
-    n = 30
-    out = []
-    for i in range(n):
-        x, y = pol(178, i * 360 / n)
-        out.append(f'<g transform="translate({f(x)} {f(y)}) rotate({f(i * 360 / n)})">{glifo(rnd)}</g>')
-    return ''.join(out)
+def arma():
+    """Perfil del revólver, dibujado hacia la izquierda; .gun__espejo lo voltea para que apunte hacia afuera
+    de la foto (por eso el texto y el icono van contra-volteados). Lienzo 700×430."""
+    estrias = ''.join(f'<path d="M352 {y}H436C446 {y} 446 {y + 15} 436 {y + 15}H352Z" fill="url(#gEstria)"/>' for y in range(60, 236, 29))
+    ranuras = ''.join(f'<rect x="{x}" y="77" width="26" height="6" rx="3" fill="#050607"/>' for x in range(98, 300, 42))
+    picado = ''.join(f'M{520 + i * 9} {214 + i * 3}L{486 + i * 9} {300 + i * 8}M{506 + i * 10} {200 + i * 9}L{572 + i * 6} {236 + i * 15}' for i in range(0, 9))
+    luces = [(96, 178), (134, 187), (174, 190), (214, 187), (252, 179), (290, 172)]
+    colores = ['#FF5A48', '#F2C14E', '#4FD39A', '#6FB4FF', '#FF5A48', '#F2C14E']
+    foquitos = ''.join(f'<g class="gun-foco" style="--k:{i}"><circle cx="{x}" cy="{y + 9}" r="13" fill="{c}" opacity=".28"/><rect x="{x - 3}" y="{y - 1}" width="6" height="5" rx="1.5" fill="#2d6b4e"/><ellipse cx="{x}" cy="{y + 9}" rx="5" ry="7" fill="{c}"/><ellipse cx="{x - 1.6}" cy="{y + 7}" rx="1.4" ry="2.4" fill="#fff" opacity=".8"/></g>' for i, ((x, y), c) in enumerate(zip(luces, colores)))
+    return f'''<svg class="gun__svg" viewBox="0 0 700 430" aria-hidden="true">
+<defs>
+<linearGradient id="gCanon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d98a6"/><stop offset=".12" stop-color="#e9eff4"/><stop offset=".26" stop-color="#78828f"/><stop offset=".55" stop-color="#2b3038"/><stop offset=".82" stop-color="#12151a"/><stop offset=".94" stop-color="#4c5560"/><stop offset="1" stop-color="#1a1d23"/></linearGradient>
+<linearGradient id="gArmazon" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#a5b0bc"/><stop offset=".16" stop-color="#5a636f"/><stop offset=".5" stop-color="#2a2f37"/><stop offset="1" stop-color="#101318"/></linearGradient>
+<linearGradient id="gTambor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2026"/><stop offset=".16" stop-color="#7d8794"/><stop offset=".3" stop-color="#eef3f6"/><stop offset=".44" stop-color="#6b7582"/><stop offset=".72" stop-color="#242930"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+<linearGradient id="gEstria" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050608"/><stop offset=".6" stop-color="#20252c"/><stop offset="1" stop-color="#8f9aa6"/></linearGradient>
+<linearGradient id="gCobre" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#FFD7AE"/><stop offset=".35" stop-color="#E99B63"/><stop offset="1" stop-color="#7c4320"/></linearGradient>
+<linearGradient id="gMadera" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#8a3f22"/><stop offset=".4" stop-color="#5e2513"/><stop offset="1" stop-color="#250c06"/></linearGradient>
+</defs>
+<g class="gun-martillo"><path d="M520 118C528 96 526 74 545 58C556 50 574 50 580 58C570 62 566 70 566 80C568 98 562 116 556 134Z" fill="url(#gArmazon)" stroke="#0a0b0e" stroke-width="2"/><path d="M548 60C556 55 566 54 573 57M546 66C553 61 560 60 566 61" stroke="#c8d2dc" stroke-width="2" fill="none"/></g>
+<path d="M352 232C350 292 392 312 432 304C462 298 476 274 478 238" fill="none" stroke="#0a0b0e" stroke-width="17" stroke-linecap="round"/><path d="M352 232C350 292 392 312 432 304C462 298 476 274 478 238" fill="none" stroke="#4d5662" stroke-width="11" stroke-linecap="round"/><path d="M349 238C349 288 390 307 430 300" fill="none" stroke="#c3ced8" stroke-width="2" opacity=".8"/>
+<g class="gun-gatillo"><path d="M422 222C424 246 416 262 402 274C398 278 404 282 410 278C430 266 440 246 440 222Z" fill="url(#gCobre)" stroke="#3a1c0a" stroke-width="1.5"/></g>
+<path d="M478 176C520 160 566 172 584 200C606 238 634 300 652 366C658 392 640 410 612 412C580 414 556 408 548 388C532 344 512 296 478 252Z" fill="url(#gMadera)" stroke="#1a0804" stroke-width="3"/>
+<path d="{picado}" stroke="#E99B63" stroke-opacity=".2" stroke-width="1.2" fill="none"/>
+<path d="M572 194C596 236 620 300 636 362" fill="none" stroke="#d98a5f" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+<path d="M546 384C566 398 624 396 654 372C660 396 640 411 612 412C580 414 554 408 546 384Z" fill="url(#gCobre)"/>
+<circle cx="560" cy="270" r="19" fill="url(#gCobre)" stroke="#3a1c0a" stroke-width="2"/><path d="M560 256L564 266L574 270L564 274L560 284L556 274L546 270L556 266Z" fill="#3a1c0a"/>
+<path d="M66 62H338V160H92C78 160 66 152 66 138Z" fill="url(#gCanon)" stroke="#0a0b0e" stroke-width="2.5"/>
+<path d="M108 158H338V200H142C126 200 112 186 108 170Z" fill="url(#gArmazon)" stroke="#0a0b0e" stroke-width="2.5"/><path d="M150 180H322" stroke="#07080a" stroke-width="9" stroke-linecap="round"/><path d="M152 178H320" stroke="#8b96a3" stroke-width="3" stroke-linecap="round"/>
+<path d="M66 62H338V72H66Z" fill="#c9d3dc" opacity=".5"/>{ranuras}
+<path d="M78 62L88 36H104L116 62Z" fill="url(#gArmazon)" stroke="#0a0b0e" stroke-width="2"/><rect x="87" y="41" width="13" height="9" rx="2" fill="#FF6A55"/>
+<ellipse cx="66" cy="102" rx="8" ry="36" fill="#7c8793"/><ellipse cx="64" cy="102" rx="5.5" ry="22" fill="#040506"/>
+<g fill="none" stroke="#E99B63" stroke-width="1.8" stroke-linecap="round">{voluta(92, 122, 1, .72)}{voluta(326, 122, -1, .72)}</g>
+<text transform="translate(209 129) scale(-1 1)" text-anchor="middle" class="gun-firma">JINFAX</text>
+<path d="M334 50H466C500 50 524 72 536 104L560 156C566 178 540 196 512 204L486 250H346L334 236Z M352 74V222H452V74Z" fill-rule="evenodd" fill="url(#gArmazon)" stroke="#0a0b0e" stroke-width="2.5"/>
+<path d="M340 56H464C492 57 512 76 524 102" fill="none" stroke="#e4ebf1" stroke-opacity=".7" stroke-width="2.5"/>
+<rect x="352" y="74" width="100" height="148" fill="#040506"/>
+<g class="gun-tambor"><rect x="346" y="58" width="110" height="180" rx="9" fill="url(#gTambor)" stroke="#07080a" stroke-width="2.5"/><svg x="346" y="60" width="110" height="176" viewBox="346 60 110 176" overflow="hidden"><g class="gun-estrias">{estrias}</g></svg><path d="M450 62V234" stroke="#E99B63" stroke-width="3" opacity=".8"/>
+<circle cx="398" cy="148" r="31" fill="#0b0d11" stroke="rgb(var(--c))" stroke-width="3"/><g transform="translate(796 0) scale(-1 1)"><use class="gun-red" data-rev-icono href="#i-{REDES[0][0]}" x="381" y="131" width="34" height="34"/></g></g>
+<path d="M334 50H466C478 50 488 53 496 58L488 74H334Z" fill="url(#gArmazon)" stroke="#0a0b0e" stroke-width="1.5"/>
+<g fill="none" stroke="#E99B63" stroke-width="1.6" stroke-linecap="round">{voluta(470, 128, 1, .82)}{voluta(470, 178, 1, .62)}</g>
+<circle cx="478" cy="214" r="7" fill="#9aa5b1" stroke="#0a0b0e" stroke-width="1.5"/><path d="M473 214H483" stroke="#15181d" stroke-width="2"/>
+<g class="gun-fiesta"><path d="M74 158C110 196 146 190 190 190C236 190 270 170 330 172" fill="none" stroke="#2d6b4e" stroke-width="3"/>{foquitos}
+<g transform="translate(330 176)"><path d="M0 0C-26 -22 -40 -4 -30 10C-22 18 -8 10 0 0C8 10 22 18 30 10C40 -4 26 -22 0 0Z" fill="#D8372F" stroke="#7a120e" stroke-width="1.5"/><path d="M-3 4L-16 44L-4 38L2 48L6 6Z" fill="#B82A24"/><circle r="6.5" fill="#F2C14E"/></g></g>
+</svg>'''
 
 
-def estrias():
-    """Las 6 estrías entre recámaras, con costillas curvas por dentro (biomecánico)."""
-    out = []
-    for k in range(6):
-        ang = k * 60 + 30
-        costillas = ''.join(f'<path d="M-6 {f(-r)}Q0 {f(-r - 3.2)} 6 {f(-r)}"/>' for r in range(112, 146, 4))
-        out.append(f'<g transform="rotate({ang})"><rect class="rv-estria" x="-9" y="-150" width="18" height="44" rx="9"/><g class="rv-costillas">{costillas}</g></g>')
-    return ''.join(out)
-
-
-def moleteado():
-    return ''.join(f'M{f(pol(R_CIL, a)[0])} {f(pol(R_CIL, a)[1])}L{f(pol(R_CIL - (6 if i % 2 else 3.5), a)[0])} {f(pol(R_CIL - (6 if i % 2 else 3.5), a)[1])}'
-                   for i, a in enumerate(x * 2.5 for x in range(144)))
-
-
-def estrella():
-    pts = []
-    for i in range(12):
-        r = 24 if i % 2 == 0 else 13
-        x, y = pol(r, i * 30)
-        pts.append(f'{f(x)},{f(y)}')
-    return ' '.join(pts)
-
-
-def bala(k, red, url, nombre, usuario, color):
-    x, y = pol(RC, k * 60)
-    sello = f'{nombre.upper()} ✦ {usuario.upper()} ✦ JINFAX ✦ '
-    return f'''<g class="rv-recamara" transform="translate({f(x)} {f(y)})">
-  <circle class="rv-hueco" r="41"/>
-  <a class="bala" data-red="{red}" data-k="{k}" href="{url}" target="_blank" rel="noopener" aria-label="{e(nombre)}: {e(usuario)}" style="--c:{color}">
-    <circle class="bala__aro" r="38"/>
-    <circle class="bala__borde" r="35.5"/>
-    <circle class="bala__culote" r="30"/>
-    <path id="sello{k}" class="rv-guia" d="M0 -23.5a23.5 23.5 0 1 1 0 47a23.5 23.5 0 1 1 0 -47"/>
-    <text class="bala__sello"><textPath href="#sello{k}">{e(sello)}</textPath></text>
-    <circle class="bala__fulminante" r="15.5"/>
-    <g class="bala__golpe"><circle r="5.5"/><circle r="2.4"/></g>
-  </a>
-</g>'''
-
-
-def icono(k, red):
-    x, y = pol(RC, k * 60)
-    return f'<span class="rev__ic" data-k="{k}" style="left:{f((205 + x) / 4.1)}%;top:{f((205 + y) / 4.1)}%"><svg><use href="#i-{red}"/></svg></span>'
-
-
-def codigo():
-    rnd = random.Random(42)
-    sim = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ0123456789'
-    return ''.join(rnd.choice(sim) for _ in range(150))
+def tambor():
+    """El tambor de frente: aparece al abrir el arma. Cada recámara es un botón grande y quieto."""
+    dientes = ''.join(f'M{f(pol(148, a)[0])} {f(pol(148, a)[1])}L{f(pol(141, a)[0])} {f(pol(141, a)[1])}' for a in range(0, 360, 4))
+    muescas = ''.join(f'<path d="M-13 -151C-11 -128 11 -128 13 -151Z" transform="rotate({k * 60 + 30})" fill="#050608" stroke="rgba(233,155,99,.5)"/>' for k in range(6))
+    estrella = ' '.join(f'{f(pol(30 if i % 2 == 0 else 16, i * 30)[0])},{f(pol(30 if i % 2 == 0 else 16, i * 30)[1])}' for i in range(12))
+    balas = ''
+    for k, (red, _, nombre, usuario, color) in enumerate(REDES):
+        x, y = pol(31, k * 60)
+        balas += (f'<button class="bala" type="button" data-bala="{k}" style="--c:{color};left:{f(50 + x)}%;top:{f(50 + y)}%" aria-label="Cargar {e(nombre)}, {e(usuario)}">'
+                  f'<span class="bala__cara"><svg aria-hidden="true"><use href="#i-{red}"/></svg></span></button>')
+    return f'''<div class="tam" data-rev-tambor aria-hidden="true"><div class="tam__gira" data-rev-cil>
+<svg class="tam__svg" viewBox="-156 -156 312 312" aria-hidden="true"><defs><radialGradient id="tCuerpo" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#77828f"/><stop offset=".4" stop-color="#323841"/><stop offset="1" stop-color="#0b0d10"/></radialGradient></defs>
+<circle r="151" fill="url(#tCuerpo)" stroke="#0a0b0e" stroke-width="3"/><path d="{dientes}" stroke="rgba(233,155,99,.6)" stroke-width="1.4"/>{muescas}<circle r="133" fill="none" stroke="rgba(255,255,255,.12)"/><polygon points="{estrella}" fill="#1a1e24" stroke="#E99B63" stroke-width="1.6"/><circle r="8" fill="#E99B63"/></svg>
+{balas}</div><i class="tam__marca" aria-hidden="true"></i></div>'''
 
 
 def revolver():
-    balas = ''.join(bala(k, *r) for k, r in enumerate(REDES))
-    iconos = ''.join(icono(k, r[0]) for k, r in enumerate(REDES))
-    links = ''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{e(n)} <span>{e(h)}</span></a></li>' for _, u, n, h, _ in REDES)
     r0 = REDES[0]
-    vb = 'viewBox="-205 -205 410 410"'
-    # Cada capa es un SVG propio que solo gira con transform (lo compone la GPU, no se repinta)
+    chips = ''.join(f'<li><a class="rchip" data-chip="{k}" href="{u}" target="_blank" rel="noopener" style="--c:{c}" aria-label="Disparar {e(n)}, {e(h)}"><svg aria-hidden="true"><use href="#i-{r}"/></svg></a></li>' for k, (r, u, n, h, c) in enumerate(REDES))
     return f'''<div class="rev" data-rev style="--c:{r0[4]}">
-  <div class="rev__tambor">
-    <svg class="rev__capa rev__codigo" {vb} aria-hidden="true"><defs><path id="rvOrbita" d="M0 -194a194 194 0 1 1 0 388a194 194 0 1 1 0 -388"/></defs><text><textPath href="#rvOrbita">{codigo()}</textPath></text></svg>
-    <svg class="rev__capa rev__glifos" {vb} aria-hidden="true">{anillo_glifos()}</svg>
-    <div class="rev__capa rev__cil" data-rev-cil>
-      <svg {vb} role="group" aria-label="Mis redes: un tambor de revólver con seis balas, cada una es una red">
-        <defs>
-          <radialGradient id="rvCulote" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E8A777"/><stop offset=".55" stop-color="#9A5C34"/><stop offset="1" stop-color="#3A2112"/></radialGradient>
-          <radialGradient id="rvFulm" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2A2E36"/><stop offset="1" stop-color="#0A0B0E"/></radialGradient>
-          <radialGradient id="rvCuerpo" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#262B33"/><stop offset=".75" stop-color="#101318"/><stop offset="1" stop-color="#07080A"/></radialGradient>
-        </defs>
-        <circle class="rv-cuerpo" r="{R_CIL}"/>
-        <path class="rv-moleteado" d="{moleteado()}"/>
-        <circle class="rv-filo" r="{R_CIL - 9}"/>
-        {estrias()}
-        <polygon class="rv-eyector" points="{estrella()}"/>
-        <circle class="rv-perno" r="6"/>
-        {balas}
-      </svg>
-      {iconos}
+  <div class="rev__escena">
+    <div class="gun" data-rev-gun><div class="gun__espejo">{arma()}
+      <span class="gun__fuego" aria-hidden="true"><i></i><i></i></span><span class="gun__humo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="gun__abrir" type="button" data-rev-abrir aria-label="Abrir el tambor y elegir una red"></button>
+      <button class="gun__gatillo" type="button" data-rev-disparar aria-label="Apretar el gatillo"></button></div>
     </div>
-    <svg class="rev__capa rev__mira" {vb} aria-hidden="true">
-      <path class="rv-mira" d="M0 -166V-188M-8 -181L0 -170L8 -181"/>
-      <g class="rv-laser" transform="translate(0 {-RC})"><circle cx="0" cy="-21" r="2.2"/><circle cx="-18.2" cy="10.5" r="2.2"/><circle cx="18.2" cy="10.5" r="2.2"/></g>
-    </svg>
-    <svg class="rev__capa rev__fogonazo" {vb} aria-hidden="true"><g transform="translate(0 -170)"><path d="M0 0L-9 -26L-2 -15L0 -34L3 -15L10 -27L5 -6Z"/><circle r="5"/></g></svg>
+    {tambor()}
   </div>
-  <div class="rev__info" aria-live="polite">
-    <span class="rev__k">Recámara <b data-rev-n>1</b>/6 · <i data-rev-estado>cargada</i></span>
-    <a class="rev__nombre" data-rev-link data-rev-nombre href="{r0[1]}" target="_blank" rel="noopener">{e(r0[2])}</a>
-    <span class="rev__user" data-rev-user>{e(r0[3])}</span>
+  <div class="rev__info">
+    <p class="rev__ficha" aria-live="polite"><strong data-rev-nombre>{e(r0[2])}</strong><span data-rev-user>{e(r0[3])}</span></p>
     <div class="rev__acc">
-      <a class="rev__seguir" data-rev-link href="{r0[1]}" target="_blank" rel="noopener"><span>Seguir</span><svg><use href="#i-external"/></svg></a>
-      <button class="rev__girar" type="button" data-rev-girar aria-label="Girar el tambor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="rev__btn rev__btn--fuego" type="button" data-rev-disparar><span>Disparar</span></button>
+      <button class="rev__btn" type="button" data-rev-abrir aria-expanded="false"><span data-rev-abrir-txt>Abrir tambor</span></button>
+      <button class="rev__btn rev__btn--azar" type="button" data-rev-azar aria-label="Girar el tambor y dejarlo a la suerte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
+    <ul class="rev__chips" aria-label="Mis redes">{chips}</ul>
   </div>
-  <ul class="sr-only">{links}</ul>
 </div>'''

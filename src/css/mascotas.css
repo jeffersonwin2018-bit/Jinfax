@@ -1,0 +1,44 @@
+/* ==========================================================================
+   MASCOTAS — Kipu (llamita-robot) y Bit (cuy-robot). Solo transform/opacity.
+   ========================================================================== */
+.pandilla { position: fixed; left: 0; right: 0; bottom: var(--dock); height: 0; z-index: 108; pointer-events: none; transition: opacity .3s, transform .4s var(--ease); }
+.masc { position: absolute; left: 0; bottom: 0; width: 62px; aspect-ratio: 100 / 88; pointer-events: auto; will-change: transform; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.masc--bit { width: 54px; }
+.masc__svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.masc__giro { display: block; width: 100%; height: 100%; transition: transform .22s var(--ease); }
+.masc.is-izq .masc__giro { transform: scaleX(-1); }
+.pandilla .masc { opacity: 0; transition: opacity .5s; }
+.pandilla.is-viva .masc { opacity: 1; }
+html:not(.fiesta) .m-gorro { display: none; }
+
+.m-ojos { animation: m-parpadeo 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes m-parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.m-cuerpo { animation: m-respira 1.9s ease-in-out infinite; transform-origin: 50px 80px; }
+@keyframes m-respira { 50% { transform: scaleY(.965); } }
+.is-corre .m-cuerpo { animation: m-trote .3s ease-in-out infinite alternate; }
+@keyframes m-trote { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-5px) rotate(3deg); } }
+.is-corre .m-pata { animation: m-pata .3s ease-in-out infinite alternate; }
+.is-corre .m-pata--2, .is-corre .m-pata--3 { animation-direction: alternate-reverse; }
+@keyframes m-pata { from { transform: rotate(36deg); } to { transform: rotate(-36deg); } }
+.is-corre .m-cabeza { animation: m-cabeza .3s ease-in-out infinite alternate; }
+@keyframes m-cabeza { to { transform: rotate(5deg); } }
+.is-corre .m-bufanda { animation: m-bufanda .24s ease-in-out infinite alternate; transform-origin: 62px 45px; }
+@keyframes m-bufanda { from { transform: rotate(46deg); } to { transform: rotate(68deg); } }
+.masc.is-salta .masc__svg { animation: m-salto .72s var(--ease) both; }
+@keyframes m-salto { 0% { transform: scale(1.12, .84); } 40% { transform: translateY(-62px) rotate(-14deg) scale(.96, 1.06); } 80% { transform: translateY(0) scale(1.1, .88); } 100% { transform: none; } }
+.masc.is-baila .masc__svg { animation: m-baila .5s ease-in-out 4 alternate; }
+@keyframes m-baila { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-9px); } }
+
+.masc__globo {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: 190px; padding: 8px 11px; border-radius: 14px 14px 14px 4px;
+  background: #F7F3EA; color: #17191E; font: 500 11.5px/1.35 var(--mono); text-align: left; box-shadow: 0 10px 26px rgba(0,0,0,.4);
+  opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 0 100%; transition: opacity .25s, transform .35s var(--ease); pointer-events: none;
+}
+.masc__globo.is-der { left: auto; right: 30%; border-radius: 14px 14px 4px 14px; transform-origin: 100% 100%; }
+.masc__globo.is-on { opacity: 1; transform: none; }
+.bola-nieve { position: fixed; left: 0; top: 0; z-index: 109; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #BFD6DC); pointer-events: none; }
+
+body.has-mini .pandilla { transform: translateY(-68px); }
+.fdock:not([hidden]) ~ .pandilla, body.chat-open .pandilla, body.menu-open .pandilla, body.is-locked .pandilla, html.sin-mascotas .pandilla { opacity: 0; visibility: hidden; }
+@media (min-width: 900px) { .pandilla { bottom: 0; } .pandilla .masc { width: 84px; } .pandilla .masc--bit { width: 72px; } }
+@media (prefers-reduced-motion: reduce) { .masc * { animation: none !important; } }

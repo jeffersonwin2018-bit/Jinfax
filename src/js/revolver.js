@@ -1,130 +1,131 @@
-// Tambor de revólver con las 6 redes. Al llegar, las balas entran una a una y el tambor se cierra
-// girando; después avanza una recámara cada pocos segundos con un "clic" mecánico.
-// Si la visita viene de una red, esa bala aparece percutida («estás aquí») y se salta.
-import { $, $$, reduced, buzz } from './util.js';
+// Revólver de las redes. Reglas simples:
+// · «Abrir tambor» (o tocar el tambor) lo saca de frente; tocar una bala la carga y cierra el arma.
+// · «Disparar» (o tocar el gatillo) lanza la red cargada contra la pantalla y la abre.
+// · Los iconos de abajo disparan directo. Nada se mueve bajo el cursor: solo gira cuando tú tocas.
+import { $, $$, reduced, finePointer, buzz } from './util.js';
 import { onFrame } from './loop.js';
 import { origen } from './redes.js';
+import { sonar } from './sonido.js';
 
-const ease = {
-  clic: (t) => { const c = 2.2; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; }, // con rebote corto
-  giro: (t) => 1 - (1 - t) ** 4,
-};
+const NS = 'http://www.w3.org/2000/svg';
+
+function grietas(svg) { // cristal roto: rayos quebrados y anillos, distintos en cada tiro
+  const w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2, R = Math.hypot(w, h) / 2, n = 15;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const rayos = Array.from({ length: n }, (_, i) => {
+    let a = (i / n) * Math.PI * 2 + Math.random() * 0.25; const pts = [];
+    for (let r = 26; r < R; r += 40 + Math.random() * 70) { a += (Math.random() - 0.5) * 0.16; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+    return pts;
+  });
+  let d = rayos.map((p) => `M${p.map((q) => q.map((v) => v.toFixed(0)).join(' ')).join('L')}`).join('');
+  for (let k = 0; k < 5; k++) for (let i = 0; i < n; i++) if (Math.random() < 0.72) { const a = rayos[i][k], b = rayos[(i + 1) % n][k]; if (a && b) d += `M${a[0].toFixed(0)} ${a[1].toFixed(0)}L${b[0].toFixed(0)} ${b[1].toFixed(0)}`; }
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.append(p);
+}
 
 export function bindRevolver(root = document) {
   const el = $('[data-rev]', root);
   if (!el || el.dataset.on) return;
   el.dataset.on = '1';
-  const cil = $('[data-rev-cil]', el);
-  const balas = $$('.bala', el);
-  const ics = $$('.rev__ic', el);
-  const recs = balas.map((b) => b.parentElement);
-  const capa = (i) => [recs[i], ics[i]];
-  const info = {
-    n: $('[data-rev-n]', el), estado: $('[data-rev-estado]', el), nombre: $('[data-rev-nombre]', el),
-    user: $('[data-rev-user]', el), links: $$('[data-rev-link]', el),
-  };
-  const datos = balas.map((b) => {
-    const [nombre, user] = b.getAttribute('aria-label').split(': ');
-    return { red: b.dataset.red, url: b.getAttribute('href'), nombre, user, c: b.style.getPropertyValue('--c') };
+  const cil = $('[data-rev-cil]', el), tam = $('[data-rev-tambor]', el), gun = $('[data-rev-gun]', el), chips = $$('[data-chip]', el), balas = $$('[data-bala]', el);
+  const txtAbrir = $('[data-rev-abrir-txt]', el), icono = $('[data-rev-icono]', el);
+  const datos = chips.map((a) => {
+    const [nombre, user] = a.getAttribute('aria-label').replace('Disparar ', '').split(', ');
+    return { url: a.href, nombre, user, c: a.style.getPropertyValue('--c').trim(), icono: $('use', a).getAttribute('href') };
   });
+  const relojes = new Set();
+  const luego = (fn, ms) => { const id = setTimeout(() => { relojes.delete(id); fn(); }, ms); relojes.add(id); };
+  const pulso = (c, ms) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); luego(() => el.classList.remove(c), ms); };
 
-  // bala percutida: la red de la que viene la visita
-  const de = origen();
-  const gastada = datos.findIndex((d) => d.red === de);
-  if (gastada >= 0) { balas[gastada].classList.add('is-percutida'); ics[gastada].classList.add('is-percutida'); }
-  const vivas = datos.map((_, i) => i).filter((i) => i !== gastada);
-
-  let a = 0, anim = null, activa = -1, ultimoToque = 0, encima = false, visible = true;
-  const aplicar = (ang) => {
-    a = ang;
-    // solo transform: el navegador lo compone sin repintar
-    cil.style.transform = `rotate(${ang.toFixed(2)}deg)`;
-    ics.forEach((ic) => { ic.style.transform = `translate(-50%, -50%) rotate(${(-ang).toFixed(2)}deg)`; });
-    const k = ((Math.round(-ang / 60) % 6) + 6) % 6;
-    if (k !== activa) marcar(k);
-  };
-  const marcar = (k) => {
-    activa = k;
-    balas.forEach((b, i) => b.classList.toggle('is-activa', i === k));
-    ics.forEach((ic, i) => ic.classList.toggle('is-activa', i === k));
-    const d = datos[k];
+  let activa = 0, ang = 0, anim = null, abierto = false, ocupado = false, visible = true;
+  const girarA = (a) => { ang = a; cil.style.transform = `rotate(${a.toFixed(2)}deg)`; cil.style.setProperty('--contra', `${(-a).toFixed(2)}deg`); };
+  const cargar = (k, vueltas = 0, ms = 420) => {
+    activa = k; const d = datos[k];
     el.style.setProperty('--c', d.c);
-    info.n.textContent = k + 1;
-    info.estado.textContent = k === gastada ? 'percutida · estás aquí' : 'cargada';
-    el.classList.toggle('is-gastada', k === gastada);
-    info.nombre.textContent = d.nombre; info.user.textContent = d.user;
-    info.links.forEach((l) => { l.href = d.url; });
-    info.nombre.classList.remove('is-in'); void info.nombre.offsetWidth; info.nombre.classList.add('is-in');
-    el.classList.remove('is-clic'); void el.offsetWidth; el.classList.add('is-clic');
+    $('[data-rev-nombre]', el).textContent = d.nombre; $('[data-rev-user]', el).textContent = d.user;
+    icono.setAttribute('href', d.icono);
+    chips.forEach((c, i) => c.classList.toggle('is-activa', i === k)); balas.forEach((b, i) => b.classList.toggle('is-activa', i === k));
+    let dest = -k * 60; while (dest > ang + 180) dest -= 360; while (dest < ang - 180) dest += 360;
+    dest -= vueltas * 360;
+    if (reduced) girarA(dest); else anim = { de: ang, a: dest, t0: performance.now(), ms };
+    if (!vueltas) pulso('is-paso', 340);
   };
-  const ir = (destino, ms, fn = ease.clic) => {
-    if (reduced) { aplicar(destino); return; }
-    anim = { de: a, a: destino, t0: performance.now(), ms, fn };
-  };
-  // ángulo para que la recámara k quede arriba, girando siempre hacia adelante (sentido horario del tambor)
-  const hacia = (k, vueltas = 0) => {
-    let dest = -k * 60;
-    while (dest > a - 0.01) dest -= 360;
-    while (dest < a - 360 - 0.01) dest += 360;
-    return dest - vueltas * 360;
-  };
-  const siguiente = () => {
-    const pos = vivas.indexOf(activa);
-    const k = vivas[(pos + 1) % vivas.length];
-    ir(hacia(k), 900);
+  const abrir = (si) => {
+    if (abierto === si) return;
+    abierto = si; el.classList.toggle('is-abierto', si); tam.setAttribute('aria-hidden', String(!si));
+    txtAbrir.textContent = si ? 'Cerrar tambor' : 'Abrir tambor';
+    $('.rev__acc [data-rev-abrir]', el).setAttribute('aria-expanded', String(si));
+    sonar(si ? 'abrir' : 'clic'); buzz(si ? [8, 40, 12] : 14);
   };
 
-  // entrada: balas que se cargan una a una y el tambor que se cierra girando
-  const primera = vivas[0];
-  aplicar(-primera * 60 + 300);
-  const cargar = () => {
-  if (reduced) { el.classList.add('is-cargado'); aplicar(-primera * 60); }
-  else {
-    recs.forEach((r, i) => setTimeout(() => capa(i).forEach((n) => n.classList.add('is-cargada')), 650 + i * 120));
-    setTimeout(() => { el.classList.add('is-cargado'); ir(-primera * 60, 1500, ease.giro); }, 650 + 6 * 120 + 150);
-  }
-  };
-  // si la intro está en pantalla, las balas se cargan cuando se abre la puerta
-  if (document.documentElement.classList.contains('con-intro')) addEventListener('jx:intro', () => setTimeout(cargar, 250), { once: true });
-  else cargar();
+  /* ---------- Disparo ---------- */
+  const disparar = (k) => {
+    if (ocupado) return; ocupado = true;
+    if (k !== activa) cargar(k, 0, 200);
+    const previa = abierto ? 260 : 0; if (abierto) abrir(false);
+    const d = datos[k];
+    // la pestaña se pide a menos de 1 s del toque: así el navegador no la bloquea
+    if (reduced) { open(d.url, '_blank', 'noopener'); ocupado = false; return; }
+    const capa = document.createElement('div');
+    const [r, g, b] = d.c.split(',').map(Number);
+    capa.className = `tiro${(r * 299 + g * 587 + b * 114) / 1000 > 140 ? ' es-claro' : ''}`; capa.style.setProperty('--c', d.c);
+    capa.innerHTML = `<i class="tiro__color"></i><svg class="tiro__vidrio" aria-hidden="true"></svg><span class="tiro__bala"><svg aria-hidden="true"><use href="${d.icono}"/></svg></span>
+      <div class="tiro__txt"><svg aria-hidden="true"><use href="${d.icono}"/></svg><strong>${d.nombre}</strong><a class="tiro__ir" href="${d.url}" target="_blank" rel="noopener">Abrir ${d.user === d.nombre ? d.nombre : d.user}</a><button class="tiro__cerrar" type="button">Volver a JinfaX</button></div>`;
+    grietas($('.tiro__vidrio', capa));
+    const cerrar = () => { capa.classList.add('is-fuera'); ocupado = false; setTimeout(() => capa.remove(), 360); removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') cerrar(); };
+    $('.tiro__cerrar', capa).addEventListener('click', cerrar);
+    $('.tiro__ir', capa).addEventListener('click', () => setTimeout(cerrar, 300));
+    addEventListener('keydown', esc);
 
-  const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; });
-  io.observe(el);
-  let proximo = performance.now() + 5200;
-  let beatPrevio = 0;
+    setTimeout(() => el.classList.add('is-amartillado'), previa);
+    setTimeout(() => {
+      el.classList.remove('is-amartillado'); pulso('is-fuego', 640); pulso('is-humo', 2800);
+      sonar('disparo'); buzz([30, 30, 60]); dispatchEvent(new CustomEvent('jx:disparo'));
+      const q = gun.getBoundingClientRect(), x = q.right - q.width * 0.08, y = q.top + q.height * 0.237, cx = innerWidth / 2, cy = innerHeight / 2;
+      document.body.append(capa);
+      $('.tiro__bala', capa).animate([
+        { transform: `translate(${x}px, ${y}px) scale(.16) rotate(0)` },
+        { transform: `translate(${x + q.width * 0.1}px, ${y - 12}px) scale(.4) rotate(220deg)`, offset: 0.35 },
+        { transform: `translate(${cx}px, ${cy}px) scale(3.4) rotate(720deg)` },
+      ], { duration: 380, easing: 'cubic-bezier(.5, 0, .9, .5)', fill: 'forwards' });
+    }, previa + 170);
+    setTimeout(() => { capa.classList.add('is-golpe'); buzz(40); }, previa + 540);
+    setTimeout(() => {
+      let w = null; try { w = open(d.url, '_blank'); if (w) w.opener = null; } catch { /* bloqueada */ }
+      if (w) setTimeout(cerrar, 1100); // si el navegador la bloqueó, queda el botón «Abrir»
+    }, Math.min(960, previa + 780));
+  };
+
+  /* ---------- Interacción ---------- */
+  $$('[data-rev-abrir]', el).forEach((b) => b.addEventListener('click', () => { if (!ocupado) abrir(!abierto); }));
+  $$('[data-rev-disparar]', el).forEach((b) => b.addEventListener('click', () => disparar(activa)));
+  balas.forEach((b, k) => b.addEventListener('click', () => { if (ocupado) return; cargar(k); sonar('clic'); buzz(10); luego(() => abrir(false), 520); }));
+  chips.forEach((a, k) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || reduced) return; // clic especial: enlace normal
+    e.preventDefault(); disparar(k);
+  }));
+  $('[data-rev-azar]', el).addEventListener('click', () => { // a la suerte: gira y se detiene en una red
+    if (ocupado) return;
+    let k; do k = Math.floor(Math.random() * datos.length); while (k === activa || k === de);
+    abrir(true); sonar('girar'); buzz([6, 30, 6, 30, 6, 50, 6, 80, 14]);
+    cargar(k, 4, 1900); luego(() => abrir(false), 2350);
+  });
+  document.addEventListener('keydown', function esc(e) { if (!el.isConnected) document.removeEventListener('keydown', esc); else if (e.key === 'Escape') abrir(false); });
+
+  const de = datos.findIndex((d) => d.icono === `#i-${origen()}`); // la red de la que viene la visita
+  if (de >= 0) { chips[de].classList.add('is-origen'); chips[de].title = 'Vienes de aquí'; }
+  girarA(0); cargar(de === 0 ? 1 : 0);
+
+  const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }); io.observe(el);
+  let mx = 0; if (finePointer) el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); mx = ((e.clientY - r.top) / r.height - 0.5) * -7; });
+  el.addEventListener('pointerleave', () => { mx = 0; });
+  let gz = 0, latido = 0;
   const fin = onFrame((t, st) => {
-    if (!el.isConnected) { fin(); io.disconnect(); return; }
-    if (Math.abs(st.beat - beatPrevio) > 0.02) { beatPrevio = st.beat; el.style.setProperty('--beat', st.beat.toFixed(2)); }
-    if (anim) {
-      const p = Math.min(1, (t - anim.t0) / anim.ms);
-      aplicar(anim.de + (anim.a - anim.de) * anim.fn(p));
-      if (p >= 1) { anim = null; el.classList.remove('is-girando'); }
-    } else if (!reduced && visible && !encima && t > proximo && t - ultimoToque > 7000 && document.visibilityState === 'visible') {
-      siguiente(); proximo = t + 3400;
-    }
-  });
-
-  // interacción
-  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') encima = true; });
-  el.addEventListener('pointerleave', () => { encima = false; });
-  balas.forEach((b, k) => {
-    b.addEventListener('focus', () => { ultimoToque = performance.now(); if (k !== activa) ir(hacia(k), 700); });
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && k !== activa) { ultimoToque = performance.now(); ir(hacia(k), 700); } });
-    b.addEventListener('click', () => disparo(k)); // el enlace se abre solo (target _blank)
-  });
-  info.links.forEach((l) => l.addEventListener('click', () => disparo(activa)));
-  const disparo = (k) => {
-    ultimoToque = performance.now();
-    buzz([12, 30, 8]);
-    balas[k].classList.remove('is-disparo'); void balas[k].getBoundingClientRect(); balas[k].classList.add('is-disparo');
-    el.classList.remove('is-fuego'); void el.offsetWidth; el.classList.add('is-fuego');
-  };
-  $('[data-rev-girar]', el).addEventListener('click', () => {
-    ultimoToque = performance.now();
-    const opciones = vivas.filter((k) => k !== activa);
-    const k = opciones[Math.floor(Math.random() * opciones.length)];
-    el.classList.add('is-girando');
-    buzz([6, 20, 6, 20, 6, 40, 14]);
-    ir(hacia(k, 2), 2300, ease.giro);
+    if (!el.isConnected) { fin(); io.disconnect(); relojes.forEach(clearTimeout); return; }
+    if (anim) { const p = Math.min(1, (t - anim.t0) / anim.ms); girarA(anim.de + (anim.a - anim.de) * (1 - (1 - p) ** 3)); if (p >= 1) anim = null; }
+    if (!visible || reduced) return;
+    gz += (mx + Math.sin(t / 1300) * 1.5 - gz) * 0.08; // flota y apunta con el cursor
+    gun.style.setProperty('--gz', `${gz.toFixed(2)}deg`);
+    if (Math.abs(st.beat - latido) > 0.02) { latido = st.beat; el.style.setProperty('--beat', latido.toFixed(2)); }
   });
 }

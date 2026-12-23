@@ -7,6 +7,7 @@ import { bindMarquee } from '../fx.js';
 import { FAVORITES, favCardHTML, syncFavUI } from '../favs.js';
 import { initHero } from '../hero.js';
 import { bindRevolver } from '../revolver.js';
+import { initFiesta } from '../fiesta.js';
 
 export function init(root) {
   const off = []; // funciones de limpieza
@@ -16,6 +17,7 @@ export function init(root) {
   /* ---------- Portada: escenas, frases, lluvia de código y tambor de redes ---------- */
   off.push(initHero(root));
   bindRevolver(root);
+  off.push(initFiesta(root));
 
   /* ---------- Índice: imagen flotante que sigue al cursor ---------- */
   const float = $('#indexFloat', root);

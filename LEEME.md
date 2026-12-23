@@ -109,14 +109,16 @@ los grabados se muestran en negativo y se imprimen de arriba abajo. Al tocarlas 
 Para agregar una: guarda la imagen como `sitio/assets/arte/<clave>-720.webp` y `-1080.webp` (y `-1440.webp` si es pintura),
 añade su ficha en `laminas.py` y corre `python build.py`.
 
-## Portada (escenas + tambor de redes)
+## Portada (escenas + revólver de redes)
 - Las escenas y frases de la portada están en `src/pages/home.html` (cada `<figure class="hx__slide">` lleva su imagen, `data-frase` y `data-autor`). Cambian cada 7,2 s (`DURA` en `src/js/hero.js`).
-- Las 6 redes son las balas del tambor: nombre, enlace, usuario y color se editan en la lista `REDES` de `revolver.py`.
-- Para que el tambor marque la red de origen como «estás aquí», comparte el enlace con `?utm_source=facebook` (o instagram, tiktok…).
+- El revólver (`revolver.py`, `src/js/revolver.js`, `src/css/revolver.css`) dispara redes: «Abrir tambor» para elegir la bala, «Disparar» o el gatillo para abrirla, y los iconos disparan directo. Nombre, enlace, usuario y color se editan en la lista `REDES` de `revolver.py`.
+- Si compartes el enlace con `?utm_source=facebook` (o instagram, tiktok…), el icono de esa red sale atenuado y el arma empieza por otra.
 - La música de arriba usa el adelanto de 30 s de Spotify (`PREVIEW` en `src/js/island.js`) y el ritmo real de la canción mueve la lluvia de código y el tambor.
 
 ## Intro, quiz y homenaje
-- Intro «JINFAX»: sale una vez por sesión (`src/js/intro.js`, `src/css/intro.css`, marcado en `layout()` de `build.py`). «Entrar» suena un golpe sintetizado y arranca la música de arriba.
+- Entrada: sale una vez por sesión. Duelo de personajes propios, Kuntur (guerrero-cóndor) contra Ukhu (bestia del abismo), en `src/js/duelo.js`; la lógica en `src/js/intro.js` y el marcado en `layout()` de `build.py`. Esfera roja = con música y efectos; azul = todo en silencio.
+- Mascotas Kipu (llamita-robot) y Bit (cuy-robot): dibujo en `mascotas.py`, conducta y frases en `src/js/mascotas.js`. Cada visita puede apagarlas desde el menú.
+- Fiestas (luces, nieve, gorros, cuenta regresiva, fuegos): se encienden solas del 1 de diciembre al 6 de enero, hora de Lima. Para probar: `?fiesta=1` o `?fiesta=0`. Código en `src/js/fiesta.js` y `src/css/fiesta.css`.
 - Quiz de cultura (Amenidades): preguntas en `src/js/quiz.js` (lista `BANCO`). Cada partida se guarda en la tabla `quiz_results` de Neon mediante `api/quiz.js`; nota sobre 20.
 - Homenaje a Michael Jackson: sección `#mj` en `src/pages/musica.html`; enlaza a MJ's Story (`https://jeffersonwin2018-bit.github.io/mjs-story/`); estilos en `src/css/homenaje.css`.
 - Portadas: Música usa la portada de «Bad» servida por Spotify; Amenidades, `sitio/assets/arte/comic-relajo.webp` (se regenera con `python tools/portada_comic.py`); Inspira, la Venus de Milo (foto de dominio público de Wikimedia Commons, en `sitio/assets/inspiracion/venus-de-milo.webp`).

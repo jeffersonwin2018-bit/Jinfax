@@ -1,0 +1,115 @@
+/* ==========================================================================
+   REVÓLVER — el arma, el tambor de frente y el disparo que rompe la pantalla
+   ========================================================================== */
+.rev { --c: 225, 48, 108; position: relative; display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.rev__escena { position: relative; width: min(92vw, 430px, 58svh); aspect-ratio: 700 / 430; perspective: 1100px; }
+.rev__escena::before { content: ""; position: absolute; inset: -8% 4%; background: radial-gradient(closest-side, rgba(var(--c), .36), rgba(var(--c), 0)); transform: scale(calc(1 + var(--beat, 0) * .12)); }
+
+/* ---------- Arma ---------- */
+.gun { position: absolute; inset: 0; transform-origin: 22% 70%; transform: rotate(var(--gz, 0deg)) translate3d(0, 0, 0); transition: transform .6s var(--ease), opacity .4s; will-change: transform; }
+.gun__espejo { position: absolute; inset: 0; transform: scaleX(-1); }
+.gun__svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 18px 18px rgba(0,0,0,.6)); }
+.gun-firma { font: 700 23px var(--display); letter-spacing: 4px; fill: #FFD7AE; }
+.gun-red { color: rgb(var(--c)); fill: currentColor; }
+.gun-martillo { transform-origin: 540px 128px; transition: transform .16s ease-out; }
+.gun-gatillo { transform-origin: 430px 222px; transition: transform .14s ease-out; }
+.gun-tambor { transition: transform .4s var(--ease), opacity .25s; transform-origin: 400px 236px; }
+.gun-foco { animation: gun-foco 1.5s steps(1) infinite; animation-delay: calc(var(--k) * -.25s); }
+@keyframes gun-foco { 50% { opacity: .42; } }
+html:not(.fiesta) .gun-fiesta { display: none; }
+.rev.is-paso .gun-estrias { animation: gun-paso .34s var(--ease); }
+@keyframes gun-paso { from { transform: translateY(-29px); } }
+.rev.is-rueda .gun-estrias { animation: gun-paso .09s linear infinite; }
+.gun__abrir, .gun__gatillo { position: absolute; border-radius: 16px; }
+.gun__abrir { left: 48%; top: 12%; width: 19%; height: 45%; }
+.gun__gatillo { left: 48%; top: 57%; width: 21%; height: 20%; }
+
+.rev.is-amartillado .gun-martillo { transform: rotate(32deg); }
+.rev.is-fuego .gun-martillo { transform: rotate(-7deg); transition-duration: .04s; }
+.rev.is-amartillado .gun-gatillo, .rev.is-fuego .gun-gatillo { transform: rotate(17deg); }
+.rev.is-fuego .gun { animation: gun-retroceso .62s cubic-bezier(.2, .9, .3, 1); }
+@keyframes gun-retroceso { 0% { transform: none; } 14% { transform: translate(-6%, -5%) rotate(-15deg); } 45% { transform: translate(-2%, -1%) rotate(-5deg); } 100% { transform: none; } }
+.gun__fuego { position: absolute; left: 9%; top: 23.7%; width: 0; height: 0; pointer-events: none; }
+.gun__fuego i { position: absolute; opacity: 0; }
+.gun__fuego i:first-child { right: 0; top: -70px; width: 190px; height: 140px; background: linear-gradient(270deg, #fff, #FFE3A6 26%, #FF9A3D 60%, rgba(255,90,40,.1)); clip-path: polygon(100% 45%, 74% 30%, 80% 4%, 56% 32%, 34% 14%, 40% 40%, 0 50%, 40% 60%, 34% 88%, 56% 68%, 80% 96%, 74% 70%, 100% 55%); transform-origin: 100% 50%; }
+.gun__fuego i:last-child { left: -130px; top: -130px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,240,205,.95), rgba(255,150,60,.4) 40%, rgba(255,110,40,0)); }
+.rev.is-fuego .gun__fuego i { animation: gun-fuego .24s ease-out; }
+@keyframes gun-fuego { 0% { opacity: 1; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.3); } }
+.gun__humo { position: absolute; left: 7%; top: 22%; pointer-events: none; }
+.gun__humo i { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgba(225,232,235,.5), rgba(225,232,235,0)); }
+.rev.is-humo .gun__humo i { animation: gun-humo 2.2s ease-out both; } .gun__humo i:nth-child(2) { animation-delay: .22s !important; } .gun__humo i:nth-child(3) { animation-delay: .46s !important; }
+@keyframes gun-humo { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-26px, -130px) scale(3.6); } }
+
+/* ---------- Tambor abierto ---------- */
+.tam { position: absolute; left: 50%; top: 44%; width: min(70vw, 330px, 35svh); aspect-ratio: 1; margin: calc(min(70vw, 330px, 35svh) / -2) 0 0 calc(min(70vw, 330px, 35svh) / -2); transform: translate(-7%, -14%) rotateY(88deg) scale(.45); opacity: 0; visibility: hidden; transition: transform .55s var(--ease), opacity .2s, visibility 0s .5s; z-index: 3; }
+.rev.is-abierto .tam { transform: none; opacity: 1; visibility: visible; transition: transform .7s var(--ease) .08s, opacity .2s .08s, visibility 0s; }
+.rev.is-abierto .gun { transform: translate(-5%, -4%) rotate(13deg) scale(.95); opacity: .3; pointer-events: none; }
+.rev.is-abierto .gun-tambor { transform: translate(-6px, 74px) rotate(-10deg); opacity: 0; }
+.tam__gira { position: absolute; inset: 0; will-change: transform; }
+.tam__svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 20px 24px rgba(0,0,0,.7)); }
+.tam__marca { position: absolute; left: 50%; top: -13px; margin-left: -8px; border: 8px solid transparent; border-top: 11px solid rgb(var(--c)); }
+.bala { position: absolute; width: 27%; aspect-ratio: 1; margin: -13.5% 0 0 -13.5%; border-radius: 50%; background: #040506; padding: 2.2%; box-shadow: inset 0 4px 9px #000, 0 1px 0 rgba(255,255,255,.2); }
+.bala__cara { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #14171c 0 52%, #2a1609 54% 57%, transparent 58%), radial-gradient(circle at 35% 28%, #FFE1BC, #D18A54 45%, #6b3719); box-shadow: 0 0 0 2px rgba(var(--c), 0); transition: box-shadow .25s; }
+.bala__cara svg { width: 36%; height: 36%; color: rgb(var(--c)); transform: rotate(var(--contra, 0deg)); }
+.bala.is-activa .bala__cara, .bala:focus-visible .bala__cara { box-shadow: 0 0 0 3px rgb(var(--c)), 0 0 24px rgba(var(--c), .75); }
+@media (hover: hover) { .bala:hover .bala__cara { box-shadow: 0 0 0 3px rgb(var(--c)), 0 0 24px rgba(var(--c), .6); } }
+
+/* ---------- Ficha y botones ---------- */
+.rev__info { display: grid; justify-items: center; gap: 10px; position: relative; z-index: 4; width: 100%; }
+.rev__ficha { display: flex; align-items: baseline; gap: 10px; }
+.rev__ficha strong { font: 600 22px/1.1 var(--display); letter-spacing: -.02em; }
+.rev__ficha span { font: 400 12px var(--mono); color: var(--paper-dim); }
+.rev__acc { display: flex; gap: 8px; }
+.rev__btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 18px; border-radius: 999px; white-space: nowrap; font: 600 14px var(--display); background: rgba(12,14,18,.72); box-shadow: inset 0 0 0 1px rgba(237,234,227,.24); transition: transform .3s var(--ease), box-shadow .3s; }
+.rev__btn:active { transform: scale(.94); }
+.rev__btn--fuego { padding: 0 24px; color: #0a0b0e; background: rgb(var(--c)); box-shadow: 0 8px 28px rgba(var(--c), .4), inset 0 1px 0 rgba(255,255,255,.4); }
+.rev__btn--azar { width: 46px; padding: 0; } .rev__btn--azar svg { width: 18px; height: 18px; }
+.rev__chips { display: flex; gap: 6px; }
+.rchip { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--paper); font-size: 18px; background: rgba(12,14,18,.6); box-shadow: inset 0 0 0 1px rgba(237,234,227,.14); transition: transform .3s var(--ease), box-shadow .25s, color .25s; }
+.rchip.is-activa { color: rgb(var(--c)); box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
+.rchip.is-origen { opacity: .5; }
+@media (hover: hover) { .rchip:hover { color: rgb(var(--c)); box-shadow: inset 0 0 0 1.5px rgb(var(--c)); transform: translateY(-3px); } .rev__btn:hover { transform: translateY(-2px); } }
+
+/* ---------- El disparo: bala, cristal roto y salto a la red ---------- */
+.tiro { position: fixed; inset: 0; z-index: 1500; overflow: hidden; display: grid; place-items: center; }
+.tiro__bala { position: absolute; left: 0; top: 0; width: 92px; height: 92px; margin: -46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 34% 28%, #FFE1BC, #D18A54 48%, #6b3719); box-shadow: 0 0 60px rgba(var(--c), .9); }
+.tiro__bala svg { width: 48%; height: 48%; color: #17100b; }
+.tiro__color { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: rgb(var(--c)); opacity: 0; }
+.tiro__vidrio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.tiro__vidrio path { fill: none; stroke: #fff; stroke-width: 1.6; opacity: .75; }
+.tiro__txt { position: relative; display: grid; justify-items: center; gap: 14px; text-align: center; color: #fff; opacity: 0; padding: 20px; }
+.tiro__txt svg { width: 84px; height: 84px; }
+.tiro__txt strong { font: 700 clamp(38px, 11vw, 88px)/1 var(--display); letter-spacing: -.03em; }
+.tiro__ir { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 999px; background: #0a0b0e; color: #fff; font: 600 16px var(--display); }
+.tiro__cerrar { padding: 10px; font: 500 13px var(--mono); }
+.tiro.es-claro .tiro__txt { color: #0a0b0e; } .tiro.es-claro .tiro__vidrio path { stroke: #0a0b0e; }
+.tiro.is-golpe .tiro__color { animation: tiro-color .5s cubic-bezier(.5, 0, .2, 1) forwards; }
+@keyframes tiro-color { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 1; transform: scale(60); } }
+.tiro.is-golpe .tiro__vidrio { opacity: 1; animation: tiro-vidrio .3s cubic-bezier(.1, .9, .2, 1); }
+@keyframes tiro-vidrio { from { transform: scale(.2); } }
+.tiro.is-golpe .tiro__txt { opacity: 1; transition: opacity .25s .12s; animation: tiro-txt .6s var(--ease) .1s backwards; }
+@keyframes tiro-txt { from { transform: scale(1.7); } }
+.tiro.is-golpe .tiro__bala { opacity: 0; }
+.tiro.is-fuera { opacity: 0; transition: opacity .35s; }
+
+@media (max-width: 899px) {
+  .rev__escena { margin-top: 4px; }
+  .rev__info { padding-bottom: 74px; } /* sitio para que corran las mascotas */
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  .rev__escena { width: min(68vw, 40svh); }
+  .rev__chips { justify-self: start; gap: 3px; } /* deja libre el botón del chat */
+  .rchip { width: 42px; }
+  .pandilla .masc { width: 50px; } .pandilla .masc--bit { width: 44px; }
+  .rev__ficha strong { font-size: 18px; } .rev__info { gap: 7px; padding-bottom: 50px; }
+  .rev__btn { height: 44px; }
+}
+@media (min-width: 900px) {
+  .rev { gap: 18px; }
+  .rev__escena { width: min(46vw, 720px, 92vh); }
+  .tam { top: 50%; width: min(32vw, 420px, 54vh); margin: calc(min(32vw, 420px, 54vh) / -2) 0 0 calc(min(32vw, 420px, 54vh) / -2); }
+  .rev__ficha strong { font-size: 28px; } .rev__ficha span { font-size: 13px; }
+  .rev__btn { height: 50px; font-size: 15px; } .rev__btn--azar { width: 50px; }
+  .rchip { width: 48px; height: 48px; font-size: 20px; } .rev__chips { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .gun-foco { animation: none; } }

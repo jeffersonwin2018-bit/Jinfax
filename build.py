@@ -7,6 +7,7 @@ Después de compilar: git add -A && git commit && git push → Vercel publica so
 import json, os, subprocess, shutil, re
 from laminas import lamina
 from revolver import revolver
+from mascotas import corredores, pandilla
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(ROOT, 'src'), os.path.join(ROOT, 'sitio')
 SITE = 'https://jinfax.vercel.app'  # cámbialo si usas otro dominio
@@ -49,7 +50,7 @@ def layout(slug, body, title, desc, page):
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script>try{{var h=document.documentElement;if(sessionStorage.getItem('jx-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('sin-intro');else h.classList.add('con-intro')}}catch(e){{document.documentElement.classList.add('sin-intro')}}</script>
+<script>try{{var h=document.documentElement,d=new Date(Date.now()-18e6),m=d.getUTCMonth(),q=/[?&]fiesta=([01])/.exec(location.search);if(q?q[1]==='1':m===11||(m===0&&d.getUTCDate()<7))h.classList.add('fiesta');if(sessionStorage.getItem('jx-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('sin-intro');else h.classList.add('con-intro')}}catch(e){{document.documentElement.classList.add('sin-intro')}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -70,35 +71,27 @@ def layout(slug, body, title, desc, page):
 </head>
 <body data-page="{page}">
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a JinfaX">
-  <canvas class="intro__lluvia" aria-hidden="true"></canvas>
-  <div class="intro__puertas" aria-hidden="true"><i></i><i></i></div>
-  <div class="intro__escena">
-    <div class="intro__centro">
-      <svg class="intro__anillo" viewBox="-110 -110 220 220" aria-hidden="true">
-        <defs><path id="introOrbita" d="M0 -96a96 96 0 1 1 0 192a96 96 0 1 1 0 -192"/></defs>
-        <g class="intro__texto"><text textLength="598" lengthAdjust="spacing"><textPath href="#introOrbita" textLength="598" lengthAdjust="spacing">JINFAX ✦ BACKSTAGE ✦ LIMA — AREQUIPA ✦ MÚSICA ✦ FILOSOFÍA ✦ ARTE ✦ </textPath></text></g>
-        <circle class="intro__marcas" r="80"/>
-        <circle class="intro__pista" r="72"/>
-        <circle class="intro__arco" r="72" data-intro-arco/>
-        <g class="intro__mira"><path d="M0 -62V-52M0 52V62M-62 0H-52M52 0H62"/></g>
-      </svg>
-      <img class="intro__logo" src="/assets/img/logo.webp" alt="" width="120" height="158">
-    </div>
-    <p class="intro__marca" aria-label="JinfaX"><span data-l="J" style="--k:0">J</span><span data-l="I" style="--k:1">I</span><span data-l="N" style="--k:2">N</span><span data-l="F" style="--k:3">F</span><span data-l="A" style="--k:4">A</span><span data-l="X" style="--k:5">X</span></p>
-    <p class="intro__lema">backstage, no en el escritorio</p>
-    <div class="intro__carga"><span><b data-intro-pct>000</b>%</span><i><b data-intro-barra></b></i><small data-intro-msg>afinando la frecuencia</small></div>
-    <div class="intro__acc">
-      <button class="intro__entrar" type="button" data-intro-entrar><span>Entrar</span><small>con sonido ♪</small></button>
-      <button class="intro__silencio" type="button" data-intro-silencio>Entrar en silencio</button>
-    </div>
+  <canvas class="intro__duelo" aria-hidden="true"></canvas>
+  <div class="intro__cab">
+    <p class="intro__marca" aria-label="JinfaX"><span data-l="J">J</span><span data-l="I">I</span><span data-l="N">N</span><span data-l="F">F</span><span data-l="A">A</span><span data-l="X">X</span></p>
+    <p class="intro__lema">Kuntur contra Ukhu. Toca la escena.</p>
   </div>
+  <div class="intro__pie">
+    <h2 class="intro__pregunta"><em>Arriba pelean. Abajo decides tú.</em>¿Cómo quieres entrar?</h2>
+    <div class="intro__pildoras">
+      <button class="pil pil--roja" type="button" data-pil="roja"><span class="pil__cap" aria-hidden="true"><i></i><i></i><b><u></u><u></u><u></u><u></u></b></span><strong>Con música</strong><small>Sube el volumen</small></button>
+      <button class="pil pil--azul" type="button" data-pil="azul"><span class="pil__cap" aria-hidden="true"><i></i><i></i><b><svg viewBox="-12 -12 24 24"><path d="M0 -10V10M-8.7 -5L8.7 5M-8.7 5L8.7 -5M-3 -8L0 -5L3 -8M-3 8L0 5L3 8M-8.4 -1.4L-4.3 -2.5L-5.4 -6.6M8.4 1.4L4.3 2.5L5.4 6.6M-8.4 1.4L-4.3 2.5L-5.4 6.6M8.4 -1.4L4.3 -2.5L5.4 -6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></b></span><strong>Sin música</strong><small>Entra en silencio</small></button>
+    </div>
+    <div class="intro__carga"><div class="intro__pista"><i></i><div class="intro__corren" aria-hidden="true">{corredores()}</div></div><p><span data-intro-msg>despertando a las bestias</span><span data-intro-pct>0%</span></p></div>
+  </div>
+  <i class="intro__luz" aria-hidden="true"></i>
 </div>
 {read('partials/sprite.svg')}
 <a class="skip" href="#app">Saltar al contenido</a>
 <div class="progress" aria-hidden="true"></div>
 
 <header class="topbar" id="topbar">
-  <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><span class="mark__name">JinfaX</span></a>
+  <a class="mark" href="/" aria-label="JinfaX, inicio"><img src="/assets/img/logo.webp" alt="" width="120" height="158"><svg class="mark__gorro" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 21C6 8 15 1 26 6C32 9 34 15 33 20C28 14 25 15 25 21Z" fill="#D8372F"/><rect x="1" y="18" width="28" height="8" rx="4" fill="#F7F3EA"/><circle cx="32.500" cy="21" r="3.500" fill="#F7F3EA"/></svg><span class="mark__name">JinfaX</span></a>
   <div class="island" id="island">
     <button class="island__pill" id="islandPill" type="button" aria-label="Reproducir Les — Instrumental Slowed">
       <span class="island__orb" id="islandOrb"><svg><use href="#i-play"/></svg></span>
@@ -116,13 +109,14 @@ def layout(slug, body, title, desc, page):
     </div>
   </div>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__label">Menú</span><span class="menu-btn__lines"><i></i><i></i></span></button>
+  <div class="luces" id="luces" aria-hidden="true"></div>
 </header>
 
 <nav class="menu" id="menu" aria-label="Menú principal" aria-hidden="true">
   <div class="menu__links">{nav}</div>
   <div class="menu__foot">
     <div class="socials">{socials}</div>
-    <div class="menu__meta"><span>Lima — Arequipa</span><span id="menuClock"></span></div>
+    <div class="menu__meta"><span>Lima — Arequipa</span><button class="menu__masc" type="button" data-mascotas aria-pressed="true">Mascotas: sí</button><span id="menuClock"></span></div>
   </div>
 </nav>
 
@@ -218,6 +212,7 @@ def layout(slug, body, title, desc, page):
   <div class="lightbox__nav"><button class="icon-btn" id="lightboxPrev" type="button" aria-label="Anterior"><svg><use href="#i-prev"/></svg></button><span id="lightboxCap"></span><button class="icon-btn" id="lightboxNext" type="button" aria-label="Siguiente"><svg><use href="#i-next"/></svg></button></div>
 </div>
 
+{pandilla()}
 <div class="fabs" id="fabs">
   <button class="fab fab--chat" id="chatToggle" type="button" aria-label="Abrir chat con Fer AI" aria-controls="chatPanel" aria-expanded="false">{YIN}<span>Fer AI</span></button>
   <a class="fab fab--wa" href="https://wa.me/51914300593?text=Hola%20Jinfax%2C%20quiero%20hablar%20contigo." target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg><use href="#i-whatsapp"/></svg><span>WhatsApp</span></a>

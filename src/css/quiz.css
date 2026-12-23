@@ -100,7 +100,7 @@
 .qz-registro svg { width: 14px; height: 14px; color: rgb(111,174,140); }
 .qz-registro.is-ok { color: var(--paper); }
 .qz-registro.is-error { color: rgb(255,140,140); }
-.qz-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(237,234,227,.2); border-top-color: var(--copper-hi); animation: rv-gira .8s linear infinite; }
+.qz-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(237,234,227,.2); border-top-color: var(--copper-hi); animation: jx-gira .8s linear infinite; }
 .qz-acc { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
 .qz-sec { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 20px; border-radius: 999px; cursor: pointer; font: 600 14px var(--display); color: var(--paper); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
 .qz-sec svg { width: 16px; height: 16px; }
